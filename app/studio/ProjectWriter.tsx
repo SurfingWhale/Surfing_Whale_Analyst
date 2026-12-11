@@ -31,6 +31,7 @@ import {
   type Item,
   type Message,
 } from "@/app/studio/ui";
+import { DraftImport } from "./DraftImport";
 
 // Kept here rather than imported from app/lib/projects, which is server code.
 const TRACK_OPTIONS: { value: Track; label: string }[] = [
@@ -213,7 +214,7 @@ export function ProjectWriter() {
 
   return (
     <>
-      <RoomHeader room="projects" />
+      <RoomHeader room="projects" action={<DraftImport onDone={refresh} />} />
       <TwoPane
         label="Your projects"
         list={

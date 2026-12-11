@@ -1,6 +1,14 @@
-// Draft case studies for /work/p/<slug>, written from each project's own
-// repository. Every row is a DRAFT (published = false): nothing here goes
-// live until Fauzy reads it in /studio → Projects and presses Publish.
+// app/lib/projectDrafts.ts
+// Draft case studies written from each project's own repository. Every one
+// goes in as a DRAFT (published = false): nothing here is public until Fauzy
+// reads it in /studio → Projects and presses Publish.
+//
+// Two ways in, same result:
+// - the "Import drafts" button in /studio → Projects (app/api/studio/project/import);
+// - supabase/draft-projects.sql, written from this file by
+//   scripts/build-draft-projects.mjs, pasted into Supabase → SQL Editor.
+// Both add a slug only if it is not there yet, and fill an existing row only
+// while it is still an empty draft. Nothing already written is overwritten.
 //
 // Rules these drafts were written to (docs/PUBLISHING-RULES.md):
 // - every claim comes from the repo named in its "Source" row;
@@ -8,15 +16,33 @@
 // - nothing about the bank work;
 // - no links except the project's own live domain.
 //
-// scripts/build-draft-projects.mjs turns this file into
-// supabase/draft-projects.sql.
+// Plain data with type-only imports, so the build script can load it with
+// `node --experimental-strip-types`.
+import type { Block } from "./writing";
+import type { MadeRow, Track } from "./projects";
 
-const p = (text) => ({ kind: 'paragraph', text });
-const h = (text) => ({ kind: 'heading', text });
-const b = (text) => ({ kind: 'bullet', text });
-const q = (text) => ({ kind: 'quote', text });
+export interface ProjectDraft {
+  slug: string;
+  title: string;
+  short: string;
+  kicker: string;
+  claim: string;
+  method: string;
+  track: Track;
+  sort: number;
+  date: string;
+  link: string;
+  facts: string[];
+  made: MadeRow[];
+  blocks: Block[];
+}
 
-export const drafts = [
+const p = (text: string): Block => ({ kind: 'paragraph', text });
+const h = (text: string): Block => ({ kind: 'heading', text });
+const b = (text: string): Block => ({ kind: 'bullet', text });
+const q = (text: string): Block => ({ kind: 'quote', text });
+
+export const PROJECT_DRAFTS: ProjectDraft[] = [
   // ── CraftLeadTree ─────────────────────────────────────────────────────
   // The row already exists as an empty shelf slot (seed-projects.sql).
   // The generator only fills it while it is still empty.

@@ -10,6 +10,7 @@
 import { dbConfigured, isUuid, table, today, unwrap } from "./db";
 import { countWords, type Block } from "./writing";
 import { carriesSecret } from "./scrub";
+import { PROJECT_DRAFTS, type ProjectDraft } from "./projectDrafts";
 
 export { toSlug } from "./db";
 export const configured = dbConfigured;
@@ -276,4 +277,127 @@ export async function projectsUsing(url: string): Promise<string[]> {
 export async function deleteProject(id: string): Promise<void> {
   if (!isUuid(id)) throw new Error("That project does not exist.");
   unwrap(await table("surfingwhale_projects").delete().eq("id", id), "Delete project");
+}
+
+// ── Prepared drafts ─────────────────────────────────────────────────────────
+// The case studies in projectDrafts.ts, brought into the table from the
+// studio instead of pasted into the SQL Editor. Only ever as drafts, and only
+// where nothing has been written yet:
+//   new   — no row with that slug: inserted, unpublished;
+//   empty — an unpublished row with no words (a shelf slot): filled;
+//   kept  — anything else: left exactly as it is.
+
+export type DraftState = "new" | "empty" | "kept";
+export interface DraftStatus {
+  slug: string;
+  title: string;
+  state: DraftState;
+}
+
+type DraftRow = { slug: string; published: boolean; words: number | null; blocks: unknown };
+
+const isEmptyDraft = (r: DraftRow) =>
+  !r.published && !r.words && (!Array.isArray(r.blocks) || r.blocks.length === 0);
+
+const draftCarriesSecret = (d: ProjectDraft) =>
+  carriesSecret(d.title, d.short, d.kicker, d.claim, d.method, d.link, ...d.facts,
+    ...d.made.flatMap((m) => [m.label, m.value])) ||
+  d.blocks.some((b) => carriesSecret(b.text, b.caption, b.url));
+
+/** Where each prepared draft stands against the table. Reads only. */
+export async function draftStatus(): Promise<DraftStatus[]> {
+  const rows = unwrap(
+    await table("surfingwhale_projects")
+      .select("slug, published, words, blocks")
+      .in("slug", PROJECT_DRAFTS.map((d) => d.slug)),
+    "Read prepared drafts"
+  ) as DraftRow[];
+  const bySlug = new Map(rows.map((r) => [r.slug, r]));
+  return PROJECT_DRAFTS.map((d) => {
+    const row = bySlug.get(d.slug);
+    const state: DraftState = !row ? "new" : isEmptyDraft(row) ? "empty" : "kept";
+    return { slug: d.slug, title: d.title, state };
+  });
+}
+
+/** The header and body a prepared draft writes, never `published`. */
+function draftFields(d: ProjectDraft) {
+  return {
+    title: d.title.slice(0, 200),
+    kicker: d.kicker.slice(0, 120),
+    claim: d.claim.slice(0, 1200),
+    method: d.method.slice(0, 200),
+    facts: d.facts.slice(0, 8).map((f) => f.slice(0, 80)),
+    made: d.made.slice(0, 10).map((m) => ({ label: m.label.slice(0, 40), value: m.value.slice(0, 300) })),
+    link: /^https:\/\//.test(d.link) ? d.link.slice(0, 500) : "",
+    words: countWords(d.blocks),
+    blocks: d.blocks,
+  };
+}
+
+export interface DraftImport {
+  added: string[];
+  filled: string[];
+  kept: string[];
+  refused: string[];
+}
+
+/**
+ * Brings every prepared draft in that has a place to go, as a draft. Safe to
+ * press twice: the second press finds nothing new and nothing empty.
+ */
+export async function importDrafts(): Promise<DraftImport> {
+  const out: DraftImport = { added: [], filled: [], kept: [], refused: [] };
+  const status = new Map((await draftStatus()).map((s) => [s.slug, s.state]));
+
+  for (const d of PROJECT_DRAFTS) {
+    const state = status.get(d.slug) ?? "kept";
+    if (state === "kept") {
+      out.kept.push(d.slug);
+      continue;
+    }
+    // The same refusal publishing has, applied earlier: a prepared draft
+    // that looks like it holds a key does not go in at all.
+    if (draftCarriesSecret(d)) {
+      out.refused.push(d.slug);
+      continue;
+    }
+    if (state === "new") {
+      const res = await table("surfingwhale_projects").insert({
+        slug: d.slug,
+        short: d.short.slice(0, 40),
+        track: d.track,
+        featured: false,
+        sort: Math.max(-999, Math.min(999, Math.round(d.sort))),
+        href: "",
+        sheets: [],
+        mark: "",
+        backdrop: "",
+        cover: "",
+        date: d.date || today(),
+        published: false,
+        ...draftFields(d),
+      });
+      // 23505: someone made that slug between the read and the write.
+      if (res.error?.code === "23505") out.kept.push(d.slug);
+      else {
+        unwrap(res, `Add ${d.slug}`);
+        out.added.push(d.slug);
+      }
+      continue;
+    }
+    // An empty shelf slot. The filter repeats the "still empty" test, so a
+    // save made since the read wins over the fill.
+    const filled = unwrap(
+      await table("surfingwhale_projects")
+        .update(draftFields(d))
+        .eq("slug", d.slug)
+        .eq("published", false)
+        .eq("words", 0)
+        .select("slug"),
+      `Fill ${d.slug}`
+    ) as { slug: string }[] | null;
+    (filled && filled.length ? out.filled : out.kept).push(d.slug);
+  }
+  return out;
 }
