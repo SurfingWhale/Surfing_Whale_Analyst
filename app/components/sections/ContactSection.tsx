@@ -90,6 +90,8 @@ export function ContactSection({ note = "If something here is useful, wrong, or 
     const fieldClass =
         "w-full bg-transparent border-0 border-b border-border rounded-none px-0 py-2 text-[13px] leading-[2] text-fg placeholder:text-fg-muted focus:outline-none focus:border-fg transition-colors duration-200";
 
+    const pill =
+        "inline-flex items-center gap-2 h-12 px-5 rounded-full border font-medium active:scale-[0.97] transition-[transform,opacity] duration-150 disabled:opacity-40 disabled:cursor-not-allowed";
     const actionClass =
         "font-medium text-fg underline decoration-border-strong underline-offset-[3px] hover:decoration-[var(--accent-soft)] transition-colors duration-200 disabled:text-fg-muted disabled:no-underline disabled:cursor-not-allowed";
 
@@ -162,12 +164,14 @@ export function ContactSection({ note = "If something here is useful, wrong, or 
                 </p>
                 )}
 
-                <div className="flex gap-5 pt-1 text-[13px]">
-                <button onClick={handleWA} className={actionClass}>
-                    Send on WhatsApp →
+                {/* Two round buttons, as the ark page closes: the one most
+                    people use filled, the other drawn. */}
+                <div className="flex flex-wrap gap-3 pt-1 text-[13px]">
+                <button onClick={handleWA} className={`${pill} bg-fg text-bg border-fg`}>
+                    Send on WhatsApp <span aria-hidden="true">→</span>
                 </button>
-                <button onClick={handleEmail} className={actionClass}>
-                    Send by email →
+                <button onClick={handleEmail} className={`${pill} text-fg border-border-strong`}>
+                    Send by email <span aria-hidden="true">→</span>
                 </button>
                 </div>
             </div>

@@ -9,22 +9,26 @@ import { InkText } from "@/app/components/InkText";
 
 export function TestamentSection({ note = "Why this site exists.", pull = TESTAMENT.pull }: { note?: string; pull?: string }) {
   return (
-    <section data-spot id="testament" className="w-full py-24 border-t border-border section-rule">
+    // On the index stage's dark, edge to edge: one line said large is the
+    // moment the ark reference spends the whole width on, and this is the one
+    // place on the home page that is exactly that.
+    <section data-spot id="testament" className="band-dark w-full py-24 sm:py-32">
       <div data-reveal className="frame frame-split">
         <SectionLabel note={note}>Testament</SectionLabel>
 
         {/* The same size and measure as the hero's sentence: the other place
             on the page where one line is asked to carry the whole thing. */}
-        <blockquote className="text-[clamp(19px,2.1vw,26px)] leading-[1.45] tracking-[-0.011em] text-fg max-w-[19ch] sm:max-w-[23ch]">
+        <blockquote className="text-[30px] sm:text-[44px] min-[66rem]:text-[60px] font-medium leading-[1.06] tracking-[-0.04em] text-fg max-w-[16ch] text-balance">
           <InkText as="span" text={pull} />
         </blockquote>
 
-        <p className="text-[13px] leading-[2] mt-8">
+        <p className="mt-10">
           <Link
             href="/testament"
-            className="font-medium text-fg underline decoration-border-strong underline-offset-[3px] hover:decoration-[var(--accent-soft)] transition-colors duration-200"
+            className="group inline-flex items-center gap-2 h-12 px-5 rounded-full bg-[var(--stage-accent)] text-[#101418] text-[13px] font-medium active:scale-[0.97] transition-transform duration-150"
           >
-            Read the testament →
+            Read the testament
+            <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
           </Link>
         </p>
       </div>

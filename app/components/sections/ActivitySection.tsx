@@ -20,9 +20,6 @@ import { RowList, Row } from "@/app/components/RowList";
 // is the one address that stays true whatever is published there next.
 const KAGGLE_NOTEBOOKS = "https://www.kaggle.com/muhammadfauzy43/code";
 
-const link =
-  "font-medium text-fg underline decoration-border-strong underline-offset-[3px] hover:decoration-[var(--accent-soft)] transition-colors duration-200";
-
 export function ActivitySection({ note = "Published notebooks." }: { note?: string }) {
   return (
     <section data-spot data-weight="minor" id="activity" className="w-full py-24 border-t border-border section-rule">
@@ -35,9 +32,14 @@ export function ActivitySection({ note = "Published notebooks." }: { note?: stri
               href={KAGGLE_NOTEBOOKS}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${link} block`}
+              // A row to land a thumb on rather than a line of underlined
+              // text: the name set large, the arrow sliding out on the press.
+              className="group flex min-h-14 items-center justify-between gap-4 text-[26px] sm:text-[36px] font-medium tracking-[-0.04em] leading-[1.05] text-fg no-underline active:opacity-70"
             >
-              Notebooks on Kaggle →
+              Notebooks on Kaggle
+              <span aria-hidden="true" className="shrink-0 grid place-items-center w-11 h-11 rounded-full border border-border-strong text-[16px] transition-transform duration-300 group-hover:translate-x-1 group-active:translate-x-1">
+                →
+              </span>
             </a>
           </Row>
         </RowList>

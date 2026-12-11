@@ -2124,3 +2124,21 @@ html[data-foot] .visitor-card {
 .statement-band {
   --stage-accent: #c8f169;
 }
+
+/* A section set on the index stage's dark in either theme (Testament on the
+   home page). The site's own dark-theme tokens, scoped to the band, so every
+   label, headline and link inside keeps working without its own colours —
+   and keeps the contrast the dark theme already passes. */
+.band-dark {
+  --bg: #101418;
+  --fg: #f0f0f0;
+  --fg-secondary: rgba(240, 240, 240, 0.75);
+  --fg-muted: rgba(240, 240, 240, 0.55);
+  --fg-body: #aaa7a0;
+  --fg-label: #aaa7a0;
+  --border: rgba(240, 240, 240, 0.08);
+  --border-strong: rgba(240, 240, 240, 0.18);
+  --stage-accent: #c8f169;
+  background: var(--bg);
+  color: var(--fg);
+}

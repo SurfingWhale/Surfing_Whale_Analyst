@@ -3029,3 +3029,21 @@ what the studio already holds.
 
 **Tests.** verify-shelf G (proved against the quote no longer becoming a
 band); verify-projects' facts check follows the new header.
+
+## 53. The lower half of the home page, on a phone — 2026-12-11
+
+**Asked.** "Lanjut" — the item left open in §49: below the work, a phone
+still scrolled through lines of small underlined text.
+
+**Changed**, each after a move on the ark page (§52): Testament is set on
+the index stage's dark, edge to edge, its line at display size and the way in
+as a lime pill (`.band-dark` scopes the dark-theme tokens to the band, so its
+label, headline and ink effect need no colours of their own); Activity's link
+is a row a thumb can land on — the name large, a round arrow; Contact closes
+on two round buttons, WhatsApp filled, email drawn.
+
+**Checked.** verify-contrast (light and dark, 0 below AA), tap-targets,
+headlines, lang, copy, mobile-motion: all pass.
+
+**Still his.** The two SQL files have not been run: /work/p/padel answers 404
+on the live site, which it stops doing once the seed rows exist.
