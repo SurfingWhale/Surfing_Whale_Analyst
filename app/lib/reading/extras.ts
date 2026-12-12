@@ -18,6 +18,7 @@ import { STORIES_3 } from "./stories/batch3";
 import { STORIES_4 } from "./stories/batch4";
 import { FIFTY_READING } from "./stories/fifty";
 import { SURE_1 } from "./sure/batch1";
+import { SURE_2 } from "./sure/batch2";
 import { STORIES_5 } from "./stories/batch5";
 
 const ELEC_MIX = "/work/electricity/mix-2000-2024.png";
@@ -327,7 +328,7 @@ export const READING: Record<string, ReadingConfig> = (() => {
   }
   // Guesses and "How sure I am" boxes added after the padel lessons: merged
   // field by field, so a study's earlier guess or story stays.
-  for (const set of [SURE_1]) {
+  for (const set of [SURE_1, SURE_2]) {
     for (const [slug, byLang] of Object.entries(set)) {
       const cur: ReadingConfig = { ...out[slug] };
       for (const lang of ["id", "en"] as const) {
