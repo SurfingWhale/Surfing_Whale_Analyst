@@ -13,7 +13,7 @@ import { join } from "node:path";
 const root = join(process.cwd(), "public", "work");
 const SHARED = new Set(["sheets", "stage", "studies", "maps", "fonts"]);
 const PICTURE = /\.(png|jpe?g|webp)$/i;
-const SKIP = /phone|thumb|logo|mark|poster|favicon|og-|reel/i;
+const SKIP = /phone|thumb|logo|mark|poster|favicon|og-|^og\.|reel|robot/i;
 
 const out = {};
 for (const dir of readdirSync(root).sort()) {

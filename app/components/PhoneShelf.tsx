@@ -23,6 +23,7 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import type { ShelfCard } from "@/app/lib/shelf";
 import { useLang } from "./useLang";
 import { thumb } from "@/app/lib/thumb";
+import { AppFolders } from "./AppFolders";
 
 type Lang = "en" | "id";
 
@@ -306,6 +307,11 @@ export function PhoneShelf({
               </span>
             </div>
 
+            {/* Apps stay folders, one to a row (AppFolders explains). */}
+            {g.track === "apps" ? (
+              <AppFolders cards={g.cards} builtIn={builtIn} lang={lang} />
+            ) : (
+            <>
             <Featured card={lead} builtIn={builtIn[lead.href]} lang={lang} />
 
             {rest.length > 0 && (
@@ -332,6 +338,8 @@ export function PhoneShelf({
                   ))}
                 </ul>
               </>
+            )}
+            </>
             )}
           </section>
         );
