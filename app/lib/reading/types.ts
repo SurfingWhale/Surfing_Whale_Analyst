@@ -10,7 +10,10 @@
 import type { Lang } from "../ui-text";
 
 /** How a value is written. The formatter is on the client (format.ts). */
-export type Unit = "rupiah" | "minutes" | "tfr" | "twh" | "pct" | "count";
+export type Unit =
+  | "rupiah" | "minutes" | "tfr" | "twh" | "pct" | "count"
+  /** Whole percent, years with one decimal, "4.0×", US dollars, million tonnes, a plain one-decimal number. */
+  | "pct0" | "years" | "times" | "usd" | "mt" | "dec1";
 
 export interface Series {
   key: string;

@@ -10,6 +10,7 @@ import type { Lang } from "../ui-text";
 import type { ReadingConfig, ReadingExtras } from "./types";
 import { KOREA_TFR, NYC_MARATHON, RUPIAH_2000 } from "./data";
 import { INK } from "./format";
+import { GUESSES } from "./guesses";
 
 const ELEC_MIX = "/work/electricity/mix-2000-2024.png";
 const ELEC_GROWTH = "/work/electricity/where-growth-came-from.png";
@@ -297,6 +298,7 @@ export const READING: Record<string, ReadingConfig> = {
   "what-a-million-rupiah-from-2000-buys-today": rupiah,
   "marathons-got-slower-because-more-of-us-started-running": marathon,
   "korea-s-missing-babies-shorter-hours-later-weddings": korea,
+  ...GUESSES,
 };
 
 /** The extras for one copy of a study. None for a language not written. */

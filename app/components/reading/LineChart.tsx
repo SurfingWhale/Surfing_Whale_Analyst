@@ -88,12 +88,15 @@ export function LineChart({ spec, lang }: { spec: LineChartSpec; lang: Lang }) {
             </g>
           ))}
           {spec.marks?.map((m) => {
-            const p = spec.series[0].points.find((q) => q[0] === m);
-            if (!p || at === m) return null;
+            const pts = spec.series[0].points;
+            const i = pts.findIndex((q) => q[0] === m);
+            if (i < 0 || at === m) return null;
+            const p = pts[i];
+            const pos = markLabel(pts, i, x, y);
             return (
               <g key={m}>
                 <circle cx={x(p[0])} cy={y(p[1])} r={4} fill={spec.series[0].color} stroke="var(--bg)" strokeWidth={2} />
-                <text x={x(p[0])} y={y(p[1]) - 10} textAnchor="middle" fontSize={11} fontWeight={500} className="fill-[var(--fg)]">
+                <text x={x(p[0]) + pos.dx} y={y(p[1]) + pos.dy} textAnchor={pos.anchor} fontSize={11} fontWeight={500} className="fill-[var(--fg)]" paintOrder="stroke" stroke="var(--bg)" strokeWidth={3} strokeLinejoin="round">
                   {fmt(p[1], spec.unit, lang)}
                 </text>
               </g>
@@ -127,4 +130,33 @@ export function LineChart({ spec, lang }: { spec: LineChartSpec; lang: Lang }) {
       {spec.caption && <figcaption className="text-[13px] sm:text-[12px] leading-[1.6] text-fg-muted mt-2.5">{spec.caption}</figcaption>}
     </figure>
   );
+}
+
+/**
+ * Where a point's label goes so it sits in the empty side of the line.
+ * A falling line leaves room above-right and below-left of a point;
+ * a rising one, above-left and below-right. The ends of the line take
+ * the side that stays inside the chart.
+ */
+function markLabel(
+  pts: [number, number][],
+  i: number,
+  x: (v: number) => number,
+  y: (v: number) => number,
+): { dx: number; dy: number; anchor: "start" | "middle" | "end" } {
+  const a = pts[Math.max(0, i - 1)];
+  const b = pts[Math.min(pts.length - 1, i + 1)];
+  const run = x(b[0]) - x(a[0]) || 1;
+  const slope = (y(b[1]) - y(a[1])) / run; // screen pixels: positive means falling
+  const above = -10;
+  const below = 18;
+  if (Math.abs(slope) < 0.15) {
+    if (i === pts.length - 1) return { dx: 0, dy: above, anchor: "end" };
+    if (i === 0) return { dx: 0, dy: above, anchor: "start" };
+    return { dx: 0, dy: above, anchor: "middle" };
+  }
+  const falling = slope > 0;
+  if (i === pts.length - 1) return falling ? { dx: -6, dy: below, anchor: "end" } : { dx: -6, dy: above, anchor: "end" };
+  if (i === 0) return falling ? { dx: 6, dy: above, anchor: "start" } : { dx: 6, dy: below, anchor: "start" };
+  return falling ? { dx: 6, dy: above, anchor: "start" } : { dx: -6, dy: above, anchor: "end" };
 }
