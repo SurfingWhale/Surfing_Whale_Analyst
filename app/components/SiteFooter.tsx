@@ -125,7 +125,7 @@ export function SiteFooter({ hasWriting, hasDarkroom }: { hasWriting: boolean; h
   const year = new Date().getFullYear();
 
   return (
-    <footer ref={ref} className="site-footer" data-spot>
+    <footer ref={ref} className="site-footer notranslate" translate="no" data-spot>
       {/* The plate: sky, headlands and the whale's tail, ink on paper. It is
           the whole footer's ground, anchored at its foot so the tail and the
           horizon are the part that is never cropped. */}

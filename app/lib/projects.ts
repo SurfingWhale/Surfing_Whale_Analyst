@@ -11,6 +11,7 @@ import { dbConfigured, isUuid, table, today, unwrap } from "./db";
 import { countWords, type Block } from "./writing";
 import { carriesSecret } from "./scrub";
 import { PROJECT_DRAFTS, type ProjectDraft } from "./projectDrafts";
+import type { Lang } from "./ui-text";
 
 export { toSlug } from "./db";
 export const configured = dbConfigured;
@@ -503,4 +504,21 @@ export async function importDrafts(): Promise<DraftImport> {
     (filled && filled.length ? out.filled : out.kept).push(d.slug);
   }
   return out;
+}
+
+/**
+ * Which language a study's own words are in, guessed from its common small
+ * words. The Studio has no language field (adding one is a schema change),
+ * and Fauzy now writes new studies in Indonesian first (12 Dec 2026), so the
+ * page has to know which way the translator runs.
+ */
+const ID_WORDS = new Set("yang dan di ini itu dengan untuk tidak saya dari ke pada juga ada akan karena atau lebih sudah bisa kamu mereka kita adalah tapi jadi".split(" "));
+const EN_WORDS = new Set("the and of to is that with for this it was are on as from by be not you we they but or have has which".split(" "));
+export function guessWrittenLang(texts: string[]): Lang {
+  let id = 0, en = 0;
+  for (const w of texts.join(" ").toLowerCase().match(/[a-z]+/g) ?? []) {
+    if (ID_WORDS.has(w)) id++;
+    else if (EN_WORDS.has(w)) en++;
+  }
+  return id > en ? "id" : "en";
 }
