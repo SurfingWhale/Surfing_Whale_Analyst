@@ -24,9 +24,10 @@ const WORDS: Record<Lang, { project: string; glance: string; open: string }> = {
 // Indonesian, so the version does not switch language halfway through.
 function shownRow(m: MadeRow, lang: Lang): MadeRow {
   if (lang !== "id" || !/^source$/i.test(m.label.trim())) return m;
-  const value = /^public data only\.? no client or private project data\.?$/i.test(m.value.trim())
+  const v = m.value.trim();
+  const value = /^public data only\.? no client or private project data\.?$/i.test(v)
     ? "Hanya data publik. Tanpa data klien atau proyek pribadi"
-    : m.value;
+    : v.replace(/^public data only\.?\s*/i, "Hanya data publik. ");
   return { label: "Sumber", value };
 }
 
