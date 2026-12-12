@@ -312,10 +312,22 @@ export async function draftStatus(): Promise<DraftStatus[]> {
       .in("slug", PROJECT_DRAFTS.map((d) => d.slug)),
     "Read prepared drafts"
   ) as DraftRow[];
+  // A draft saved in the studio can take a new slug from its title. A row
+  // that already carries the draft's title counts as that draft, so a
+  // second import never adds it again under its old slug.
+  const titled = unwrap(
+    await table("surfingwhale_projects")
+      .select("title")
+      .in("title", PROJECT_DRAFTS.map((d) => d.title)),
+    "Read prepared draft titles"
+  ) as { title: string }[];
+  const taken = new Set(titled.map((r) => r.title));
   const bySlug = new Map(rows.map((r) => [r.slug, r]));
   return PROJECT_DRAFTS.map((d) => {
     const row = bySlug.get(d.slug);
-    const state: DraftState = !row ? "new" : isEmptyDraft(row) ? "empty" : "kept";
+    const state: DraftState = row
+      ? isEmptyDraft(row) ? "empty" : "kept"
+      : taken.has(d.title) ? "kept" : "new";
     return { slug: d.slug, title: d.title, state };
   });
 }
