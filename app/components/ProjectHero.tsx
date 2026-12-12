@@ -23,7 +23,14 @@ const WORDS: Record<Lang, { project: string; glance: string; open: string }> = {
 // access gate reads it (isPublicData). On the Indonesian side it is shown in
 // Indonesian, so the version does not switch language halfway through.
 function shownRow(m: MadeRow, lang: Lang): MadeRow {
-  if (lang !== "id" || !/^source$/i.test(m.label.trim())) return m;
+  if (lang !== "id") return m;
+  const label = m.label.trim();
+  // Tool names read the same in both languages; a role is only relabelled
+  // when its value is already Indonesian, so a row never mixes languages.
+  if (/^tools$/i.test(label)) return { label: "Alat", value: m.value };
+  if (/^role$/i.test(label))
+    return /\b(the|and|writing|question)\b/i.test(m.value) ? m : { label: "Peran", value: m.value };
+  if (!/^source$/i.test(label)) return m;
   const v = m.value.trim();
   const value = /^public data only\.? no client or private project data\.?$/i.test(v)
     ? "Hanya data publik. Tanpa data klien atau proyek pribadi"
