@@ -24,12 +24,26 @@
 // list holds only the one picked: nine rows at most, with the counter, the
 // path heading and the backdrop all about that track. From 640px up every
 // row is shown, as before.
+//
+// FIVE AT A TIME. Even one track ran to twenty-odd display-size names, and a
+// list that keeps going reads as a feed: the further it runs, the less anyone
+// scrolls it. So a phone shows the first five of a track, then a peek of
+// blank rows fading out under them, then a plain button that says how many
+// are left. Tapping it turns the peek into pulsing skeleton rows for a moment
+// and the next five arrive in their place. The rows beyond the batch are
+// hidden by a max-sm class, not removed, so the server's HTML, search engines
+// and a wide screen still hold the whole index.
 "use client";
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { WorkRow } from "./WorkIndex";
 import { thumb } from "@/app/lib/thumb";
+import { useLang } from "./useLang";
+
+const BATCH = 5;
+// Long enough to read as "loading the next five", short enough not to be a wait.
+const SKELETON_MS = 380;
 
 export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
   const [active, setActive] = useState(0);
@@ -43,6 +57,13 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
   // it; the rows outside it are hidden by a max-sm class, not removed, so the
   // server's HTML and a wide screen hold the whole index.
   const [tab, setTab] = useState(rows[0]?.group ?? "");
+  // How many rows of the picked track a phone shows, and whether the next
+  // batch is on its way (skeleton rows standing in for it).
+  const [limit, setLimit] = useState(BATCH);
+  const [loading, setLoading] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const id = useLang() === "id";
   // Touch mode. False on the server and on the first client paint, so the two
   // agree; the effect below turns it on only where there is no pointer.
   const [touch, setTouch] = useState(false);
@@ -107,8 +128,8 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
       window.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
     };
-    // Again on a new tab: the rows laid out are different ones.
-  }, [tab]);
+    // Again on a new tab or a new batch: the rows laid out are different ones.
+  }, [tab, limit]);
 
   const groups = useMemo(() => {
     const out: { name: string; items: { row: WorkRow; i: number }[] }[] = [];
@@ -122,6 +143,9 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
 
   const pick = (name: string) => {
     setTab(name);
+    setLimit(BATCH);
+    setLoading(false);
+    if (timer.current) clearTimeout(timer.current);
     const first = groups.find((g) => g.name === name)?.items[0]?.i;
     if (first !== undefined) setActive(first);
   };
@@ -130,6 +154,31 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
   // actually are rather than staying on whichever group happens to be first.
   const here = groups.find((g) => g.items.some((it) => it.i === active)) ?? groups[0];
   const posInGroup = (here?.items.findIndex((it) => it.i === active) ?? 0) + 1;
+
+  // The track a phone is showing, and where in it each row stands.
+  const current = groups.find((g) => g.name === tab) ?? groups[0];
+  const total = current?.items.length ?? 0;
+  const showing = Math.min(limit, total);
+  const left = total - showing;
+  const nextCount = Math.min(BATCH, left);
+  const rank = useMemo(() => {
+    const m = new Map<number, number>();
+    groups.forEach((g) => g.items.forEach((it, k) => m.set(it.i, k)));
+    return m;
+  }, [groups]);
+
+  const more = () => {
+    if (loading || left <= 0) return;
+    setLoading(true);
+    timer.current = setTimeout(() => {
+      setLimit((l) => l + BATCH);
+      setLoading(false);
+    }, SKELETON_MS);
+  };
+  const fewer = () => {
+    setLimit(BATCH);
+    listRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
 
   return (
     // Full-bleed at every size, and a full screen tall on a wide one — the
@@ -241,7 +290,12 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
           {rows.map((row, i) => {
             const live = i === active;
             return (
-              <li key={row.href} className={row.group === tab ? undefined : "max-sm:hidden"}>
+              <li
+                key={row.href}
+                className={
+                  row.group !== tab || (rank.get(i) ?? 0) >= limit ? "max-sm:hidden" : undefined
+                }
+              >
                 <Link
                   href={row.href}
                   data-stage-row
@@ -302,6 +356,97 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
             );
           })}
         </ul>
+
+        {/* Phone only: the peek, the skeleton and the count. */}
+        {(left > 0 || total > BATCH) && (
+          <div data-stage-more className="sm:hidden">
+            {left > 0 && (
+              <div
+                aria-hidden="true"
+                className="relative"
+                style={
+                  loading
+                    ? undefined
+                    : {
+                        maskImage: "linear-gradient(to bottom, #000 0%, transparent 100%)",
+                        WebkitMaskImage: "linear-gradient(to bottom, #000 0%, transparent 100%)",
+                      }
+                }
+              >
+                {Array.from({ length: loading ? nextCount : Math.min(2, nextCount) }).map((_, k) => (
+                  <div key={k} className="py-2">
+                    <div className="flex items-baseline gap-2 h-[28px]">
+                      <span
+                        className={`block h-[20px] rounded bg-white/14 ${loading ? "animate-pulse" : ""}`}
+                        style={{ width: `${[62, 48, 70, 54, 40][k % 5]}%` }}
+                      />
+                      <span className={`block h-[10px] w-7 rounded bg-white/10 ${loading ? "animate-pulse" : ""}`} />
+                    </div>
+                    <span className="block h-px mt-1 bg-white/12" />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-5 flex items-center justify-between gap-4">
+              <p className="text-[11px] font-mono tabular-nums text-white/60" aria-live="polite">
+                {id
+                  ? `Menampilkan ${String(showing).padStart(2, "0")} dari ${String(total).padStart(2, "0")}`
+                  : `Showing ${String(showing).padStart(2, "0")} of ${String(total).padStart(2, "0")}`}
+              </p>
+              {left > 0 ? (
+                <button
+                  type="button"
+                  data-stage-next
+                  onClick={more}
+                  disabled={loading}
+                  className="shrink-0 h-10 px-4 rounded-full bg-[var(--stage-accent)] text-[#101418]
+                             text-[13px] font-medium flex items-center gap-2 disabled:opacity-70
+                             active:scale-[0.98] transition-transform"
+                  style={{ "--stage-accent": "#c8f169" } as React.CSSProperties}
+                >
+                  {loading
+                    ? id ? "Memuat…" : "Loading…"
+                    : id ? `Lihat ${nextCount} lagi` : `Show ${nextCount} more`}
+                  {!loading && (
+                    <span className="font-mono text-[11px] text-[#101418]/60">
+                      {id ? `sisa ${left}` : `${left} left`}
+                    </span>
+                  )}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={fewer}
+                  className="shrink-0 h-10 px-4 rounded-full border border-white/25 text-white/80 text-[13px] font-medium"
+                >
+                  {id ? "Ringkas lagi" : "Show fewer"}
+                </button>
+              )}
+            </div>
+            {/* Every track, one tap away, so the list ends in a choice
+                rather than in more list. */}
+            {left <= 0 && groups.length > 1 && (
+              <p className="mt-4 text-[12px] text-white/55">
+                {id ? "Lanjut ke " : "Next up: "}
+                {groups
+                  .filter((g) => g.name !== tab)
+                  .map((g, k, arr) => (
+                    <span key={g.name}>
+                      <button
+                        type="button"
+                        onClick={() => { pick(g.name); listRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }); }}
+                        className="underline underline-offset-2 text-white/80"
+                      >
+                        {g.name}
+                      </button>
+                      {k < arr.length - 1 ? ", " : ""}
+                    </span>
+                  ))}
+              </p>
+            )}
+          </div>
+        )}
 
         <p
           data-stage-method
