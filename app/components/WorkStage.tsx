@@ -245,7 +245,8 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
     // reference gives its index the whole viewport, and so does this.
     <div
       data-stage-live={touch ? "" : undefined}
-      className="relative overflow-hidden supports-[overflow:clip]:overflow-clip bg-[#101418] min-[66rem]:min-h-[calc(100svh-3.5rem)] min-[66rem]:flex min-[66rem]:flex-col"
+      className="relative overflow-hidden supports-[overflow:clip]:overflow-clip bg-[#101418] min-[66rem]:min-h-[calc(100svh-3.5rem)] min-[66rem]:flex min-[66rem]:flex-col
+                 max-sm:h-[50svh] max-sm:min-h-[22rem] max-sm:max-h-[32rem] max-sm:flex max-sm:flex-col"
     >
       {/* overflow: clip, not hidden. Hidden makes this box a scroll container,
           and a sticky child (the phone rail) then sticks to a box that never
@@ -303,8 +304,36 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
         }}
       />
 
-      <div className="relative px-6 py-8 sm:py-12 min-[66rem]:flex-1 min-[66rem]:flex min-[66rem]:flex-col min-[66rem]:py-8">
-        <div className="flex items-baseline justify-between gap-6 mb-7">
+      {/* THE STUDY'S OWN PICTURE. Back to front: the blurred backdrop and its
+          scrims, this picture, the rail, the list. Only the live row's picture
+          (and the one fading out) is mounted, so a phone fetches one image
+          per row you stop on. It is the study's real chart or screen, never a
+          stand-in; a row with none shows nothing. It fills the stage behind
+          the list, dimmed and faded toward the text side, so it sits behind
+          the titles instead of a bright card on top of them. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        {rows.map((row, i) => {
+          if (!row.visual || (i !== active && i !== prev)) return null;
+          const on = i === active;
+          return (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={`v${i}`}
+              data-stage-visual={on ? "" : undefined}
+              src={thumb(row.visual, 640)}
+              alt=""
+              decoding="async"
+              className="absolute right-0 top-[12%] h-[76%] w-[86%] sm:w-[52%] object-contain object-right
+                         transition-opacity duration-500 ease-out
+                         [mask-image:linear-gradient(to_right,transparent_0%,#000_45%)]"
+              style={{ opacity: on ? 0.34 : 0, filter: "grayscale(.15) brightness(.75)" }}
+            />
+          );
+        })}
+      </div>
+
+      <div className="relative px-6 py-8 sm:py-12 max-sm:py-4 max-sm:flex-1 max-sm:min-h-0 max-sm:flex max-sm:flex-col min-[66rem]:flex-1 min-[66rem]:flex min-[66rem]:flex-col min-[66rem]:py-8">
+        <div className="flex items-baseline justify-between gap-6 mb-7 max-sm:hidden">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/70">
             {label} <span className="text-white/40">›</span>{" "}
             <span className="text-white">{here?.name}</span>
@@ -321,7 +350,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
           <div
             role="tablist"
             aria-label={label}
-            className="stage-tabs sm:hidden -mx-6 px-6 mb-5 flex gap-2 overflow-x-auto
+            className="stage-tabs sm:hidden -mx-6 px-6 mb-3 shrink-0 flex gap-2 overflow-x-auto
                        [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {groups.map((g) => {
@@ -350,38 +379,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
           </div>
         )}
 
-        {/* THE STUDY'S OWN PICTURE. Layer order, back to front: the blurred
-            backdrop and its scrims, this picture, the rail, the list. Only the
-            live row's picture (and the one fading out) is mounted, so a phone
-            fetches one image per row you actually stop on. It is the study's
-            real chart or screen from its gallery, never a stand-in; a row with
-            none shows nothing here. Dimmed and faded toward the text side so
-            the white titles over it keep their contrast. */}
-        <div aria-hidden="true" className="pointer-events-none relative h-0 z-0">
-          {rows.map((row, i) => {
-            if (!row.visual || (i !== active && i !== prev)) return null;
-            const on = i === active;
-            return (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={`v${i}`}
-                data-stage-visual={on ? "" : undefined}
-                src={thumb(row.visual, 640)}
-                alt=""
-                decoding="async"
-                className="absolute right-[-0.5rem] top-2 w-[72%] sm:w-[46%] max-h-[44svh] object-contain object-right-top rounded-md
-                           transition-[opacity,transform] duration-500 ease-out
-                           [mask-image:linear-gradient(to_right,transparent_0%,#000_38%)]"
-                style={{
-                  opacity: on ? 0.62 : 0,
-                  transform: `translateY(${on ? 0 : 10}px)`,
-                  filter: "brightness(.5) saturate(.9)",
-                }}
-              />
-            );
-          })}
-        </div>
-        <div className="flex gap-2.5 sm:block">
+        <div className="flex gap-2.5 sm:block max-sm:flex-1 max-sm:min-h-0">
         {/* The rail, phone only: a stop per five rows. Sticky, so it stays
             beside whichever part of the list is on screen. */}
         {stops > 1 && (
@@ -424,7 +422,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
                     data-stage-stop
                     aria-current={on ? "true" : undefined}
                     aria-label={`${k * BATCH + 1}–${Math.min(total, (k + 1) * BATCH)}`}
-                    className="relative flex-1 min-h-0 max-h-9 w-6 grid place-items-center"
+                    className="relative flex-1 min-h-0 w-6 grid place-items-center"
                     // Keyboard only (detail 0): a pointer is handled by the rail.
                     onClick={(e) => { if (e.detail === 0) goTo(k); }}
                   >
@@ -446,7 +444,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
           ref={paneRef}
           data-stage-pane
           className="relative z-[2] min-w-0 flex-1
-                     max-sm:h-[50svh] max-sm:min-h-[19rem] max-sm:max-h-[30rem] max-sm:overflow-y-auto max-sm:overscroll-y-auto
+                     max-sm:h-full max-sm:overflow-y-auto max-sm:overscroll-y-auto
                      max-sm:[mask-image:linear-gradient(to_bottom,transparent_0,#000_14px,#000_calc(100%-36px),transparent_100%)]
                      max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden"
         >
@@ -474,7 +472,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
                       visible half of "the row you have scrolled to": the
                       accent rule alone was too quiet to read as following. */}
                   <span
-                    className="inline-flex items-baseline gap-2 sm:gap-3 max-w-full transition-transform duration-300 ease-[var(--ease-out)] motion-reduce:transition-none"
+                    className="inline-flex items-baseline gap-2 sm:gap-3 max-w-full max-sm:max-w-[calc(100%-8px)] transition-transform duration-300 ease-[var(--ease-out)] motion-reduce:transition-none"
                     style={{ transform: `translateX(${live ? "8px" : "0px"})` }}
                   >
                     <span
@@ -488,7 +486,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
                       // than Bebas at the same size, and the longest label went
                       // to two lines at 390px — which is the one thing the short
                       // labels exist to prevent.
-                      className={`font-display text-[26px] sm:text-[52px] min-[66rem]:text-[clamp(52px,5vw,84px)] font-bold
+                      className={`font-display text-[22px] sm:text-[52px] max-sm:min-w-0 max-sm:truncate min-[66rem]:text-[clamp(52px,5vw,84px)] font-bold
                                   tracking-[0.004em] leading-[1.08]
                                   ${live ? "text-white" : "text-white/90"}`}
                     >
@@ -573,7 +571,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
 
         <p
           data-stage-method
-          className="mt-7 min-[66rem]:mt-auto min-[66rem]:pt-7 text-[11px] leading-[1.7] text-white/60 max-w-[46ch]"
+          className="mt-7 max-sm:hidden min-[66rem]:mt-auto min-[66rem]:pt-7 text-[11px] leading-[1.7] text-white/60 max-w-[46ch]"
         >
           {shown?.method}
         </p>

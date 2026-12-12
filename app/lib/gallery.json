@@ -26,6 +26,12 @@
   "terlalu-sedikit.png",
   "tetangga.png"
  ],
+ "campak": [
+  "cakupan.png",
+  "garis-waktu.png",
+  "pengawasan.png",
+  "tetangga.png"
+ ],
  "cappuccino-barista": [
   "dua-cara.png",
   "harga-upah.png",
@@ -103,6 +109,12 @@
   "a6.jpg",
   "a7.jpg"
  ],
+ "hoki-bulan-lahir": [
+  "bulan-lahir.png",
+  "per-generasi.png",
+  "per-negara.png",
+  "setelah-lolos.png"
+ ],
  "kandang": [
   "hasil.png",
   "per-liga.png",
@@ -122,6 +134,13 @@
   "net-worth.png",
   "ratios.png",
   "waterfall-march-2026.png"
+ ],
+ "london-marathon": [
+  "donasi.png",
+  "peluang.png",
+  "pendaftar-pelari.png",
+  "sejak-2015.png",
+  "tidak-datang.png"
  ],
  "marathon": [
   "age-curve.png",
@@ -153,6 +172,14 @@
   "medal-share.png",
   "medals-per-athlete.png",
   "same-events.png"
+ ],
+ "paspor": [
+  "98-tujuan.png",
+  "naik-cepat.png",
+  "pendapatan-sama.png",
+  "pendapatan.png",
+  "syarat-masuk.png",
+  "tetangga.png"
  ],
  "power-plants": [
   "capacity-by-fuel.png",
@@ -210,6 +237,13 @@
   "fill-by-window.png",
   "saved-by-class-sex.png",
   "seats-vs-people.png"
+ ],
+ "uji-rasa-kopi": [
+  "asam-dan-suka.png",
+  "hitam-atau-susu.png",
+  "juara.png",
+  "pengakuan.png",
+  "sangrai.png"
  ],
  "ultra-100-mil": [
   "age.png",
