@@ -1,0 +1,186 @@
+{
+ "achievement-society": [
+  "business-intent-vs-income.png",
+  "gymnastics-age.png",
+  "hours-and-wellbeing.png",
+  "hours-over-time.png",
+  "hours-vs-productivity.png",
+  "who-gets-a-medal.png"
+ ],
+ "adu-penalti": [
+  "penendang-pertama.png",
+  "per-tahun.png",
+  "tuan-rumah.png",
+  "ukuran-sampel.png"
+ ],
+ "belanja-liga-inggris": [
+  "belanja-lompatan.png",
+  "belanja-poin.png",
+  "pembelanja-terbesar.png",
+  "ramalan.png",
+  "total.png"
+ ],
+ "citibike-weather": [
+  "casual-share-vs-rain.png",
+  "rain-effect.png",
+  "station-map.png",
+  "temperature.png",
+  "week-heatmap.png"
+ ],
+ "coffee": [
+  "isochrone-tomoro.jpg"
+ ],
+ "commute": [
+  "cities.png",
+  "commute-time.png",
+  "lifetime.png"
+ ],
+ "cost-of-waiting": [
+  "healthy-years-share.png",
+  "house-years.png",
+  "start-25-vs-35.png",
+  "unmarried-youth.png"
+ ],
+ "crime": [
+  "code-by-area.jpg",
+  "counts-by-area.jpg",
+  "crime-location.jpg",
+  "victim-ages.jpg"
+ ],
+ "dalrs": [
+  "app-dashboard.webp",
+  "app-landing.webp",
+  "app-movements.webp",
+  "app-reconciliation.webp",
+  "og.png",
+  "robot-arm.webp"
+ ],
+ "electricity": [
+  "coal-share-asean.png",
+  "mix-2000-2024.png",
+  "solar-wind-2024.png",
+  "where-growth-came-from.png"
+ ],
+ "emissions": [
+  "co2-per-gdp-asean.png",
+  "coal-co2.png",
+  "fossil-vs-land-use.png",
+  "gdp-vs-co2-index.png"
+ ],
+ "f1-mudah-ditebak": [
+  "dominasi.png",
+  "penonton.png",
+  "pole.png",
+  "siklus-aturan.png"
+ ],
+ "finance": [
+  "01-beranda.jpg",
+  "02-laporan-keuangan.jpg",
+  "03-finplan.jpg",
+  "sheet-beranda.jpg",
+  "sheet-recap.jpg"
+ ],
+ "flash": [
+  "a2.jpg",
+  "a3.jpg",
+  "a4.jpg",
+  "a5.jpg",
+  "a6.jpg",
+  "a7.jpg"
+ ],
+ "kandang": [
+  "hasil.png",
+  "per-liga.png",
+  "per-musim.png",
+  "wasit.png"
+ ],
+ "korea-births": [
+  "bok-levers.png",
+  "hours-and-births.png",
+  "outside-marriage.png",
+  "tfr.png"
+ ],
+ "ledger": [
+  "budget-accuracy.png",
+  "budget-vs-actual.png",
+  "calendar.png",
+  "net-worth.png",
+  "ratios.png",
+  "waterfall-march-2026.png"
+ ],
+ "marathon": [
+  "age-curve.png",
+  "four-hour-wall.png",
+  "london-ballot.png",
+  "nyc-boom.png",
+  "who-runs-now.png"
+ ],
+ "minimarket": [
+  "konbini-year.png",
+  "people-per-store.png",
+  "store-growth.png",
+  "where-we-buy.png"
+ ],
+ "motorbikes": [
+  "bikes-vs-deaths.png",
+  "counted-deaths.png",
+  "helmet-law.png"
+ ],
+ "power-plants": [
+  "capacity-by-fuel.png",
+  "capacity-by-region.png"
+ ],
+ "purchasing-power": [
+  "asean-kept.png",
+  "inflation-yearly.png",
+  "rp1-million-since-2000.png"
+ ],
+ "running-shoes": [
+  "direct-share.png",
+  "growth-vs-margin.png",
+  "inventory-days.png",
+  "nike-gap-vs-hoka.png",
+  "revenue-index.png"
+ ],
+ "salespal": [
+  "ask.webp",
+  "beranda.webp",
+  "lead-map.webp",
+  "lead-tracker.jpg",
+  "leads.webp",
+  "panel.webp",
+  "profile.webp",
+  "stages.webp",
+  "tabs.webp",
+  "wa-choose.webp",
+  "wa-result.webp"
+ ],
+ "third-places": [
+  "fore-path.png",
+  "how-many.png",
+  "output-per-resident.png",
+  "padel-sweden.png",
+  "payback.png",
+  "residents-per-business.png",
+  "survival.png",
+  "where-100-rupiah-goes.png"
+ ],
+ "timnas": [
+  "elo-asean.png",
+  "lawan.png",
+  "tangga.png",
+  "tim-kuat.png"
+ ],
+ "titanic": [
+  "fare-effect-shrinks.png",
+  "fare-is-family-size.png",
+  "survival-by-fare-band.png",
+  "survival-class-sex.png"
+ ],
+ "titanic-stayed": [
+  "boat-fill-by-launch.png",
+  "fill-by-window.png",
+  "saved-by-class-sex.png",
+  "seats-vs-people.png"
+ ]
+}

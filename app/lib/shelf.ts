@@ -10,6 +10,7 @@
 // page shows when the database cannot be reached, so a paused database costs
 // the newest projects rather than the whole section.
 import { TRACKS, TRACK_LABEL, byShelf, cardHref, listProjects, type ProjectMeta, type Sheet, type Track } from "./projects";
+import FOLDERS from "./gallery.json";
 
 export interface ShelfCard {
   href: string;
@@ -25,6 +26,31 @@ export interface ShelfCard {
   sheets: Sheet[];
   backdrop?: string;
   mark?: string;
+  /** Every picture the phone front page can show for this study, its own
+   *  first: the sheets, then the other charts kept in the same folder under
+   *  public/work/, then the backdrop. Up to five. Filled by withGallery. */
+  gallery?: Sheet[];
+}
+
+const GALLERY_MAX = 5;
+
+/** A study's pictures, in the order a reader should meet them. The folder
+ *  list (gallery.json) is written by scripts/build-gallery.mjs at build time,
+ *  so a study whose charts are committed shows them all with no new column. */
+export function withGallery(c: ShelfCard): ShelfCard {
+  const seen = new Set<string>();
+  const out: Sheet[] = [];
+  const add = (src: string | undefined, alt: string) => {
+    if (!src || seen.has(src) || out.length >= GALLERY_MAX) return;
+    seen.add(src);
+    out.push({ src, alt });
+  };
+  for (const sh of c.sheets) add(sh.src, sh.alt || c.title);
+  const folder = c.sheets[0]?.src.match(/^\/work\/([^/]+)\/[^/]+$/)?.[1];
+  const files = folder ? (FOLDERS as Record<string, string[]>)[folder] : undefined;
+  for (const f of files ?? []) add(`/work/${folder}/${f}`, c.title);
+  add(c.backdrop, c.title);
+  return { ...c, gallery: out };
 }
 
 export { TRACKS, TRACK_LABEL };
@@ -118,8 +144,8 @@ export const FALLBACK: ShelfCard[] = [
  */
 export async function getShelf(): Promise<ShelfCard[]> {
   const rows = await listProjects();
-  if (rows.length === 0) return FALLBACK;
-  return [...rows].sort(byShelf).map(fromProject);
+  if (rows.length === 0) return FALLBACK.map(withGallery);
+  return [...rows].sort(byShelf).map(fromProject).map(withGallery);
 }
 
 /** Cards grouped by track, in track order, empty tracks dropped. */

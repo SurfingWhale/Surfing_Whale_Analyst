@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "next build",
+    "build": "node scripts/build-gallery.mjs && next build",
     "start": "next start",
     "brand-book": "node scripts/build-brand-book.mjs",
     "showreel": "node scripts/build-showreel.mjs",
