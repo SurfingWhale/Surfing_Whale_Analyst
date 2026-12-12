@@ -20,6 +20,17 @@
   "ramalan.png",
   "total.png"
  ],
+ "bpjs-dompet": [
+  "per-orang.png",
+  "siapa-membayar.png",
+  "terlalu-sedikit.png",
+  "tetangga.png"
+ ],
+ "cappuccino-barista": [
+  "dua-cara.png",
+  "harga-upah.png",
+  "menit-kerja.png"
+ ],
  "citibike-weather": [
   "casual-share-vs-rain.png",
   "rain-effect.png",
@@ -64,6 +75,12 @@
   "coal-co2.png",
   "fossil-vs-land-use.png",
   "gdp-vs-co2-index.png"
+ ],
+ "everest": [
+  "antrean.png",
+  "makin-aman.png",
+  "makin-ramai.png",
+  "penyebab.png"
  ],
  "f1-mudah-ditebak": [
   "dominasi.png",
@@ -112,6 +129,12 @@
   "london-ballot.png",
   "nyc-boom.png",
   "who-runs-now.png"
+ ],
+ "medali-olimpiade": [
+  "kolam-medali.png",
+  "negara-besar.png",
+  "pdb-medali.png",
+  "sejarah-indonesia.png"
  ],
  "minimarket": [
   "konbini-year.png",
@@ -194,5 +217,10 @@
   "gap-by-rank.png",
   "utmb-2021.png",
   "women-share.png"
+ ],
+ "zona-biru": [
+  "daftar-tertua.png",
+  "menyusul.png",
+  "pendapatan.png"
  ]
 }

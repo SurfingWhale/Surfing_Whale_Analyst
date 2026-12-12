@@ -25,14 +25,16 @@
 // path heading and the backdrop all about that track. From 640px up every
 // row is shown, as before.
 //
-// FIVE AT A TIME. Even one track ran to twenty-odd display-size names, and a
-// list that keeps going reads as a feed: the further it runs, the less anyone
-// scrolls it. So a phone shows the first five of a track, then a peek of
-// blank rows fading out under them, then a plain button that says how many
-// are left. Tapping it turns the peek into pulsing skeleton rows for a moment
-// and the next five arrive in their place. The rows beyond the batch are
-// hidden by a max-sm class, not removed, so the server's HTML, search engines
-// and a wide screen still hold the whole index.
+// FIVE AT A TIME, WITH A RAIL. Even one track ran to twenty-odd display-size
+// names, and a list that only goes on reads as a feed. A "load more" button
+// was tried and was worse: a tap every five rows is still work. So a phone
+// shows five rows, and as the reader reaches the end, pulsing skeleton rows
+// stand in for a moment and the next five arrive by themselves. Beside the
+// list runs a slim rail of ranges (01, 06, 11 ...): it shows where in the
+// track you are and how far the track goes, and a tap or a drag on it jumps
+// straight to a range, loading it first if it is not loaded yet. The rows
+// beyond the batch are hidden by a max-sm class, not removed, so the server's
+// HTML, search engines and a wide screen still hold the whole index.
 "use client";
 
 import Link from "next/link";
@@ -60,7 +62,6 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
   // How many rows of the picked track a phone shows, and whether the next
   // batch is on its way (skeleton rows standing in for it).
   const [limit, setLimit] = useState(BATCH);
-  const [loading, setLoading] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const id = useLang() === "id";
@@ -144,8 +145,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
   const pick = (name: string) => {
     setTab(name);
     setLimit(BATCH);
-    setLoading(false);
-    if (timer.current) clearTimeout(timer.current);
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     const first = groups.find((g) => g.name === name)?.items[0]?.i;
     if (first !== undefined) setActive(first);
   };
@@ -167,18 +167,57 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
     return m;
   }, [groups]);
 
-  const more = () => {
-    if (loading || left <= 0) return;
-    setLoading(true);
-    timer.current = setTimeout(() => {
-      setLimit((l) => l + BATCH);
-      setLoading(false);
-    }, SKELETON_MS);
+  // The skeleton rows double as the trigger: when they come into view, the
+  // next batch is on its way. A new observer per batch fires at once if the
+  // skeleton is still on screen, so a reader parked at the end keeps loading.
+  const skelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = skelRef.current;
+    if (!el || left <= 0) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting) || timer.current) return;
+        timer.current = setTimeout(() => {
+          timer.current = null;
+          setLimit((l) => l + BATCH);
+        }, SKELETON_MS);
+      },
+      { rootMargin: "0px 0px 80px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [limit, tab, left]);
+
+  // The rail: one stop per batch of five.
+  const stops = Math.ceil(total / BATCH);
+  const here5 = Math.floor((rank.get(active) ?? 0) / BATCH);
+  const [jump, setJump] = useState<number | null>(null);
+  const goTo = (stop: number, smooth = true) => {
+    const it = current?.items[stop * BATCH];
+    if (!it) return;
+    if (stop * BATCH >= limit) {
+      if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+      setLimit((stop + 1) * BATCH);
+    }
+    setActive(it.i);
+    setJump(it.i);
+    jumpSmooth.current = smooth;
   };
-  const fewer = () => {
-    setLimit(BATCH);
-    listRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  const jumpSmooth = useRef(true);
+  useEffect(() => {
+    if (jump === null) return;
+    const el = listRef.current?.querySelectorAll<HTMLElement>("[data-stage-row]")[jump];
+    el?.scrollIntoView({ block: "center", behavior: jumpSmooth.current ? "smooth" : "auto" });
+    setJump(null);
+  }, [jump, limit]);
+  const railRef = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+  const fromY = (y: number) => {
+    const r = railRef.current?.getBoundingClientRect();
+    if (!r || stops < 1) return 0;
+    return Math.max(0, Math.min(stops - 1, Math.floor(((y - r.top) / r.height) * stops)));
   };
+  const lastStop = useRef(-1);
 
   return (
     // Full-bleed at every size, and a full screen tall on a wide one — the
@@ -286,6 +325,68 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
           </div>
         )}
 
+        <div className="flex gap-2.5 sm:block">
+        {/* The rail, phone only: a stop per five rows. Sticky, so it stays
+            beside whichever part of the list is on screen. */}
+        {stops > 1 && (
+          <div className="sm:hidden w-6 shrink-0">
+            <div
+              ref={railRef}
+              data-stage-rail
+              role="navigation"
+              aria-label={id ? "Lompat ke bagian daftar" : "Jump through the list"}
+              className="sticky top-24 flex flex-col items-center py-1 select-none [touch-action:none]"
+              onPointerDown={(e) => {
+                dragging.current = true;
+                (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+                const s0 = fromY(e.clientY);
+                lastStop.current = s0;
+                goTo(s0);
+              }}
+              onPointerMove={(e) => {
+                if (!dragging.current) return;
+                const s1 = fromY(e.clientY);
+                if (s1 !== lastStop.current) { lastStop.current = s1; goTo(s1, false); }
+              }}
+              onPointerUp={() => { dragging.current = false; }}
+              onPointerCancel={() => { dragging.current = false; }}
+            >
+              {/* The spine the stops sit on, filled up to where you are. */}
+              <span aria-hidden="true" className="absolute left-1/2 top-3 bottom-3 w-px -translate-x-1/2 bg-white/15" />
+              <span
+                aria-hidden="true"
+                className="absolute left-1/2 top-3 w-px -translate-x-1/2 bg-[#c8f169] transition-[height] duration-300"
+                style={{ height: `calc((100% - 1.5rem) * ${stops > 1 ? here5 / (stops - 1) : 0})` }}
+              />
+              {Array.from({ length: stops }).map((_, k) => {
+                const on = k === here5;
+                const loaded = k * BATCH < limit;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    data-stage-stop
+                    aria-current={on ? "true" : undefined}
+                    aria-label={`${k * BATCH + 1}–${Math.min(total, (k + 1) * BATCH)}`}
+                    className="relative h-9 w-6 grid place-items-center"
+                    // Keyboard only (detail 0): a pointer is handled by the rail.
+                    onClick={(e) => { if (e.detail === 0) goTo(k); }}
+                  >
+                    <span
+                      className={`font-mono tabular-nums text-[10px] leading-none rounded px-0.5 py-0.5 transition-colors duration-200
+                                  ${on
+                                    ? "bg-[#c8f169] text-[#101418] font-semibold"
+                                    : loaded ? "bg-[#101418] text-white/75" : "bg-[#101418] text-white/35"}`}
+                    >
+                      {String(k * BATCH + 1).padStart(2, "0")}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        <div className="min-w-0 flex-1">
         <ul ref={listRef} className="min-[66rem]:max-w-[56rem]">
           {rows.map((row, i) => {
             const live = i === active;
@@ -357,77 +458,34 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
           })}
         </ul>
 
-        {/* Phone only: the peek, the skeleton and the count. */}
-        {(left > 0 || total > BATCH) && (
-          <div data-stage-more className="sm:hidden">
-            {left > 0 && (
-              <div
-                aria-hidden="true"
-                className="relative"
-                style={
-                  loading
-                    ? undefined
-                    : {
-                        maskImage: "linear-gradient(to bottom, #000 0%, transparent 100%)",
-                        WebkitMaskImage: "linear-gradient(to bottom, #000 0%, transparent 100%)",
-                      }
-                }
-              >
-                {Array.from({ length: loading ? nextCount : Math.min(2, nextCount) }).map((_, k) => (
-                  <div key={k} className="py-2">
-                    <div className="flex items-baseline gap-2 h-[28px]">
-                      <span
-                        className={`block h-[20px] rounded bg-white/14 ${loading ? "animate-pulse" : ""}`}
-                        style={{ width: `${[62, 48, 70, 54, 40][k % 5]}%` }}
-                      />
-                      <span className={`block h-[10px] w-7 rounded bg-white/10 ${loading ? "animate-pulse" : ""}`} />
-                    </div>
-                    <span className="block h-px mt-1 bg-white/12" />
-                  </div>
-                ))}
+        {/* Phone only: skeleton rows while the next five arrive, then a
+            plain line once the track has run out. */}
+        {left > 0 && (
+          <div ref={skelRef} data-stage-more aria-hidden="true" className="sm:hidden">
+            {Array.from({ length: nextCount }).map((_, k) => (
+              <div key={k} className="py-2">
+                <div className="flex items-baseline gap-2 h-[28px]">
+                  <span
+                    className="block h-[20px] rounded bg-white/14 animate-pulse"
+                    style={{ width: `${[62, 48, 70, 54, 40][k % 5]}%`, animationDelay: `${k * 90}ms` }}
+                  />
+                  <span className="block h-[10px] w-7 rounded bg-white/10 animate-pulse" />
+                </div>
+                <span className="block h-px mt-1 bg-white/12" />
               </div>
-            )}
-
-            <div className="mt-5 flex items-center justify-between gap-4">
-              <p className="text-[11px] font-mono tabular-nums text-white/60" aria-live="polite">
-                {id
-                  ? `Menampilkan ${String(showing).padStart(2, "0")} dari ${String(total).padStart(2, "0")}`
-                  : `Showing ${String(showing).padStart(2, "0")} of ${String(total).padStart(2, "0")}`}
-              </p>
-              {left > 0 ? (
-                <button
-                  type="button"
-                  data-stage-next
-                  onClick={more}
-                  disabled={loading}
-                  className="shrink-0 h-10 px-4 rounded-full bg-[var(--stage-accent)] text-[#101418]
-                             text-[13px] font-medium flex items-center gap-2 disabled:opacity-70
-                             active:scale-[0.98] transition-transform"
-                  style={{ "--stage-accent": "#c8f169" } as React.CSSProperties}
-                >
-                  {loading
-                    ? id ? "Memuat…" : "Loading…"
-                    : id ? `Lihat ${nextCount} lagi` : `Show ${nextCount} more`}
-                  {!loading && (
-                    <span className="font-mono text-[11px] text-[#101418]/60">
-                      {id ? `sisa ${left}` : `${left} left`}
-                    </span>
-                  )}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={fewer}
-                  className="shrink-0 h-10 px-4 rounded-full border border-white/25 text-white/80 text-[13px] font-medium"
-                >
-                  {id ? "Ringkas lagi" : "Show fewer"}
-                </button>
-              )}
-            </div>
-            {/* Every track, one tap away, so the list ends in a choice
-                rather than in more list. */}
-            {left <= 0 && groups.length > 1 && (
-              <p className="mt-4 text-[12px] text-white/55">
+            ))}
+            <p className="mt-3 text-[11px] font-mono tabular-nums text-white/50">
+              {id ? `Memuat ${nextCount} berikutnya · ${left} lagi` : `Loading the next ${nextCount} · ${left} to go`}
+            </p>
+          </div>
+        )}
+        {left <= 0 && total > BATCH && (
+          <div className="sm:hidden mt-5 text-[12px] text-white/55">
+            <p className="font-mono text-[11px] tabular-nums text-white/60">
+              {id ? `Semua ${total} sudah tampil` : `All ${total} shown`}
+            </p>
+            {groups.length > 1 && (
+              <p className="mt-2">
                 {id ? "Lanjut ke " : "Next up: "}
                 {groups
                   .filter((g) => g.name !== tab)
@@ -447,6 +505,8 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
             )}
           </div>
         )}
+        </div>
+        </div>
 
         <p
           data-stage-method
