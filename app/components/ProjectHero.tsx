@@ -19,6 +19,17 @@ const WORDS: Record<Lang, { project: string; glance: string; open: string }> = {
   id: { project: "Proyek", glance: "Sekilas", open: "Buka proyeknya" },
 };
 
+// The public-data row keeps its English wording in the data, because the
+// access gate reads it (isPublicData). On the Indonesian side it is shown in
+// Indonesian, so the version does not switch language halfway through.
+function shownRow(m: MadeRow, lang: Lang): MadeRow {
+  if (lang !== "id" || !/^source$/i.test(m.label.trim())) return m;
+  const value = /^public data only\.? no client or private project data\.?$/i.test(m.value.trim())
+    ? "Hanya data publik. Tanpa data klien atau proyek pribadi"
+    : m.value;
+  return { label: "Sumber", value };
+}
+
 export function ProjectHero({
   number,
   title,
@@ -71,7 +82,7 @@ export function ProjectHero({
           )}
           {made.length > 0 && (
             <dl className="mt-8 grid gap-x-6 gap-y-6 sm:grid-cols-3">
-              {made.map((m) => (
+              {made.map((row) => shownRow(row, lang)).map((m) => (
                 <div key={m.label}>
                   <dt className="font-mono text-[11px] text-fg-muted">{m.label}</dt>
                   <dd className="mt-1.5 text-[13px] sm:text-[15px] leading-[1.55] text-fg">{m.value}</dd>
