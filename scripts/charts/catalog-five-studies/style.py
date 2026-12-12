@@ -11,5 +11,8 @@ plt.rcParams.update({'font.family':'DejaVu Sans','font.size':11,'text.color':INK
 def new(w=8,h=5): fig,ax=plt.subplots(figsize=(w,h)); return fig,ax
 def save(fig,folder,name,src):
     os.makedirs(f'{OUT}/{folder}',exist_ok=True)
-    fig.text(0.01,0.01,src,fontsize=8.5,color=SUB,ha='left',va='bottom')
-    fig.tight_layout(rect=(0,0.04,1,1)); fig.savefig(f'{OUT}/{folder}/{name}.png',dpi=200); plt.close(fig)
+    import textwrap
+    lines=textwrap.wrap(src,width=max(60,int(fig.get_figwidth()*15)))
+    fig.text(0.01,0.01,'\n'.join(lines),fontsize=8.5,color=SUB,ha='left',va='bottom',linespacing=1.3)
+    bottom=(0.03+0.022*len(lines))*5/fig.get_figheight()
+    fig.tight_layout(rect=(0,min(bottom,0.2),1,1)); fig.savefig(f'{OUT}/{folder}/{name}.png',dpi=200); plt.close(fig)
