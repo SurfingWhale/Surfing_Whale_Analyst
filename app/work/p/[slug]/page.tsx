@@ -21,7 +21,13 @@ import { SITE } from "@/app/lib/site";
 import { gateEnabled, isReader } from "@/app/lib/accessSession";
 import { SUPERSEDED, cardHref, getProject, listProjects, publicBlocks } from "@/app/lib/projects";
 
-export const revalidate = 60;
+// Rendered per request. With the access gate on, what a visitor sees depends
+// on their reader cookie, and a page cached at build or by revalidation
+// cannot read one: Next refuses with DYNAMIC_SERVER_USAGE and the page fails
+// with a server error. That stayed hidden while every published project
+// pointed at a hand-written page (href) and redirected before the gate; the
+// first studio-written study to publish without one hit it.
+export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -36,10 +42,6 @@ function elsewhere(slug: string, project: Awaited<ReturnType<typeof getProject>>
   if (project?.published && project.href) return project.href;
   if (project?.published) return null;
   return SUPERSEDED[slug] ?? null;
-}
-
-export async function generateStaticParams() {
-  return (await listProjects()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
