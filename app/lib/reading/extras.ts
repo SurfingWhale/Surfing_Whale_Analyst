@@ -15,6 +15,7 @@ import { STORIES_1 } from "./stories/batch1";
 import { STORIES_2 } from "./stories/batch2";
 import { STORIES_3 } from "./stories/batch3";
 import { STORIES_4 } from "./stories/batch4";
+import { FIFTY_READING } from "./stories/fifty";
 
 const ELEC_MIX = "/work/electricity/mix-2000-2024.png";
 const ELEC_GROWTH = "/work/electricity/where-growth-came-from.png";
@@ -303,6 +304,7 @@ const BASE: Record<string, ReadingConfig> = {
   "marathons-got-slower-because-more-of-us-started-running": marathon,
   "korea-s-missing-babies-shorter-hours-later-weddings": korea,
   ...GUESSES,
+  ...FIFTY_READING,
 };
 
 /** Scrolling stories, merged into each study's extras by language. */
