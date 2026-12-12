@@ -9,6 +9,7 @@
 // "made from" rows.
 import Link from "next/link";
 import type { MadeRow } from "@/app/lib/projects";
+import { UIWord } from "./UIWord";
 
 export function ProjectHero({
   number,
@@ -88,7 +89,7 @@ export function NextProject({ href, title, image }: { href: string; title: strin
     <section className="frame mt-24 pt-10 border-t border-border">
       <Link href={href} className="group grid gap-6 sm:grid-cols-2 items-end no-underline">
         <div>
-          <p className="font-mono text-[11px] text-fg-muted">Next project</p>
+          <p className="font-mono text-[11px] text-fg-muted"><UIWord k="nextProject" /></p>
           <p className="mt-3 text-[34px] sm:text-[48px] min-[66rem]:text-[64px] font-medium tracking-[-0.045em] leading-[0.98] text-fg text-balance">
             {title}{" "}
             <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-2">→</span>

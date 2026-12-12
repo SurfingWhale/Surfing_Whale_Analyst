@@ -19,7 +19,8 @@ import { ReadMoreGate } from "@/app/components/ReadMoreGate";
 import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { gateEnabled, isReader } from "@/app/lib/accessSession";
-import { SUPERSEDED, cardHref, getProject, listProjects, publicBlocks } from "@/app/lib/projects";
+import { SUPERSEDED, cardHref, getProject, isPublicData, listProjects, publicBlocks } from "@/app/lib/projects";
+import { WritingLangNote } from "@/app/components/WritingLangNote";
 
 // Rendered per request. With the access gate on, what a visitor sees depends
 // on their reader cookie, and a page cached at build or by revalidation
@@ -78,7 +79,8 @@ export default async function ProjectPage({ params }: Params) {
   if (!project || !project.published) notFound();
 
   const parts = split(publicBlocks(project.blocks));
-  const locked = gateEnabled() && !(await isReader());
+  // A study on public data is open to everyone; the rest waits for a reader.
+  const locked = gateEnabled() && !isPublicData(project.made) && !(await isReader());
   // Locked: the opening — or, with no opening, the first numbered section.
   const shown = locked ? parts.slice(0, 1) : parts;
   const withheld = locked && parts.length > shown.length;
@@ -102,6 +104,8 @@ export default async function ProjectPage({ params }: Params) {
       />
       <JsonLd data={breadcrumbs([{ name: "Work", path: "/" }, { name: project.title, path: `/work/p/${slug}` }])} />
       <ReadNav share={{ url, title: project.title }} />
+
+      <WritingLangNote written="en" />
 
       <article className="py-16">
         <ProjectHero

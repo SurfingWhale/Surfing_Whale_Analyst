@@ -7,6 +7,7 @@
 
 import { useState } from "react";
 import { useAccess } from "./AccessGate";
+import { useUI } from "./useLang";
 import type { AccessReason } from "@/app/lib/accessRequests";
 
 // Same underline as the dialog's fields, so the two gates look like one gate.
@@ -18,6 +19,7 @@ const FIELD =
 export function ReadMoreGate({ reason }: { reason: AccessReason }) {
   const { grantAccess, gate } = useAccess();
   const asking = gate === "approval";
+  const ui = useUI();
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
@@ -37,7 +39,7 @@ export function ReadMoreGate({ reason }: { reason: AccessReason }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Unable to send. Try again in a moment.");
+        setError(data.error ?? ui.gateTryAgain);
         setSending(false);
         return;
       }
@@ -48,7 +50,7 @@ export function ReadMoreGate({ reason }: { reason: AccessReason }) {
       }
       grantAccess();
     } catch {
-      setError("Could not reach the server.");
+      setError(ui.gateNoServer);
       setSending(false);
     }
   };
@@ -65,23 +67,19 @@ export function ReadMoreGate({ reason }: { reason: AccessReason }) {
       <div className="relative border-t border-border pt-8">
         {sent ? (
           <>
-            <p className="text-[13px] leading-[2] text-fg">Asked. Now it is on me.</p>
+            <p className="text-[13px] leading-[2] text-fg">{ui.gateSentTitle}</p>
             <p className="text-[13px] leading-[2] text-fg-body max-w-[440px]">
-              I read every one of these myself, so it is a person deciding, not a
-              queue. When I open it you will get a link at{" "}
-              <span className="font-mono text-fg break-all">{email}</span> — the
-              link is yours, and it keeps working.
+              {ui.gateSentBlurb}{" "}
+              <span className="font-mono text-fg break-all">{email}</span>. {ui.gateSentLink}
             </p>
           </>
         ) : (
           <>
             <p className="text-[13px] leading-[2] text-fg">
-              {asking ? "The rest of this one is on request." : "There is more to this one."}
+              {asking ? ui.gateAsk : ui.gateMore}
             </p>
             <p className="text-[13px] leading-[2] text-fg-body max-w-[440px]">
-              {asking
-                ? "Some of this is client work, so I open it one person at a time. Tell me who you are and I will send you a link — usually the same day."
-                : "Leave an email to read the rest. It is only so I know who stopped by — never shown publicly, never shared, never added to a mailing list."}
+              {asking ? ui.gateAskBlurb : ui.gateMoreBlurb}
             </p>
 
             {asking && (
@@ -91,8 +89,8 @@ export function ReadMoreGate({ reason }: { reason: AccessReason }) {
                   value={name}
                   maxLength={80}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Your name"
-                  aria-label="Your name"
+                  placeholder={ui.gateName}
+                  aria-label={ui.gateName}
                   autoComplete="name"
                   className={`${FIELD} flex-1 min-w-[200px]`}
                 />
@@ -101,7 +99,7 @@ export function ReadMoreGate({ reason }: { reason: AccessReason }) {
                   maxLength={500}
                   rows={2}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Where you found this, and what you are looking for"
+                  placeholder={ui.gateWhy}
                   aria-label="Why you are asking"
                   className={`${FIELD} w-full resize-none`}
                 />
@@ -125,7 +123,7 @@ export function ReadMoreGate({ reason }: { reason: AccessReason }) {
                 disabled={!email || sending}
                 className="text-[13px] font-medium text-fg underline decoration-border-strong underline-offset-[3px] hover:decoration-[var(--accent-soft)] transition-colors disabled:text-fg-muted disabled:no-underline disabled:cursor-not-allowed"
               >
-                {sending ? (asking ? "Sending…" : "Opening…") : asking ? "Ask for access →" : "Keep reading →"}
+                {sending ? (asking ? ui.gateSending : ui.gateOpening) : asking ? ui.gateAskButton : ui.gateKeepReading}
               </button>
             </div>
 

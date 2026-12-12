@@ -76,6 +76,17 @@ export interface ProjectMeta {
   words: number;
 }
 
+/**
+ * A study built only on public data has nothing to hold back, so the access
+ * gate leaves it open. He marks one in the studio with a "Source" row in the
+ * made-from columns that starts "Public data" — the row every public-data
+ * study already carries, and one he can change himself. Anything else,
+ * client work included, keeps the gate.
+ */
+export function isPublicData(made: MadeRow[]): boolean {
+  return made.some((m) => /^source$/i.test(m.label.trim()) && /^public data\b/i.test(m.value.trim()));
+}
+
 export interface Project extends ProjectMeta {
   blocks: Block[];
 }
