@@ -19,7 +19,9 @@ import { ReadMoreGate } from "@/app/components/ReadMoreGate";
 import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { gateEnabled, isReader } from "@/app/lib/accessSession";
-import { SUPERSEDED, cardHref, getProject, isPublicData, listProjects, publicBlocks } from "@/app/lib/projects";
+import { SUPERSEDED, cardHref, getProject, isPublicData, listProjects, publicBlocks, readTranslations } from "@/app/lib/projects";
+import { Only } from "@/app/components/Lang";
+import type { Lang } from "@/app/lib/ui-text";
 import { WritingLangNote } from "@/app/components/WritingLangNote";
 
 // Rendered per request. With the access gate on, what a visitor sees depends
@@ -78,18 +80,70 @@ export default async function ProjectPage({ params }: Params) {
   // A draft has an address but no business being readable by it.
   if (!project || !project.published) notFound();
 
-  const parts = split(publicBlocks(project.blocks));
   // A study on public data is open to everyone; the rest waits for a reader.
+  // The Indonesian version is the same study, so it shares the gate.
   const locked = gateEnabled() && !isPublicData(project.made) && !(await isReader());
-  // Locked: the opening — or, with no opening, the first numbered section.
-  const shown = locked ? parts.slice(0, 1) : parts;
-  const withheld = locked && parts.length > shown.length;
   const url = `${SITE}/work/p/${slug}`;
   // Its place on his shelves gives it its number, and the one after it is
   // where the page ends — the order he set in the studio, not the date.
   const shelf = await listProjects();
   const at = shelf.findIndex((p) => p.slug === slug);
   const next = shelf.length > 1 && at >= 0 ? shelf[(at + 1) % shelf.length] : null;
+  const nextId = next ? (await readTranslations(next.slug)).id : undefined;
+
+  // The study in each language it is written in. Pictures, links and the
+  // mark are the study's own and the same in both; the words are not.
+  const id = project.translations.id;
+  const versions: { lang: Lang; title: string; kicker: string; claim: string; facts: string[]; made: typeof project.made; blocks: typeof project.blocks }[] = [
+    { lang: "en", title: project.title, kicker: project.kicker, claim: project.claim, facts: project.facts, made: project.made, blocks: project.blocks },
+    ...(id ? [{ lang: "id" as Lang, title: id.title || project.title, kicker: id.kicker, claim: id.claim, facts: id.facts, made: id.made, blocks: id.blocks }] : []),
+  ];
+
+  const study = (v: (typeof versions)[number]) => {
+    const parts = split(publicBlocks(v.blocks));
+    // Locked: the opening — or, with no opening, the first numbered section.
+    const shown = locked ? parts.slice(0, 1) : parts;
+    const withheld = locked && parts.length > shown.length;
+    return (
+      <>
+        <ProjectHero
+          number={at >= 0 ? at + 1 : 1}
+          title={v.title}
+          kicker={v.kicker}
+          claim={v.claim}
+          facts={v.facts}
+          made={v.made}
+          link={project.link}
+          mark={project.mark || undefined}
+          lang={v.lang}
+        />
+
+        {shown.length === 0 ? (
+          <ReadBlock text>
+            <p className="text-fg-muted">{v.lang === "id" ? "Belum ada tulisan untuk yang satu ini." : "Nothing written up for this one yet."}</p>
+          </ReadBlock>
+        ) : (
+          <ProjectBody parts={shown} lang={id ? v.lang : undefined} />
+        )}
+
+        {withheld && (
+          <ReadBlock>
+            <AccessProvider>
+              <ReadMoreGate reason="Project" />
+            </AccessProvider>
+          </ReadBlock>
+        )}
+
+        {next && (
+          <NextProject
+            href={cardHref(next)}
+            title={v.lang === "id" && nextId?.title ? nextId.title : next.title}
+            image={next.backdrop || next.sheets[0]?.src || next.cover || undefined}
+          />
+        )}
+      </>
+    );
+  };
 
   return (
     <ReadPage>
@@ -105,39 +159,12 @@ export default async function ProjectPage({ params }: Params) {
       <JsonLd data={breadcrumbs([{ name: "Work", path: "/" }, { name: project.title, path: `/work/p/${slug}` }])} />
       <ReadNav share={{ url, title: project.title }} />
 
-      <WritingLangNote written="en" />
+      <WritingLangNote written={versions.map((v) => v.lang)} />
 
       <article className="py-16">
-        <ProjectHero
-          number={at >= 0 ? at + 1 : 1}
-          title={project.title}
-          kicker={project.kicker}
-          claim={project.claim}
-          facts={project.facts}
-          made={project.made}
-          link={project.link}
-          mark={project.mark || undefined}
-        />
-
-        {shown.length === 0 ? (
-          <ReadBlock text>
-            <p className="text-fg-muted">Nothing written up for this one yet.</p>
-          </ReadBlock>
-        ) : (
-          <ProjectBody parts={shown} />
-        )}
-
-        {withheld && (
-          <ReadBlock>
-            <AccessProvider>
-              <ReadMoreGate reason="Project" />
-            </AccessProvider>
-          </ReadBlock>
-        )}
-
-        {next && (
-          <NextProject href={cardHref(next)} title={next.title} image={next.backdrop || next.sheets[0]?.src || next.cover || undefined} />
-        )}
+        {versions.length === 1
+          ? study(versions[0])
+          : versions.map((v) => <Only key={v.lang} lang={v.lang}>{study(v)}</Only>)}
 
         <ShareRow url={url} title={project.title} />
       </article>

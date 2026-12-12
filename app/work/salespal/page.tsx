@@ -59,6 +59,7 @@ import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { ShareRow } from "@/app/components/ShareRow";
 import { ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
+import { Only } from "@/app/components/Lang";
 
 const TITLE = "The CRM opens with a form. This one opens with today.";
 const DESCRIPTION =
@@ -237,6 +238,15 @@ const SIGNALS: { signal: string; max: string; field: string; how: string; by: st
   },
 ];
 
+// The same chain in Indonesian, for the Indonesian half of the page.
+const SIGNALS_ID: typeof SIGNALS = [
+  { signal: "Respons", max: "30", field: "lastReplyAt", how: "Dibalas hari ini 30, turun sampai 0 setelah tiga belas hari", by: "“Mereka bales hari ini”, tarik dari WhatsApp, atau balasan untuk hunting" },
+  { signal: "Langkah berikutnya", max: "20", field: "nextActionDate", how: "Terjadwal 20, terlambat 10", by: "Jadwalkan, atau Tunda di beranda" },
+  { signal: "Nilai deal", max: "20", field: "value", how: "Nilai ÷ Rp 20 jt × 20", by: "Menambah lead, impor, atau penawaran yang disetujui" },
+  { signal: "WhatsApp", max: "10", field: "phone", how: "Ada nomor yang tersimpan, 10", by: "Menambah lead, kontak yang dibagikan, atau profil bisnis yang dipindai" },
+  { signal: "Kontak terakhir", max: "20", field: "lastContact", how: "Dihubungi hari ini 20, turun sampai 0 setelah tiga belas hari", by: "“Mereka bales hari ini”, menandai follow-up selesai, atau tarik dari WhatsApp" },
+];
+
 export default function SalesPalPage() {
   return (
     <ReadPage>
@@ -245,6 +255,8 @@ export default function SalesPalPage() {
       <ReadNav share={{ url: `${SITE}/work/salespal`, title: TITLE }} />
 
       <article className="py-16">
+        {/* Both languages are in the page; the language button shows one. */}
+        <Only lang="en">
         <ReadBlock>
           <CaseHeader
             scale="display"
@@ -742,6 +754,519 @@ export default function SalesPalPage() {
             — same instinct, a map instead of a pipeline.
           </p>
         </ReadSection>
+        </Only>
+
+        <Only lang="id">
+        <ReadBlock>
+          <CaseHeader
+            scale="display"
+            lang="id"
+            kicker="Produk · Sep–Okt 2026"
+            title="SalesPal"
+            facts={["Produk + build", "PWA · Indonesia", "2026"]}
+            claim="Jualan jasa di Indonesia terjadi di WhatsApp dan DM, bukan di CRM. Jadi aplikasi ini membaca chat yang sudah ada, dan begitu dibuka langsung menunjukkan beberapa hal yang perlu dikerjakan hari ini."
+            made={[
+              { label: "Peran", value: "Product owner, desain dan build, berpasangan dengan Claude Code" },
+              { label: "Spesifikasi", value: "Kanvas desain 14 artboard: lima layar, peta layar dan alur, matriks layar terhadap koleksi data, enam lembar spesifikasi per tombol dengan total 96 baris, dan daftar cek deploy 78 baris" },
+              { label: "Teknologi", value: "Next.js 14 App Router dan TypeScript; Firebase Auth dan Firestore dengan aturan per peran; Vercel untuk deploy dan cron; Web Push lewat VAPID; service worker untuk share target Android" },
+              { label: "Pengujian", value: "12 alur Playwright terhadap emulator Firebase di 390px dan 1280px, setiap layar dicek ulang di 320px; 123 tes aturan Firestore" },
+              { label: "Periode", value: "Akhir September sampai 9 Oktober 2026, 41 pull request ke main" },
+            ]}
+          />
+        </ReadBlock>
+
+        <ReadBlock>
+          <SalesPalReelPlayer
+            lang="id"
+            poster="/work/salespal/reel-poster.webp"
+            posterSmall="/work/salespal/reel-poster-960.webp"
+            mp4="/work/salespal/reel.mp4"
+            seconds={30}
+            label="Percakapan WhatsApp di kiri, ada yang menanyakan harga, balasan yang dijanjikan, lalu sembilan belas hari hening, dan di kanan catatan lead yang dibaca dari situ: siapa, posisinya di mana, sudah berapa lama, nilainya berapa."
+          >
+            Tiga puluh detik, enam adegan, dan film ini menyampaikan hal yang
+            sama dengan halaman ini, bukan daftar cara membuatnya: percakapan
+            yang sudah terjadi, satu tombol yang membacanya, catatan yang
+            tersusun sendiri dari situ, skor dengan alasannya tertulis di
+            sebelahnya, beranda yang menyebut tiga tugas alih-alih menggambar
+            corong penjualan, dan chat yang dilepas sementara isinya yang
+            penting tetap disimpan. Angka di kartu penutupnya sama dengan yang
+            disebut di bagian 08: 12 alur, 123 tes aturan, 41 merge. Dibuat
+            dengan Remotion; komposisinya ada di{" "}
+            <code className="font-mono text-[11px]">app/remotion/salespal/</code>,
+            memakai huruf situs ini, bukan huruf aplikasinya, dan warna
+            aplikasinya sendiri yang diambil dari tangkapan layarnya. Film ini
+            menggantikan film lima belas detik tentang proses pembuatannya,
+            artboard dan merge, yang lebih merupakan fakta soal pembuatan
+            daripada alasan untuk menonton.
+          </SalesPalReelPlayer>
+        </ReadBlock>
+
+        <ReadSection number="01" title="Alatnya minta data. Pekerjaannya sudah ada di chat.">
+          <p>
+            Yang hilang tidak pernah namanya. Yang hilang adalah posisinya:
+            yang mana yang bilang &ldquo;nanti saya kabari&rdquo; tiga minggu
+            lalu, yang mana yang butuh satu angka lagi sebelum deal, yang mana
+            yang sudah tidak layak dikejar. Sepuluh percakapan masih muat di
+            kepala. Empat puluh tidak.
+          </p>
+          <p>
+            Biasanya yang dipakai untuk menambalnya adalah catatan di HP,
+            spreadsheet yang diisi kalau ingat, atau tidak ada sama sekali. Dan
+            ketiganya gagal di titik yang sama: semuanya menyimpan{" "}
+            <strong className="font-medium text-fg">kontak</strong>, bukan{" "}
+            <strong className="font-medium text-fg">posisi sebuah
+            percakapan</strong>.
+          </p>
+          <p>
+            Setiap CRM dimulai dengan cara yang sama: formulir. Tambah lead,
+            atur tahapnya, catat aktivitasnya. Padahal pekerjaan yang mau
+            dibantunya, di Indonesia, sudah terjadi beberapa jam sebelumnya di
+            chat WhatsApp yang tidak akan diketik ulang siapa pun.
+          </p>
+          <p>
+            Jadi premisnya dibalik dua kali. Berandanya tidak melaporkan
+            pipeline, tapi menyebut apa yang harus dikerjakan hari ini. Dan
+            catatan lead-nya bukan sesuatu yang kamu isi, tapi dibaca dari
+            ekspor chat yang sudah kamu punya.
+          </p>
+          <p>
+            Aplikasi ini punya dua tugas, dan tugas kedua yang membuatnya lebih
+            dari sekadar buku catatan. Tugas pertama: menyimpan posisi setiap
+            lead. Bukan daftar nama, tapi daftar keadaan: siapa yang sedang
+            menunggu jawaban saya, siapa yang sedang saya tunggu, dan sudah
+            berapa lama. Tugas kedua: membantu saat sedang buntu. Penolakan
+            selalu berulang dengan pola yang sama, lebih mahal dari yang
+            sebelah, saya pikir-pikir dulu, lalu hening, dan yang berganti
+            hanya orangnya. Jadi balasannya bisa disiapkan sebelum dibutuhkan,
+            bukan dikarang sambil panik. Daftar lead memberi tahu{" "}
+            <em>siapa</em> yang harus dihubungi. Daftar itu sama sekali tidak
+            membantu soal <em>apa yang harus ditulis</em>.
+          </p>
+          <p>
+            Alat dengan bentuk seperti ini sudah ada, dan hampir semuanya
+            dibuat untuk tim: ada administrator, pipeline bersama, laporan yang
+            naik ke atasan. Orang yang jualan sendiri tidak butuh semua itu.
+            Yang dibutuhkan adalah satu layar yang bisa dibuka di sela-sela
+            hari, di HP, dan menjawab satu pertanyaan: siapa yang saya hubungi
+            duluan hari ini. Mode tim datang belakangan dan hanya sebuah
+            sakelar; ruang kerja tempat akun baru memulai tetap yang pribadi.
+          </p>
+          <Shot
+            src="ask"
+            alt="Blok Profil dari catatan lead yang masih kosong. Alih-alih kolom isian, tertulis 'Belum diisi. Tarik dari chat WhatsApp, atau isi sendiri setelah chat pertama' di atas dua tombol: 'Tarik dari WhatsApp' yang terisi dan 'Isi manual' yang bergaris."
+            caption="Seluruh pembalikan itu ada di satu blok. Di tempat CRM menaruh formulir, aplikasi ini menawarkan untuk membaca chat, dan mengetik manual jadi tombol kedua, bukan yang pertama."
+          />
+        </ReadSection>
+
+        <ReadSection number="02" title="Beranda yang memberi instruksi">
+          <p>
+            Baris pertamanya kalimat, bukan angka:{" "}
+            <em>&ldquo;Ada 2 hal yang perlu ditindak hari ini.&rdquo;</em> Di
+            bawahnya, satu kartu untuk tiap hal: follow-up yang jatuh tempo,
+            penawaran yang sudah lebih dari tiga hari, invoice yang lewat
+            tanggal, deal yang mandek lebih dari seminggu. Setiap kartu punya
+            satu tombol: buka WhatsApp, buka lead-nya, atau tunda.
+          </p>
+          <p>
+            Angka-angkanya ada <em>di bawah</em>, bukan di atas. Versi awalnya
+            dibuka dengan empat kotak statistik, yang memberi tahu freelancer
+            berapa banyak lead yang mereka punya, tapi tidak memberi tahu apa
+            yang harus dilakukan dengan lead itu.
+          </p>
+          <Shot
+            src="beranda"
+            alt="Beranda SalesPal: tulisan 'Selamat pagi. Ada 2 hal yang perlu ditindak hari ini', empat penghitung di bawahnya, deretan kartu tindakan masing-masing dengan tombol buka dan tunda, dan peta lead yang menaruh setiap lead sebagai titik di empat kuadran."
+            caption="Berandanya. Data contoh di akun uji, nama-nama usahanya karangan. Penghitung ada di bawah instruksi, bukan di atasnya, dan peta lead menaruh setiap lead di dua sumbu: skor potensi terhadap nilai deal."
+          />
+          <Shot
+            src="beranda-phone"
+            alt="Beranda yang sama di HP: instruksinya, deretan kartu tindakan yang bisa digeser ke samping, peta lead yang lebih kecil, dan bilah navigasi melayang di bawah."
+            caption="Layar yang sama di 390px. Ini PWA dan kebanyakan dipakai di HP, jadi tata letak inilah yang penting: kartu tindakan jadi deretan geser, petanya mengecil, dan navigasinya melayang dalam jangkauan jempol."
+          />
+          <Rows
+            head={["Kuadran", "Artinya"]}
+            rows={[
+              ["Kejar sekarang", "Skor tinggi, nilai tinggi: kejar hari ini"],
+              ["Rawat", "Nilai tinggi, skor rendah: perlu dihangatkan dulu sebelum layak diberi waktu"],
+              ["Cepat closing", "Skor tinggi, nilai rendah: cepat deal, tapi kecil"],
+              ["Nanti", "Rendah di keduanya: biarkan dulu"],
+            ]}
+          />
+          <Shot
+            src="lead-map"
+            alt="Peta lead: dua belas lead sebagai titik, skor potensi di sumbu bawah dari 60 sampai 100 dan nilai deal di sumbu samping dari Rp 10 jt sampai Rp 25 jt, dengan empat kuadran berlabel dan jumlahnya. Satu titik dipilih dan menampilkan kartu 'Kedai Senja, 83 skor, Rp 12,5 jt' dengan tombol untuk membuka lead atau chat. Di sampingnya, daftar 'Kejar sekarang' berisi tiga lead di kuadran itu."
+            caption="Tabel di atas, dalam bentuk gambar. Kedua sumbu diberi label dengan satuan aslinya, kuadrannya memuat jumlahnya, dan memilih sebuah titik membuka lead-nya, bukan tooltip. Grafiknya adalah pintu masuk ke catatan, bukan sekadar gambar dari catatan."
+          />
+        </ReadSection>
+
+        <ReadSection number="03" title="Skor yang bisa dibantah">
+          <p>
+            Versi pertama memberi skor lead dengan angka yang tidak bisa
+            dipertanyakan siapa pun. Angka itu diganti dengan lima sinyal yang
+            masing-masing menyebut bobotnya sendiri: respons 30, langkah
+            berikutnya 20, nilai deal 20, WhatsApp 10, kontak terakhir 20. Di
+            samping totalnya ada dua baris: <em>&ldquo;Kenapa 90&rdquo;</em>,
+            yang merinci dari mana poinnya datang, dan{" "}
+            <em>&ldquo;Biar naik&rdquo;</em>, yang menyebut tombol mana yang
+            bisa menaikkannya dan seberapa banyak.
+          </p>
+          <p>
+            Skornya dihitung ulang setiap kali layarnya dibuka dan tidak pernah
+            disimpan. Skor yang disimpan adalah angka yang diam-diam basi; skor
+            yang diturunkan dari data tidak mungkin berbeda dengan catatan
+            asalnya.
+          </p>
+          <Shot
+            src="leads"
+            alt="Daftar lead di samping panel detail. Panelnya menampilkan skor 90 dari 100, rincian lima sinyal dengan poin terhadap maksimumnya, dan baris saran yang menyebut satu tindakan yang bisa menaikkan skor."
+            caption="Dua belas lead contoh, disaring menurut tingkat potensi. Panelnya menampilkan seluruh hitungannya: +24 dari 30 untuk respons, +20 dari 20 untuk langkah berikutnya, dan satu baris yang bilang tindakan mana yang bernilai enam poin lagi."
+          />
+          <p>
+            Kanvas desainnya menggambar mekanismenya sebagai rantai, bukan
+            rumus: sebuah tombol bernama menulis satu kolom, setiap kolom
+            diukur menjadi satu sinyal, lalu kelima sinyal dijumlahkan.
+            Gunanya digambar begitu: setiap sinyal bisa ditelusuri balik ke
+            sesuatu yang dilakukan seseorang.
+          </p>
+          <div className="my-6 border-t border-border-strong">
+            {SIGNALS_ID.map((x) => (
+              <div key={x.signal} className="py-3 border-b border-border">
+                <p className="text-[13px] leading-[1.7] text-fg">
+                  <span className="font-medium">{x.signal}</span>
+                  <span className="font-mono text-[12px] text-fg-muted">
+                    {" "}· maks {x.max} ·{" "}
+                  </span>
+                  <span className="font-mono text-[12px] text-fg-body">{x.field}</span>
+                </p>
+                <p className="text-[13px] leading-[1.8] text-fg-body mt-0.5">{x.how}</p>
+                <p className="text-[12px] leading-[1.7] text-fg-muted mt-0.5">
+                  Ditulis oleh: {x.by}
+                </p>
+              </div>
+            ))}
+          </div>
+          <p>
+            Totalnya dikelompokkan, tidak dibiarkan jadi angka telanjang: 85 ke
+            atas <em>Sangat tinggi</em>, 70 sampai 84 <em>Tinggi</em>, 50
+            sampai 69 <em>Sedang</em>, 30 sampai 49 <em>Rendah</em>, di bawah
+            30 <em>Sangat rendah</em>. Angka yang sama menggerakkan empat hal
+            lain: lima titik berwarna di kartu lead, hitungan{" "}
+            <em>Potensi tinggi</em> di beranda, sumbu mendatar peta lead, dan
+            batas <em>Kejar sekarang</em> di skor 60 dan Rp 10 jt. Satu angka,
+            dihitung saat dibuka, dipakai di lima tempat, dan tidak disimpan di
+            satu pun.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="04" title="Membaca chat tanpa menyimpannya">
+          <p>
+            Profil pelanggan dibangun dari ekspor WhatsApp, yaitu file{" "}
+            <code className="font-mono text-[12px]">.txt</code> dari Android
+            atau <code className="font-mono text-[12px]">.zip</code> dari
+            iPhone. Parsernya berjalan{" "}
+            <strong className="font-medium text-fg">di HP</strong>. Server
+            tidak pernah melihat percakapannya; server hanya menerima bagian
+            yang dicentang pengguna.
+          </p>
+          <Shot
+            src="wa-choose"
+            alt="Lembar berjudul 'Tarik dari WhatsApp' yang menawarkan tiga sumber, yaitu ekspor chat, kontak yang dibagikan, atau tangkapan layar profil bisnis, dengan langkah-langkah ekspor di bawahnya."
+            caption="Tiga jalan masuk, diurutkan menurut seberapa banyak hasilnya. Di Android, menu bagikan bisa langsung mengirim ekspornya ke aplikasi."
+          />
+          <Shot
+            src="wa-result"
+            alt="Lembar hasil berjudul 'Ketemu dari 26 pesan' berisi enam temuan, yaitu brief, tipe pelanggan, keberatan, pertanyaan, pola chat, balasan terakhir, masing-masing dengan sakelarnya, di atas tombol simpan dan baris yang menyatakan bahwa chat-nya sendiri tidak disimpan."
+            caption="Apa yang ditemukan parser, bagian demi bagian, masing-masing dengan sakelar. Baris di bawah tombol adalah janji arsitekturnya: chat-nya tidak disimpan, hanya ringkasan yang dicentang."
+          />
+          <p>
+            Yang keluar adalah sebuah brief, pola waktu balas, salah satu dari
+            empat arketipe pelanggan, keberatan yang muncul, dan bagian yang
+            paling berharga: pertanyaan yang pernah diajukan tapi belum
+            dijawab, lengkap dengan tanggalnya.
+          </p>
+          <p>
+            Arketipe itu bukan label sekadar label; ia sumbu pertama dari tugas
+            kedua. Layar profil punya tombol <em>Buka script</em>, dan yang
+            dibukanya adalah balasan yang dipilih berdasarkan arketipe dan
+            keberatannya, misalnya soal harga untuk pelanggan yang memutuskan
+            dengan cepat, dalam versi formal dan santai, dengan tombol untuk
+            menyalin dan tombol untuk mengirimnya lewat WhatsApp. Arketipe
+            menentukan <strong className="font-medium text-fg">nadanya</strong>;
+            keberatan menentukan{" "}
+            <strong className="font-medium text-fg">isinya</strong>. Dua sumbu,
+            bukan satu daftar jawaban. Fitur ini punya barisnya sendiri di
+            daftar cek deploy, dan dari situlah halaman ini tahu fiturnya sudah
+            dibangun, bukan cuma digambar.
+          </p>
+          <Shot
+            src="profile"
+            alt="Profil pelanggan: 26 pesan sejak September, rata-rata waktu balas 20 menit, paling aktif antara jam 10 dan 12, grafik pesan mingguan, perbandingan siapa yang lebih banyak bicara, kartu arketipe 'Singa, dominan, cepat memutuskan', dan daftar pertanyaan pelanggan, satu ditandai belum dijawab sejak 8 Oktober."
+            caption="Profil dari 26 pesan contoh. Blok terakhirnya yang paling berguna: pertanyaan yang diajukan pada 8 Oktober dan masih ditandai belum dijawab."
+          />
+          <Shot
+            src="panel"
+            alt="Blok Profil yang sama seperti di bagian 01, sekarang terisi: brief berbunyi '26 pesan sejak 9 September. Mereka membalas dalam sekitar 20 menit, paling aktif antara jam 10 dan 12. Gayanya Singa, singkat, langsung, fokus pada hasil. 2 pertanyaan masih belum dijawab.' Di bawahnya tertulis 'Dari chat WhatsApp, 9 Okt' dengan tautan 'Tarik ulang'."
+            caption="Blok yang sama seperti bagian 01, setelah diurai. Empat kalimat di tempat yang tadinya formulir, dengan tanggal dibacanya dan tautan untuk membacanya lagi. Chat asalnya tetap hanya ada di HP."
+          />
+        </ReadSection>
+
+        <ReadSection number="05" title="Izin tim tinggal di database">
+          <p>
+            Guild adalah mode timnya: Leader, Officer, Member dan Viewer,
+            dengan pipeline bersama, laporan tim, log aktivitas, dan sakelar
+            untuk berpindah antara ruang kerja pribadi dan tim.
+          </p>
+          <p>
+            Perannya ditegakkan di{" "}
+            <code className="font-mono text-[12px]">firestore.rules</code>,
+            bukan di antarmuka. Tombol yang disembunyikan bukan izin. Dan ada{" "}
+            <strong className="font-medium text-fg">123 tes aturan</strong>{" "}
+            yang memastikan apa yang boleh dan tidak boleh dibaca atau ditulis
+            setiap peran.
+          </p>
+          <figure className="my-6 border border-border rounded-lg p-5 bg-bg-subtle">
+            <figcaption className="text-[11px] uppercase tracking-[0.14em] leading-[1.5] text-fg-label">
+              Tanpa tangkapan layar
+            </figcaption>
+            <p className="text-[12px] leading-[1.9] text-fg-body mt-2">
+              Tidak ada yang bisa difoto. Yang menegakkan peran adalah aturan di{" "}
+              <code className="font-mono text-[12px]">firestore.rules</code>,
+              dan tangkapan layar dari layar dengan satu tombol yang hilang
+              hanya jadi bukti soal antarmukanya, bukan soal izinnya. Ke-123
+              tes itulah gambarnya.
+            </p>
+          </figure>
+        </ReadSection>
+
+        <ReadSection number="06" title="Apa lagi yang ada di dalamnya">
+          <Rows
+            head={["Bagian", "Fungsinya"]}
+            rows={[
+              ["Hunting Mode", "Mencatat template mana yang dipakai tiap DM, jadi kelihatan template mana yang benar-benar dibalas"],
+              ["Penawaran dan invoice", "Paket ke penawaran ke invoice ke DP, dikirim lewat WhatsApp atau dicetak jadi PDF"],
+              ["Laporan klien", "Menelusuri setiap percakapan sampai pembayaran dan membekukan laporan bulanan. Sudah dibangun."],
+              ["Notifikasi pagi", "Web Push jam 08.00 WIB lewat cron Vercel, hanya kalau ada yang perlu dikerjakan"],
+              ["Threads Radar", "Sudah dibangun dan menunggu review aplikasi dari Meta. Belum live."],
+            ]}
+          />
+          <p>
+            Ada dokumen kedua yang merinci arah laporan klien berikutnya, dan
+            perlu dikatakan terang-terangan bahwa{" "}
+            <strong className="font-medium text-fg">bagian ini belum
+            dibangun</strong>. PRD-005 menyambungkan angka konten ke
+            pendapatan: setiap postingan diberi kode, sebuah job malam
+            menyimpan views dan engagement-nya (Instagram hanya menyimpan
+            sembilan puluh hari, jadi datanya harus dikumpulkan harian, bukan
+            saat laporan dibuat), dan bulannya ditutup dengan corong dari
+            views sampai bayar, pendapatan per sumber, dan bagian yang tidak
+            pernah ditunjukkan orang: berapa banyak yang masuk tanpa sumber
+            sama sekali.
+          </p>
+          <p>
+            Pekerjaan yang menarik di sana justru hitungan yang ditolaknya.
+            Bulan pertama ditulis &ldquo;baseline&rdquo;, tidak pernah ▲100%.
+            Di bawah sepuluh kejadian, ia mencetak X → Y tanpa persentase.
+            Perubahan sebuah rasio ditulis dalam poin persentase. Jangkauan
+            dilaporkan per platform dan tidak pernah dijumlahkan. Semuanya
+            disusun bertahap supaya semua yang tidak butuh izin platform bisa
+            rilis duluan, dan hanya pengumpulan otomatisnya yang menunggu
+            review Meta.
+          </p>
+          <Shot
+            src="tabs"
+            alt="Bilah navigasi melayang di HP, di atas daftar lead: lima tab, Beranda, Hunting, Leads, Jualan dan Lainnya, dengan Leads terpilih, dan tombol chat bulat di tepi kanan."
+            caption="Di sinilah daftar di atas tinggal. Lima tab dalam jangkauan jempol: Hunting berisi template, Jualan berisi penawaran dan invoice, Lainnya berisi laporan dan tim. Tombol chat adalah satu-satunya kontrol yang selalu ada di layar, karena pekerjaannya selalu ada di WhatsApp."
+          />
+        </ReadSection>
+
+        <ReadSection number="07" title="Setiap tombol ditulis sebelum dibangun">
+          <p>
+            Kanvas desainnya bukan lima gambar layar. Isinya empat belas
+            artboard dalam empat kelompok: lima layar, peta ke mana setiap
+            tombol mengarah, matriks layar mana yang membaca atau menulis
+            koleksi data mana, enam lembar spesifikasi, dan daftar cek deploy.
+            Lembar-lembar spesifikasi itulah yang membuat pembangunannya cepat:
+            sebelum ada yang dikoding, setiap kontrol di setiap layar sudah
+            punya barisnya.
+          </p>
+          <Rows
+            head={["Kelompok", "Isinya"]}
+            rows={[
+              ["Arah desain baru", "Lima layar: Beranda di 1440 dan 390, Leads dengan panelnya, profil pelanggan, tarik dari WhatsApp"],
+              ["Alur & relasi data", "Peta layar, matriks data, dan spesifikasi header dan menu"],
+              ["Tiap layar, tiap tombol", "Lima lembar lagi: Beranda, Leads, Beranda di HP, profil, tarik dari WhatsApp"],
+              ["Uji tiap deploy", "78 baris dalam 12 kelompok, 6 di antaranya wajib"],
+            ]}
+          />
+          <p>
+            Setiap baris spesifikasi punya lima kolom yang sama: nomor di
+            tangkapan layar, elemennya, aksinya, ke mana ia mengarah, dan kolom
+            yang membuat semua ini layak dikerjakan,{" "}
+            <em>data yang berubah</em>, yaitu apa yang ditulisnya. Sembilan
+            puluh enam baris di enam lembar, dihitung dua kali dengan dua cara
+            berbeda, karena ringkasan yang ikut bersama tangkapan layarnya
+            bilang lima artboard, padahal itu hanya layarnya.
+          </p>
+          <Spec
+            rows={[
+              {
+                el: "Ruang kerja (Pribadi / guild)",
+                does: "Pilih salah satu, dan data di setiap layar mengikuti ruang kerja yang dipilih.",
+                writes: "users/{uid} ↔ guilds/{g}",
+              },
+              {
+                el: "Tunda",
+                does: "Memundurkan follow-up ke besok, sekali ketuk dari kartunya, tanpa membuka lead-nya.",
+                writes: "leads.nextActionDate +1",
+              },
+              {
+                el: "Titik lead (di peta)",
+                does: "Tekan untuk memilih dan muncul kartu buram; arahkan kursor untuk tooltip berisi nama, skor dan nilai.",
+              },
+              {
+                el: "Simpan N bagian ke {lead}",
+                does: "Hanya menyimpan bagian yang sakelarnya menyala, menutup lembarnya, dan mengisi profil.",
+                writes: "leads.profile, phone, lastReplyAt",
+              },
+              {
+                el: "Screenshot profil bisnis",
+                does: "Membaca foto di server, dan memakai satu jatah kuota pemindaian, makanya kuota itu ada di barisnya.",
+                writes: "usage/ (kuota)",
+              },
+            ]}
+          />
+          <p>
+            Kolom terakhir itu sekaligus jadi peta datanya. Dua belas koleksi,{" "}
+            <code className="font-mono text-[12px]">leads</code>,{" "}
+            <code className="font-mono text-[12px]">hunts</code>,{" "}
+            <code className="font-mono text-[12px]">quotes</code>,{" "}
+            <code className="font-mono text-[12px]">invoices</code>,{" "}
+            <code className="font-mono text-[12px]">clients/&#123;c&#125;/deals</code>,{" "}
+            <code className="font-mono text-[12px]">guilds/&#123;g&#125;/deals</code>,{" "}
+            <code className="font-mono text-[12px]">rejections</code>,{" "}
+            <code className="font-mono text-[12px]">pushSubs</code>,{" "}
+            <code className="font-mono text-[12px]">usage</code> dan tiga
+            jalur pengaturan, dipetakan terhadap sembilan layar. Setiap sel
+            bilang baca, tulis, atau tidak keduanya, dan menyebut tombol yang
+            melakukannya. Semuanya ada di bawah ruang kerja yang aktif, entah{" "}
+            <code className="font-mono text-[12px]">users/&#123;uid&#125;/…</code>{" "}
+            atau <code className="font-mono text-[12px]">guilds/&#123;g&#125;/…</code>.
+            Satu keputusan itulah yang membuat mode pribadi dan mode tim
+            memakai kode yang sama.
+          </p>
+          <p className="text-[11px] leading-[1.7] text-fg-muted">
+            Kanvasnya sendiri privat, jadi di sini dikutip, bukan ditautkan.
+            Label barisnya adalah label aslinya; deskripsinya diterjemahkan.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="08" title="Cara mengeceknya">
+          <p>
+            Urutannya kanvas, lalu spesifikasi, lalu kode, lalu audit: empat
+            belas artboard jadi PRD, enam pull request bertahap, satu putaran
+            untuk menyamakan tampilannya, lalu audit antarmuka.
+          </p>
+          <Rows
+            head={["Pengecekan", "Hasil"]}
+            rows={[
+              ["Alur otomatis", "12, dengan Playwright terhadap emulator Firebase, di 390px dan 1280px"],
+              ["Reflow", "Setiap layar dicek ulang di 320px, sesuai WCAG 1.4.10"],
+              ["Aturan Firestore", "123 tes, satu per peran per jalur"],
+              ["Audit antarmuka", "2 temuan HIGH dan 5 MEDIUM, semuanya diperbaiki; 130 teks UI dinaikkan ke 12px atau lebih"],
+              ["Daftar cek tiap deploy", "78 baris, dengan 6 baris smoke test yang wajib"],
+              ["Rilis", "41 pull request ke main dalam sekitar dua minggu"],
+            ]}
+          />
+          <p>
+            Daftar ceknya adalah artboard keempat belas, dan isinya bukan daftar
+            niat baik. Tujuh puluh delapan baris dalam dua belas kelompok:
+            login dan sesi, header dan navigasi, beranda, leads, tarik dari
+            WhatsApp, hunting, jualan, laporan klien, guild, notifikasi pagi,
+            dan tampilan. Setiap baris berisi ID, langkah, apa yang harus
+            terlihat, dan kotak centang untuk HP dan desktop. Enam di antaranya
+            ditandai smoke dan dijalankan di setiap deploy tanpa kecuali.
+          </p>
+          <Rows
+            head={["Aturan", "Isinya"]}
+            rows={[
+              ["Sebelum apa pun", "Vercel menunjukkan deploy terbaru READY di commit yang benar, dan Profil → Cek update menampilkan versi itu"],
+              ["Apa yang diuji ulang", "git diff --name-only <commit terakhir yang diuji>..origin/main, dicocokkan dengan tabel empat belas jalur kode"],
+              ["components/LeadDetail.tsx, lib/score.ts", "→ jalankan ulang baris L4–L12"],
+              ["app/globals.css, atau perubahan warna atau huruf apa pun", "→ baris X1–X4, dan lihat setiap layar di kedua tema"],
+              ["firestore.rules", "→ baris G1–G9 dan L1–L2, dan jalankan tes aturan sebelum men-deploy-nya"],
+              ["Gagal di smoke", "Rollback di Vercel, promosikan deploy sebelumnya. Kegagalan lain membuka issue di bawah ID baris itu."],
+            ]}
+          />
+          <p>
+            Aturan tengah itulah yang layak dicontek: daftar ceknya tidak minta
+            ke-78 baris dijalankan setiap kali. Ia bertanya file mana yang
+            berubah, dan tabelnya mengubah jawaban itu jadi baris-baris yang
+            harus diuji ulang. Daftar cek yang tidak mungkin diselesaikan
+            adalah daftar cek yang tidak akan pernah dijalankan.
+          </p>
+          <p>
+            Delapan PRD ada di repositori di{" "}
+            <code className="font-mono text-[12px]">docs/prd/</code>, masing-masing
+            menyebut apa yang dicakupnya dan apakah sudah dibangun, baru
+            sebagian, atau menunggu sesuatu di luar proyek.
+          </p>
+          <Shot
+            src="stages"
+            alt="Enam tahap berderet, masing-masing bernomor: 01 Canvas, empat belas board, lima di antaranya layar; 02 Spec, 96 baris, satu per kontrol; 03 Build, enam pull request bertahap; 04 Reconcile, satu putaran untuk menyamakan tampilan; 05 Audit, keyboard, error, 12px dan reflow 320px; 06 Check, 78 baris, enam wajib di setiap deploy."
+            caption="Urutannya, dalam satu gambar: enam tahap yang sama dengan yang dilalui film di atas halaman ini. Ini juga siklus yang dipakai untuk membangun situs ini, hanya saja selebar satu proyek, bukan satu komponen. Label di gambar masih berbahasa Inggris."
+          />
+        </ReadSection>
+
+        <ReadSection number="09" title="Lihat langsung">
+          <p>
+            <a
+              href="https://salespal-alpha.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkish}
+            >
+              Aplikasinya, live
+            </a>{" "}
+            ·{" "}
+            <a
+              href="https://github.com/SurfingWhale/sales_pal"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkish}
+            >
+              Kode sumber
+            </a>{" "}
+            ·{" "}
+            <a
+              href="https://github.com/SurfingWhale/sales_pal/blob/main/docs/prd/README.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkish}
+            >
+              Delapan PRD-nya
+            </a>
+          </p>
+          <p className="text-[11px] leading-[1.7] text-fg-muted">
+            Semua tangkapan layar di halaman ini dari akun uji dengan data
+            contoh. Kanvas desain dan spesifikasi laporan bulanan dikutip di
+            sepanjang halaman tapi tidak ditautkan, karena keduanya privat.
+            Tautan yang tidak bisa dibuka pembaca lebih buruk daripada tidak
+            ada tautan sama sekali.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="10" title="Terkait">
+          <p>
+            Hal lain di situs ini yang dibangun dari sebuah pertanyaan, bukan
+            dari dataset, adalah{" "}
+            <Link href="/work/coffee-access" className={linkish}>
+              15 menit ke kopi
+            </Link>
+            : naluri yang sama, hanya peta alih-alih pipeline.
+          </p>
+        </ReadSection>
+        </Only>
 
 
         <ShareRow url={`${SITE}/work/salespal`} title={TITLE} />

@@ -29,6 +29,7 @@ export function CaseHeader({
   claim,
   made,
   scale = "site",
+  lang = "en",
 }: {
   /** Small line above everything — "Field note", a date, a status. */
   kicker?: string;
@@ -41,6 +42,8 @@ export function CaseHeader({
   made: MadeRow[];
   /** "site" keeps the 11/13/15 scale; "display" lets the title run large. */
   scale?: "site" | "display";
+  /** The language of the words passed in, so the button's label matches. */
+  lang?: "en" | "id";
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -95,7 +98,9 @@ export function CaseHeader({
           >
             {/* Two strokes, one of which rotates away: the plus becomes a minus
                 without swapping glyphs, so nothing shifts by a pixel. */}
-            <span className="sr-only">{open ? "Hide how it was made" : "Show how it was made"}</span>
+            <span className="sr-only">{lang === "id"
+                ? open ? "Sembunyikan cara pembuatannya" : "Tampilkan cara pembuatannya"
+                : open ? "Hide how it was made" : "Show how it was made"}</span>
             <span aria-hidden="true" className="relative block w-3.5 h-3.5">
               <span className="absolute top-1/2 left-0 w-full h-px -translate-y-1/2 bg-current" />
               <span

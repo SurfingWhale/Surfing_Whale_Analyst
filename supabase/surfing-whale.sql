@@ -158,11 +158,15 @@ create table if not exists public.surfingwhale_projects (
   published   boolean not null default false,
   words       integer not null default 0,
   blocks      jsonb not null default '[]'::jsonb,
+  -- The study in other languages: {"id": {"title", "kicker", "claim",
+  -- "method", "facts", "made", "blocks"}}. Empty when it has none.
+  translations jsonb not null default '{}'::jsonb,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
 
 -- For a table made from an earlier version of this file.
+alter table public.surfingwhale_projects add column if not exists translations jsonb not null default '{}'::jsonb;
 alter table public.surfingwhale_projects add column if not exists track text not null default 'data';
 alter table public.surfingwhale_projects add column if not exists featured boolean not null default false;
 alter table public.surfingwhale_projects add column if not exists sort integer not null default 0;

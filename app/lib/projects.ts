@@ -87,8 +87,67 @@ export function isPublicData(made: MadeRow[]): boolean {
   return made.some((m) => /^source$/i.test(m.label.trim()) && /^public data\b/i.test(m.value.trim()));
 }
 
+/**
+ * A study's words in another language. Everything a reader reads is here;
+ * everything else (pictures, links, the shelf, the order) is the study's
+ * own and the same in both. Kept in the `translations` column as
+ * { "id": { … } }.
+ */
+export interface ProjectTranslation {
+  title: string;
+  kicker: string;
+  claim: string;
+  method: string;
+  facts: string[];
+  made: MadeRow[];
+  blocks: Block[];
+}
+
+/** Only Indonesian for now; the column is keyed by language so it can grow. */
+export type Translations = { id?: ProjectTranslation };
+
 export interface Project extends ProjectMeta {
   blocks: Block[];
+  translations: Translations;
+}
+
+const translationOf = (v: unknown): ProjectTranslation | undefined => {
+  if (!v || typeof v !== "object") return undefined;
+  const o = v as Record<string, unknown>;
+  const t: ProjectTranslation = {
+    title: typeof o.title === "string" ? o.title : "",
+    kicker: typeof o.kicker === "string" ? o.kicker : "",
+    claim: typeof o.claim === "string" ? o.claim : "",
+    method: typeof o.method === "string" ? o.method : "",
+    facts: strings(o.facts),
+    made: rows(o.made),
+    blocks: Array.isArray(o.blocks) ? (o.blocks as Block[]) : [],
+  };
+  // A translation with no title and no body is no translation.
+  return t.title.trim() || t.blocks.length ? t : undefined;
+};
+
+export function translationsOf(v: unknown): Translations {
+  const id = v && typeof v === "object" ? translationOf((v as Record<string, unknown>).id) : undefined;
+  return id ? { id } : {};
+}
+
+/** True when a translation has something in it worth storing. */
+export const hasTranslation = (t: Translations) => Boolean(t.id);
+
+/**
+ * The translations of one project, read on their own. The column was added
+ * after the table (supabase/surfing-whale.sql); on a database that has not
+ * run that line yet the read fails, and the study is simply English only.
+ */
+export async function readTranslations(slug: string): Promise<Translations> {
+  try {
+    const res = await table("surfingwhale_projects").select("translations").eq("slug", slug).maybeSingle();
+    if (res.error || !res.data) return {};
+    return translationsOf((res.data as { translations?: unknown }).translations);
+  } catch {
+    return {};
+  }
 }
 
 const META =
@@ -224,7 +283,11 @@ export async function getProject(slug: string): Promise<Project | null> {
       "Read project"
     ) as Row | null;
     if (!row) return null;
-    return { ...toMeta(row), blocks: Array.isArray(row.blocks) ? (row.blocks as Block[]) : [] };
+    return {
+      ...toMeta(row),
+      blocks: Array.isArray(row.blocks) ? (row.blocks as Block[]) : [],
+      translations: await readTranslations(slug),
+    };
   } catch (err) {
     console.error("Project read failed:", err instanceof Error ? err.message : err);
     return null;
@@ -233,6 +296,7 @@ export async function getProject(slug: string): Promise<Project | null> {
 
 /** Inserts on first save, updates by id after that. */
 export async function saveProject(p: Omit<Project, "id" | "words"> & { id?: string }): Promise<{ id: string }> {
+
   const firstImage = p.blocks.find((b) => b.kind === "image")?.url;
   const row = {
     slug: p.slug,
@@ -256,21 +320,37 @@ export async function saveProject(p: Omit<Project, "id" | "words"> & { id?: stri
     cover: p.cover || p.sheets[0]?.src || firstImage || "",
     words: countWords(p.blocks),
     blocks: p.blocks,
+    translations: p.translations,
   };
 
-  if (p.id) {
-    if (!isUuid(p.id)) throw new Error("That project does not exist.");
-    const saved = unwrap(
-      await table("surfingwhale_projects").update(row).eq("id", p.id).select("id").maybeSingle(),
-      "Update project"
-    ) as { id: string } | null;
-    if (!saved) throw new Error("That project does not exist any more.");
-    return saved;
+  // A database that has not added the translations column yet
+  // (readTranslations) refuses the whole row. A study with no translation
+  // goes again without it; one with a translation is refused with the line
+  // to run, rather than saved with its Indonesian quietly dropped.
+  const write = async (r: Partial<typeof row>) =>
+    p.id
+      ? table("surfingwhale_projects").update(r).eq("id", p.id).select("id").maybeSingle()
+      : table("surfingwhale_projects").insert(r).select("id").single();
+  if (p.id && !isUuid(p.id)) throw new Error("That project does not exist.");
+  let res = await write(row);
+  if (res.error && noTranslationsColumn(res.error)) {
+    if (hasTranslation(p.translations)) {
+      throw new Error(
+        "The Indonesian version needs one new column first. Run supabase/surfing-whale.sql again in Supabase → SQL Editor."
+      );
+    }
+    const { translations: _drop, ...rest } = row;
+    void _drop;
+    res = await write(rest);
   }
-  return unwrap(await table("surfingwhale_projects").insert(row).select("id").single(), "Create project") as {
-    id: string;
-  };
+  const saved = unwrap(res, p.id ? "Update project" : "Create project") as { id: string } | null;
+  if (!saved) throw new Error("That project does not exist any more.");
+  return saved;
 }
+
+/** PostgREST's answer for a column it does not know (42703 from Postgres). */
+const noTranslationsColumn = (e: { code?: string; message: string }) =>
+  (e.code === "PGRST204" || e.code === "42703") && /translations/.test(e.message);
 
 /** Titles of the projects a library photograph sits in, drafts included. */
 export async function projectsUsing(url: string): Promise<string[]> {

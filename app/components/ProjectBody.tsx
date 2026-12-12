@@ -6,6 +6,7 @@
 // The blocks arrive already scrubbed (publicBlocks in app/lib/projects.ts).
 // This file only decides how they look.
 import type { Block } from "@/app/lib/writing";
+import type { Lang } from "@/app/lib/ui-text";
 import { EmbedFrame } from "@/app/components/EmbedFrame";
 import { ReadBlock, ReadSection } from "@/app/components/Read";
 import { InkText } from "@/app/components/InkText";
@@ -79,7 +80,7 @@ function Table({ text, caption }: { text: string; caption?: string }) {
   );
 }
 
-function Piece({ run }: { run: Run }) {
+function Piece({ run, lang }: { run: Run; lang?: Lang }) {
   if ("list" in run) {
     const Tag = run.list === "bullet" ? "ul" : "ol";
     return (
@@ -112,8 +113,9 @@ function Piece({ run }: { run: Run }) {
       return (
         <EmbedFrame
           src={block.url}
-          title={block.text || block.caption || "Live embed"}
-          caption={block.caption || block.text || "Live — drag and zoom inside the frame."}
+          lang={lang}
+          title={block.text || block.caption || (lang === "id" ? "Tampilan live" : "Live embed")}
+          caption={block.caption || block.text || (lang === "id" ? "Live — geser dan perbesar di dalam bingkai." : "Live — drag and zoom inside the frame.")}
         />
       );
     case "image":
@@ -210,14 +212,15 @@ function Statement({ text }: { text: string }) {
   );
 }
 
-export function ProjectBody({ parts }: { parts: Part[] }) {
+/** `lang`: which copy of a page in two languages this body is (Lang.tsx). */
+export function ProjectBody({ parts, lang }: { parts: Part[]; lang?: Lang }) {
   let n = 0;
   return (
     <>
       {parts.map((part, i) => {
         if (part.kind === "statement") return <Statement key={i} text={part.text} />;
         if (part.kind === "gallery") return <ProjectGallery key={i} images={part.images} />;
-        const body = group(part.blocks).map((run, k) => <Piece key={k} run={run} />);
+        const body = group(part.blocks).map((run, k) => <Piece key={k} run={run} lang={lang} />);
         if (!part.title) {
           return (
             <ReadBlock key={i} text className="mb-6 [&_p]:mb-5">

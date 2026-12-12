@@ -14,6 +14,7 @@ import {
   siteImage,
   type MadeRow,
   type Sheet,
+  type Translations,
   type Track,
   configured,
   deleteProject,
@@ -93,6 +94,23 @@ const cleanMade = (raw: unknown): MadeRow[] =>
     .filter((m) => m.label && m.value)
     .slice(0, 10);
 
+/** The Indonesian version, cleaned the same way as the English fields. */
+function cleanTranslations(raw: unknown): Translations {
+  const t = raw && typeof raw === "object" ? (raw as Record<string, unknown>).id : null;
+  if (!t || typeof t !== "object") return {};
+  const o = t as Record<string, unknown>;
+  const id = {
+    title: str(o.title, 200).trim(),
+    kicker: str(o.kicker, 120).trim(),
+    claim: str(o.claim, 1200).trim(),
+    method: str(o.method, 200).trim(),
+    facts: cleanFacts(o.facts),
+    made: cleanMade(o.made),
+    blocks: cleanBlocks(o.blocks),
+  };
+  return id.title || id.blocks.length ? { id } : {};
+}
+
 function refresh(slug?: string) {
   revalidatePath("/");
   revalidatePath("/work/p/[slug]", "page");
@@ -166,6 +184,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     date: str(body.date, 10),
     published: Boolean(body.published),
     blocks: cleanBlocks(body.blocks),
+    translations: cleanTranslations(body.translations),
   };
 
   // The rule that used to be a Notion property: nothing that looks like a key
@@ -187,6 +206,23 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         { status: 422 }
       );
     }
+    // The same two checks on the Indonesian version, which is as public.
+    const tr = project.translations.id;
+    if (tr) {
+      if (carriesSecret(tr.title, tr.kicker, tr.claim, tr.method, ...tr.facts, ...tr.made.flatMap((m) => [m.label, m.value]))) {
+        return NextResponse.json(
+          { error: "The Indonesian header looks like it holds a key, a password or a private repo. Take it out to publish." },
+          { status: 422 }
+        );
+      }
+      const k = tr.blocks.findIndex((b) => carriesSecret(b.text, b.caption, b.url));
+      if (k >= 0) {
+        return NextResponse.json(
+          { error: `Indonesian block ${k + 1} looks like it holds a key, a password or a private repo. Take it out to publish.` },
+          { status: 422 }
+        );
+      }
+    }
   }
 
   try {
@@ -197,6 +233,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   } catch (err) {
     console.error("Project save failed:", err instanceof Error ? err.message : err);
     if (err instanceof SetupError) return NextResponse.json({ error: err.message }, { status: 503 });
+    if (err instanceof Error && /Indonesian version needs/.test(err.message)) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
     return NextResponse.json({ error: "Unable to save it. Try again in a moment." }, { status: 502 });
   }
 }

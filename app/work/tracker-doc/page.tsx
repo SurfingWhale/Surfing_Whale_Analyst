@@ -11,6 +11,7 @@ import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { ShareRow } from "@/app/components/ShareRow";
 import { prose, ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
+import { Only } from "@/app/components/Lang";
 
 const TITLE = "TrackerDoc";
 const DESCRIPTION =
@@ -62,6 +63,8 @@ export default function TrackerDocPage() {
       <ReadNav share={{ url: `${SITE}/work/tracker-doc`, title: TITLE }} />
 
       <article className="py-16">
+        {/* Both languages are in the page; the language button shows one. */}
+        <Only lang="en">
         <ReadBlock className="mb-6">
           <header>
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] leading-[1.5] text-fg-label mb-3">
@@ -189,6 +192,142 @@ export default function TrackerDocPage() {
             .
           </p>
         </ReadSection>
+        </Only>
+
+        <Only lang="id">
+        <ReadBlock className="mb-6">
+          <header>
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] leading-[1.5] text-fg-label mb-3">
+              Alat internal · Juni 2026
+            </p>
+            <h1 className="read-h1">
+              TrackerDoc
+            </h1>
+            <p className={`${prose} mt-4 max-w-[560px]`}>
+              Pelacak persetujuan dokumen yang dibangun di atas spreadsheet
+              yang memang sudah dipakai kantor. Itu disengaja. Kalau
+              spreadsheet-nya diambil, proyek ini sudah bubar di minggu
+              pertama.
+            </p>
+          </header>
+        </ReadBlock>
+
+        <ReadSection number="01" title="Masalah yang sebenarnya">
+          <p>
+            Dokumen masuk untuk disetujui, lalu setelah itu hanya ada di
+            ingatan seseorang. Dokumennya di mana? Lagi dipegang siapa? Sudah
+            ditandatangani belum? Setiap jawaban harus ditanyakan ke orang,
+            dan orang itu sering harus bertanya lagi ke orang lain.
+          </p>
+          <p>
+            Solusi yang paling jelas adalah aplikasi workflow. Tapi solusi yang
+            paling jelas juga yang paling cepat ditinggalkan, biasanya dalam
+            sebulan, karena ia meminta orang yang seharian kerja di Sheets
+            untuk pindah ke tempat lain.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="02" title="Spreadsheet-nya tetap jadi database">
+          <p>
+            Jadi spreadsheet-nya tidak dibuang, malah dijadikan tempat
+            penyimpanan utamanya. Admin masih bisa membuka sheet-nya,
+            mengurutkan, membetulkan salah ketik, dan aplikasinya ikut
+            berubah. Tidak ada yang perlu dimigrasi, dan tidak ada yang perlu
+            belajar ulang soal datanya. Yang baru hanya tampilannya.
+          </p>
+          <Flow
+            steps={[
+              ["Form Tally", "Pintu masuknya. Pemohon bisa mengirim tanpa perlu akun."],
+              ["Webhook", "Tally langsung meneruskan kirimannya."],
+              ["Apps Script", "Deployment Web App yang berperan sebagai API, membaca dan menulis baris."],
+              ["Google Sheets", "Tempat datanya. Masih bisa dibuka, diurutkan dan dibetulkan manual."],
+              ["Next.js", "Dua tampilan dari baris yang sama: pelacak dan konsol admin."],
+            ]}
+          />
+          <p>
+            Ada harga yang sengaja dibayar, dan layak disebut terang-terangan:
+            Sheets tidak punya transaksi, tidak punya batasan data yang
+            sungguhan, dan jumlah barisnya terbatas. Untuk antrean yang
+            jumlahnya ratusan dokumen, batas itu masih jauh. Dan yang didapat
+            sebagai gantinya, tidak ada yang harus mengubah cara kerjanya,
+            nilainya lebih besar daripada integritas data yang sempurna.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="03" title="Dua tampilan, dua jenis pengguna">
+          <p>
+            Tampilan pemohon hanya menjawab satu pertanyaan: dokumen saya
+            sudah sampai mana? Tampilan ini dibuka dengan satu kata sandi
+            bersama, karena kalau pemohon dari luar harus bikin akun, alat ini
+            akan bernasib sama seperti aplikasi workflow tadi.
+          </p>
+          <p>
+            Konsol admin ada di balik login Google lewat NextAuth, dan rute{" "}
+            <code className="font-mono text-[11px] px-1 py-0.5 rounded bg-bg-muted">
+              /admin
+            </code>{" "}
+            dijaga oleh middleware, bukan oleh pengecekan di dalam halamannya.
+            Admin versi desktop dan versi ponsel sengaja dibuat sebagai
+            komponen terpisah. Menyetujui dokumen di ponsel itu seperti antrean
+            yang kamu geser satu per satu, sedangkan di meja kerja itu tabel
+            yang kamu pindai dan saring. Memaksa satu tata letak untuk
+            keduanya justru bikin dua-duanya jelek.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="04" title="Apa yang jujur saja bukan kelebihannya">
+          <p>
+            Kata sandi tampilan pemohon adalah rahasia bersama. Itu cukup untuk
+            pertanyaan &quot;dokumen saya sudah ditandatangani belum&quot;,
+            tapi tidak cocok untuk hal yang rahasia. Riwayat persetujuannya
+            hanya ditambah berdasarkan kebiasaan, bukan dikunci sistem. Admin
+            yang niat mengedit sheet-nya langsung bisa menulis ulang riwayat
+            itu. Keduanya masih wajar untuk pelacak internal, dan keduanya
+            harus diganti sebelum alat ini menyimpan hal yang sensitif.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="05" title="Rencana berikutnya">
+          <p>
+            Langkah berikut yang sudah ditulis adalah memberi label pada
+            dokumen: setiap dokumen ditandai dari mana asalnya, entah email,
+            WhatsApp, datang langsung, memo internal atau ERP. Admin mengelola
+            daftar labelnya, pemohon tinggal memilih.
+          </p>
+          <p>
+            Kenapa ini layak dikerjakan? Karena pelacaknya jadi punya bukti.
+            Begitu asal dokumen jadi sebuah kolom, antreannya bisa menjawab
+            pertanyaan yang lebih bagus daripada &quot;dokumen ini di
+            mana&quot;: jalur masuk mana yang sebenarnya bikin antrean
+            menumpuk. Di titik itulah alat operasional mulai menghasilkan
+            analisis, bukan cuma status.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="06" title="Teknologi">
+          <p>
+            Next.js 16 dengan App Router, React 19, NextAuth untuk login
+            Google, Google Apps Script sebagai lapisan API, Google Sheets
+            sebagai penyimpanan, dan Tally untuk formulir masuk. Di-deploy di
+            Vercel. Repositorinya privat karena berisi alur kerja internal,
+            jadi halaman ini yang menjelaskannya, bukan tautan ke kodenya.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="07" title="Terkait">
+          <p>
+            Produk lain di situs ini, yang dibuat untuk satu pengguna dan bukan
+            untuk satu kantor, adalah{" "}
+            <Link
+              href="/work/finance-dashboard"
+              className="font-medium text-fg underline decoration-border-strong underline-offset-[3px] hover:decoration-[var(--accent-soft)] transition-colors duration-200"
+            >
+              dasbor keuangan
+            </Link>
+            .
+          </p>
+        </ReadSection>
+        </Only>
 
 
         <ShareRow url={`${SITE}/work/tracker-doc`} title={TITLE} />

@@ -3,15 +3,13 @@
 // Interface strings in both languages. INTERFACE ONLY — the chrome a reader
 // operates: controls, labels, the words on buttons.
 //
-// WHAT IS NOT HERE, DELIBERATELY: the writing. Every case study stays in the
-// language it was written in, and PRD §38 is the reason. /work/dalrs is in
-// Indonesian because DALRS is an Indonesian product and translating
-// "serah terima" and "BAST" would have been translating the subject. The
-// brand book's voice page lists "Specific — prefers a number to an adjective"
-// as a trait extracted from live copy; running that copy through a second
-// language would flatten exactly the thing it is describing.
+// WHAT IS NOT HERE: the writing. A case study carries its own words in each
+// language it has (components/Lang.tsx renders both and the toggle picks
+// one); a study with only one language keeps it, and WritingLangNote says so.
+// /work/dalrs stays in Indonesian only: DALRS is an Indonesian product, and
+// translating "serah terima" and "BAST" would be translating the subject.
 //
-// So this switches what a visitor clicks, not what he wrote.
+// This file is the chrome a visitor clicks, not what he wrote.
 export type Lang = "en" | "id";
 
 export const LANGS: Lang[] = ["en", "id"];
@@ -73,10 +71,10 @@ export const UI: Record<Lang, Dict> = {
     backToTop: "Back to top ↑",
     home: "Home",
     work: "Work",
-    switchTo: (name) => `Switch the interface to ${name}`,
+    switchTo: (name) => `Switch the site to ${name}`,
     nextProject: "Next project",
     writtenIn: (name) => `This story is written in ${name}.`,
-    writtenInWhy: "The language button changes the menus and buttons, not the writing.",
+    writtenInWhy: "This one has no other version yet, so the language button changes only the menus and buttons.",
     gateMore: "There is more to this one.",
     gateMoreBlurb: "Leave an email to read the rest. It is only so I know who stopped by, never shown publicly, never shared, never added to a mailing list.",
     gateAsk: "The rest of this one is on request.",
@@ -107,10 +105,10 @@ export const UI: Record<Lang, Dict> = {
     backToTop: "Kembali ke atas ↑",
     home: "Beranda",
     work: "Karya",
-    switchTo: (name) => `Ganti bahasa antarmuka ke ${name}`,
+    switchTo: (name) => `Ganti bahasa situs ke ${name}`,
     nextProject: "Proyek berikutnya",
     writtenIn: (name) => `Tulisan ini dalam bahasa ${name}.`,
-    writtenInWhy: "Tombol bahasa mengganti menu dan tombol, bukan isi tulisan.",
+    writtenInWhy: "Tulisan ini belum punya versi lain, jadi tombol bahasa hanya mengganti menu dan tombol.",
     gateMore: "Masih ada lanjutannya.",
     gateMoreBlurb: "Tinggalkan email untuk membaca sisanya. Hanya supaya saya tahu siapa yang mampir, tidak ditampilkan, tidak dibagikan, tidak dimasukkan ke milis.",
     gateAsk: "Sisa tulisan ini dibuka atas permintaan.",

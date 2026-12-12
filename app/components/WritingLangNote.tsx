@@ -5,7 +5,8 @@
 // says why). On a story written in one language, pressing the other one used
 // to change two words in the nav and nothing a reader would notice, which
 // reads as a broken button. This says plainly what happened, and only when
-// the interface and the writing disagree.
+// the interface and the writing disagree. A study written in both languages
+// passes both, and the note never shows on it.
 import type { Lang } from "@/app/lib/ui-text";
 import { useLang, useUI } from "./useLang";
 
@@ -15,14 +16,17 @@ const NAME_IN: Record<Lang, Record<Lang, string>> = {
   id: { en: "Inggris", id: "Indonesia" },
 };
 
-export function WritingLangNote({ written }: { written: Lang }) {
+export function WritingLangNote({ written }: { written: Lang | Lang[] }) {
   const lang = useLang();
   const ui = useUI();
-  if (lang === written) return null;
+  const has = Array.isArray(written) ? written : [written];
+  if (has.includes(lang)) return null;
+  // Named in the one language it is written in.
+  const only = has[0] ?? "en";
   return (
     <div className="frame pt-4" role="note" lang={lang}>
       <p className="text-[13px] leading-[1.8] text-fg-body max-w-[560px]">
-        {ui.writtenIn(NAME_IN[lang][written])} <span className="text-fg-muted">{ui.writtenInWhy}</span>
+        {ui.writtenIn(NAME_IN[lang][only])} <span className="text-fg-muted">{ui.writtenInWhy}</span>
       </p>
     </div>
   );

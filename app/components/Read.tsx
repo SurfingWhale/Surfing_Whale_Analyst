@@ -55,7 +55,8 @@ export function ReadSection({
   children,
 }: {
   number: string;
-  title: string;
+  /** Usually a string; <Tx> where a page carries two languages. */
+  title: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
