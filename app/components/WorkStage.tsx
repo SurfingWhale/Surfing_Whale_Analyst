@@ -278,7 +278,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
             src={thumb(src, 640)}
             alt=""
             aria-hidden="true"
-            className="stage-bg absolute inset-0 w-full h-full object-cover blur-[12px] min-[66rem]:blur-[2vw]"
+            className="stage-bg absolute inset-0 w-full h-full object-cover blur-[12px] max-sm:brightness-[.4] min-[66rem]:blur-[2vw]"
             style={
               {
                 opacity: i === active ? 0.6 : 0,
