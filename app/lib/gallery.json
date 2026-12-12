@@ -124,6 +124,13 @@
   "counted-deaths.png",
   "helmet-law.png"
  ],
+ "olimpiade-tuan-rumah": [
+  "athletes-vs-medals.png",
+  "indonesia-asian-games.png",
+  "medal-share.png",
+  "medals-per-athlete.png",
+  "same-events.png"
+ ],
  "power-plants": [
   "capacity-by-fuel.png",
   "capacity-by-region.png"
@@ -180,5 +187,12 @@
   "fill-by-window.png",
   "saved-by-class-sex.png",
   "seats-vs-people.png"
+ ],
+ "ultra-100-mil": [
+  "age.png",
+  "gap-by-percentile.png",
+  "gap-by-rank.png",
+  "utmb-2021.png",
+  "women-share.png"
  ]
 }
