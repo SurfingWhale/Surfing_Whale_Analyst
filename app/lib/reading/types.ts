@@ -1,0 +1,117 @@
+// app/lib/reading/types.ts
+//
+// The reading features a study can opt into, beyond what every study gets
+// (a summary box, a progress bar, a section menu and related studies).
+//
+// Everything that sits next to a picture is anchored by the picture's URL,
+// not by its position: the English draft and the Indonesian rewrite of a
+// study share the same files, so one anchor works in both, and a paragraph
+// added in the studio does not shift it.
+import type { Lang } from "../ui-text";
+
+/** How a value is written. The formatter is on the client (format.ts). */
+export type Unit = "rupiah" | "minutes" | "tfr" | "twh" | "pct" | "count";
+
+export interface Series {
+  key: string;
+  label: string;
+  /** A CSS colour. Stay inside the site's palette (format.ts). */
+  color: string;
+  points: [number, number][];
+}
+
+/** A line chart drawn in SVG, with a tooltip on tap or hover. */
+export interface LineChartSpec {
+  /** The point of the chart, said as a sentence. */
+  title: string;
+  /** The line under it: what it shows and where it came from. */
+  caption?: string;
+  /** Read by a screen reader in place of the picture. */
+  alt: string;
+  series: Series[];
+  unit: Unit;
+  yMin?: number;
+  yMax?: number;
+  /** Years to label on the line. */
+  marks?: number[];
+  /** A dashed horizontal line, e.g. the replacement birth rate. */
+  ref?: { y: number; label: string };
+  /** Dots on the known years, for a series with gaps between them. */
+  dots?: boolean;
+}
+
+/** Guess a number on a slider before the chart that answers it. */
+export interface SliderGuess {
+  kind: "slider";
+  question: string;
+  min: number;
+  max: number;
+  step: number;
+  start: number;
+  answer: number;
+  unit: Unit;
+  /** Within this of the answer counts as close. */
+  near: number;
+  /** One or two sentences said after the reveal. */
+  explain: string;
+}
+
+/** Draw the rest of a line, then see the real one (after NYT "You Draw It"). */
+export interface DrawGuess {
+  kind: "draw";
+  question: string;
+  points: [number, number][];
+  /** The line is given up to and including this x. */
+  knownUntil: number;
+  yMin: number;
+  yMax: number;
+  unit: Unit;
+  label: string;
+  explain: string;
+}
+
+export type Guess = SliderGuess | DrawGuess;
+
+/** One step of a scrolling story over a fixed chart. */
+export interface ScrollyStep {
+  text: string;
+  /** Series keys drawn in colour; the rest go grey. "total" outlines the top. */
+  focus: string[];
+  /** Shade these years. */
+  band?: [number, number];
+  /** A label written on the chart at this step. */
+  note?: string;
+}
+
+export interface Scrolly {
+  /** Which stacked chart to draw. Only one exists so far. */
+  chart: "electricity-mix";
+  alt: string;
+  steps: ScrollyStep[];
+}
+
+export interface BigNumber {
+  value: string;
+  label: string;
+  note?: string;
+}
+
+export interface ReadingExtras {
+  /** The main claim in one sentence, and three points. Without it, the
+   *  summary box is built from the section titles. */
+  summary?: { claim: string; points: string[] };
+  /** Keyed by picture URL: a guess shown before it, hiding it until answered. */
+  guess?: Record<string, Guess>;
+  /** Keyed by picture URL: an interactive chart drawn in its place. */
+  chart?: Record<string, LineChartSpec>;
+  /** Keyed by picture URL: a scrolling story in its place. */
+  scrolly?: Record<string, Scrolly>;
+  /** Keyed by picture URL: a big number after it. */
+  stat?: Record<string, BigNumber>;
+  /** Keyed by picture URL: a pull quote after it. */
+  pull?: Record<string, string>;
+  /** Keyed by picture URL: a title that states the chart's point. */
+  title?: Record<string, string>;
+}
+
+export type ReadingConfig = Partial<Record<Lang, ReadingExtras>>;

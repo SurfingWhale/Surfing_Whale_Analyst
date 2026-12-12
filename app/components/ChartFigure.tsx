@@ -22,7 +22,10 @@ export function ChartFigure({
   width,
   height,
   lang: given,
+  title,
 }: {
+  /** A sentence that says the chart's point, set above it. */
+  title?: string;
   src: string;
   alt: string;
   caption?: string;
@@ -49,6 +52,9 @@ export function ChartFigure({
 
   return (
     <figure className="my-8 max-sm:-mx-6" data-chart-figure>
+      {title && (
+        <h3 className="max-sm:px-6 mb-3 text-[16px] sm:text-[17px] font-medium leading-[1.35] text-fg text-balance">{title}</h3>
+      )}
       <button
         type="button"
         onClick={() => setOpen(true)}

@@ -53,14 +53,17 @@ export function ReadSection({
   number,
   title,
   children,
+  id,
 }: {
+  /** An anchor, for the section menu on a study page. */
+  id?: string;
   number: string;
   /** Usually a string; <Tx> where a page carries two languages. */
   title: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <section className="read-section">
+    <section id={id} className="read-section scroll-mt-[72px]">
       <div className="frame read-grid">
         <div className="read-rail">
           <span className="font-mono text-[11px] text-fg-muted">{number}</span>

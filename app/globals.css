@@ -2155,3 +2155,17 @@ html[data-foot] .visitor-card {
 .VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
 body { top: 0 !important; }
 font[style] { background-color: transparent !important; box-shadow: none !important; }
+
+/* Reading aids on study pages (app/components/reading). The real line of a
+   "draw it" guess draws itself in once the reader asks for the answer. */
+.draw-reveal {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-reveal 1.4s var(--ease-out) forwards;
+}
+@keyframes draw-reveal {
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-reveal { animation: none; stroke-dashoffset: 0; }
+}

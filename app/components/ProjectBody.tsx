@@ -12,6 +12,11 @@ import { ReadBlock, ReadSection } from "@/app/components/Read";
 import { InkText } from "@/app/components/InkText";
 import { ProjectGallery } from "@/app/components/ProjectGallery";
 import { ChartFigure } from "@/app/components/ChartFigure";
+import type { ReadingExtras } from "@/app/lib/reading/types";
+import { BigStat, PullQuote } from "@/app/components/reading/Callouts";
+import { GuessBlock } from "@/app/components/reading/Guess";
+import { LineChart } from "@/app/components/reading/LineChart";
+import { Scrolly } from "@/app/components/reading/Scrolly";
 
 type Run = Block | { list: "bullet" | "number"; items: Block[] };
 
@@ -81,7 +86,46 @@ function Table({ text, caption }: { text: string; caption?: string }) {
   );
 }
 
-function Piece({ run, lang }: { run: Run; lang?: Lang }) {
+/**
+ * A picture, with whatever the study's reading extras hang on it: a guess
+ * before it, an interactive chart or a scrolling story in its place, a big
+ * number or a pull quote after it (app/lib/reading/extras.ts).
+ */
+function Picture({ block, lang, extras }: { block: Block; lang?: Lang; extras?: ReadingExtras & { lang: Lang } }) {
+  const url = block.url ?? "";
+  // The words the extras are written in, even on a page in one language.
+  const l: Lang = extras?.lang ?? lang ?? "en";
+  const scrolly = extras?.scrolly?.[url];
+  const chart = extras?.chart?.[url];
+  const guess = extras?.guess?.[url];
+  const stat = extras?.stat?.[url];
+  const pull = extras?.pull?.[url];
+  let figure: React.ReactNode = scrolly ? (
+    <Scrolly spec={scrolly} lang={l} />
+  ) : chart ? (
+    <LineChart spec={chart} lang={l} />
+  ) : (
+    <ChartFigure
+      src={block.url}
+      alt={block.text}
+      caption={block.caption}
+      width={block.width}
+      height={block.height}
+      lang={lang}
+      title={extras?.title?.[url]}
+    />
+  );
+  if (guess) figure = <GuessBlock guess={guess} lang={l}>{figure}</GuessBlock>;
+  return (
+    <>
+      {figure}
+      {stat && <BigStat stat={stat} />}
+      {pull && <PullQuote text={pull} />}
+    </>
+  );
+}
+
+function Piece({ run, lang, extras }: { run: Run; lang?: Lang; extras?: ReadingExtras & { lang: Lang } }) {
   if ("list" in run) {
     const Tag = run.list === "bullet" ? "ul" : "ol";
     return (
@@ -120,16 +164,7 @@ function Piece({ run, lang }: { run: Run; lang?: Lang }) {
         />
       );
     case "image":
-      return (
-        <ChartFigure
-          src={block.url}
-          alt={block.text}
-          caption={block.caption}
-          width={block.width}
-          height={block.height}
-          lang={lang}
-        />
-      );
+      return <Picture block={block} lang={lang} extras={extras} />;
     case "heading":
       // Only reached for a heading inside the opening, which cannot happen —
       // split() makes every heading a section. Kept so the switch is total.
@@ -207,15 +242,39 @@ function Statement({ text }: { text: string }) {
   );
 }
 
-/** `lang`: which copy of a page in two languages this body is (Lang.tsx). */
-export function ProjectBody({ parts, lang }: { parts: Part[]; lang?: Lang }) {
+/** The numbered sections' anchors and titles, in the order ProjectBody numbers them. */
+export function sectionLinks(parts: Part[], prefix: string): { id: string; number: string; title: string }[] {
+  let n = 0;
+  return parts.flatMap((p) => {
+    if (p.kind !== "section" || !p.title) return [];
+    n += 1;
+    return [{ id: `${prefix}-${n}`, number: String(n).padStart(2, "0"), title: p.title }];
+  });
+}
+
+/**
+ * `lang`: which copy of a page in two languages this body is (Lang.tsx).
+ * `anchor`: the prefix for section anchors, unique per copy, since both
+ * copies are in the page at once. `extras`: the study's reading extras.
+ */
+export function ProjectBody({
+  parts,
+  lang,
+  anchor,
+  extras,
+}: {
+  parts: Part[];
+  lang?: Lang;
+  anchor?: string;
+  extras?: ReadingExtras & { lang: Lang };
+}) {
   let n = 0;
   return (
     <>
       {parts.map((part, i) => {
         if (part.kind === "statement") return <Statement key={i} text={part.text} />;
         if (part.kind === "gallery") return <ProjectGallery key={i} images={part.images} />;
-        const body = group(part.blocks).map((run, k) => <Piece key={k} run={run} lang={lang} />);
+        const body = group(part.blocks).map((run, k) => <Piece key={k} run={run} lang={lang} extras={extras} />);
         if (!part.title) {
           return (
             <ReadBlock key={i} text className="mb-6 [&_p]:mb-5">
@@ -225,7 +284,7 @@ export function ProjectBody({ parts, lang }: { parts: Part[]; lang?: Lang }) {
         }
         n += 1;
         return (
-          <ReadSection key={i} number={String(n).padStart(2, "0")} title={part.title}>
+          <ReadSection key={i} id={anchor ? `${anchor}-${n}` : undefined} number={String(n).padStart(2, "0")} title={part.title}>
             {body}
           </ReadSection>
         );
