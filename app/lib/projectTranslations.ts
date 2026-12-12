@@ -22,6 +22,10 @@
 import type { Block } from "./writing";
 import type { MadeRow, ProjectTranslation } from "./projects";
 import type { Lang } from "./ui-text";
+import { EN_PART_A } from "./projectArguments/en/partA";
+import { EN_PART_B } from "./projectArguments/en/partB";
+import { EN_PART_C } from "./projectArguments/en/partC";
+import { EN_PART_D } from "./projectArguments/en/partD";
 
 export interface PreparedTranslation extends ProjectTranslation {
   /** How a studio row is recognised: its English title, address or short name. */
@@ -843,6 +847,10 @@ export const PREPARED_TRANSLATIONS: PreparedTranslation[] = [
   // projectRewrites.ts (cabang content/case-study-rework), jadi muat versi
   // Indonesia ini sesudah tulisan ulang Inggrisnya ikut masuk.
   ...REWORK_TRANSLATIONS,
+  ...EN_PART_A,
+  ...EN_PART_B,
+  ...EN_PART_C,
+  ...EN_PART_D,
 ];
 
 const norm = (s: string) => s.trim().toLowerCase().replace(/[’']/g, "'");
