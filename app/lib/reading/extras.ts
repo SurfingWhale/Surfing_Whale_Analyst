@@ -11,6 +11,7 @@ import type { ReadingConfig, ReadingExtras } from "./types";
 import { KOREA_TFR, NYC_MARATHON, RUPIAH_2000 } from "./data";
 import { INK } from "./format";
 import { GUESSES } from "./guesses";
+import { STORIES_1 } from "./stories/batch1";
 
 const ELEC_MIX = "/work/electricity/mix-2000-2024.png";
 const ELEC_GROWTH = "/work/electricity/where-growth-came-from.png";
@@ -293,13 +294,31 @@ const korea: ReadingConfig = {
   },
 };
 
-export const READING: Record<string, ReadingConfig> = {
+const BASE: Record<string, ReadingConfig> = {
   "where-indonesia-s-new-electricity-came-from": electricity,
   "what-a-million-rupiah-from-2000-buys-today": rupiah,
   "marathons-got-slower-because-more-of-us-started-running": marathon,
   "korea-s-missing-babies-shorter-hours-later-weddings": korea,
   ...GUESSES,
 };
+
+/** Scrolling stories, merged into each study's extras by language. */
+const STORIES = [STORIES_1];
+
+export const READING: Record<string, ReadingConfig> = (() => {
+  const out: Record<string, ReadingConfig> = { ...BASE };
+  for (const set of STORIES) {
+    for (const [slug, byLang] of Object.entries(set)) {
+      const cur: ReadingConfig = { ...out[slug] };
+      for (const lang of ["id", "en"] as const) {
+        const prev = cur[lang] ?? {};
+        cur[lang] = { ...prev, story: { ...prev.story, ...byLang[lang] } };
+      }
+      out[slug] = cur;
+    }
+  }
+  return out;
+})();
 
 /** The extras for one copy of a study. None for a language not written. */
 export function readingFor(slug: string, lang: Lang): ReadingExtras | undefined {

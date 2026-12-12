@@ -29,6 +29,8 @@ import { EN_CATALOG } from "./projectArguments/en/catalog";
 import { EN_FIFTY_1 } from "./projectArguments/en/fifty1";
 import { EN_FIFTY_2 } from "./projectArguments/en/fifty2";
 import { EN_PART_D } from "./projectArguments/en/partD";
+import { deepeningFor } from "./projectArguments/deep";
+import { deepenEn } from "./projectArguments/deepen";
 
 export interface PreparedTranslation extends ProjectTranslation {
   /** How a studio row is recognised: its English title, address or short name. */
@@ -304,6 +306,20 @@ const REWORK_TRANSLATIONS: PreparedTranslation[] = [
     ],
   },
 ];
+
+/** The deepening for an English version, found by the short name it matches. */
+function deepeningForEn(t: PreparedTranslation) {
+  for (const s of t.match.shorts ?? []) { const d = deepeningFor(s); if (d) return d; }
+  return undefined;
+}
+/** The English version with its study's deepening applied, if there is one. */
+function deepenedEn(t: PreparedTranslation): PreparedTranslation {
+  const d = deepeningForEn(t);
+  if (!d) return t;
+  const out = deepenEn(t, d);
+  // The deeper Indonesian rewrite may carry a new title; match it too.
+  return { ...out, match: { ...t.match, titles: d.title ? [...t.match.titles, d.title.id] : t.match.titles } };
+}
 
 export const PREPARED_TRANSLATIONS: PreparedTranslation[] = [
   // ── Listrik Indonesia ─────────────────────────────────────────────────
@@ -850,10 +866,14 @@ export const PREPARED_TRANSLATIONS: PreparedTranslation[] = [
   // projectRewrites.ts (cabang content/case-study-rework), jadi muat versi
   // Indonesia ini sesudah tulisan ulang Inggrisnya ikut masuk.
   ...REWORK_TRANSLATIONS,
-  ...EN_PART_A,
-  ...EN_PART_B,
-  ...EN_PART_C,
-  ...EN_PART_D, ...EN_FIFTY_1, ...EN_FIFTY_2, ...EN_CATALOG,
+  // The twelve argument rewrites have not been loaded on the site yet, so
+  // their English versions are simply the deeper ones.
+  ...[...EN_PART_A, ...EN_PART_B, ...EN_PART_C, ...EN_PART_D].map((t) => deepenedEn(t)),
+  // Studies live in Indonesian already: the English of what is published
+  // now, then the English of the deeper version, which shows once Fauzy
+  // loads it (preparedVersionFor picks whichever fits).
+  ...EN_FIFTY_1, ...EN_FIFTY_2, ...EN_CATALOG,
+  ...[...EN_FIFTY_1, ...EN_FIFTY_2, ...EN_CATALOG].flatMap((t) => (deepeningForEn(t) ? [deepenedEn(t)] : [])),
 ];
 
 const norm = (s: string) => s.trim().toLowerCase().replace(/[’']/g, "'");
@@ -887,12 +907,21 @@ export function preparedVersionFor(
   row: { title: string; slug: string; short: string; blocks: Block[] },
   lang: Lang
 ): PreparedTranslation | undefined {
-  const t = preparedTranslationFor(row, lang);
-  if (!t) return undefined;
   const heads = (bs: Block[]) => bs.filter((x) => x.kind === "heading").length;
   const pics = new Set(row.blocks.filter((x) => x.kind === "image" && x.url).map((x) => x.url));
-  const fits =
+  const fits = (t: PreparedTranslation) =>
     heads(t.blocks) === heads(row.blocks) &&
     t.blocks.every((x) => x.kind !== "image" || !x.url || pics.has(x.url));
-  return fits ? t : undefined;
+  // A study can have more than one prepared version: the one that matches
+  // its current text, and a deeper one written for a rewrite Fauzy has not
+  // loaded yet. Whichever fits what is published is the one shown.
+  const title = norm(row.title);
+  const short = norm(row.short);
+  const all = PREPARED_TRANSLATIONS.filter((t) => (t.lang ?? "id") === lang);
+  const candidates = [
+    ...all.filter((t) => t.match.titles.some((x) => norm(x) === title)),
+    ...all.filter((t) => row.slug && t.match.slugs.includes(row.slug)),
+    ...all.filter((t) => short && (t.match.shorts ?? []).some((x) => norm(x) === short)),
+  ];
+  return candidates.find(fits);
 }

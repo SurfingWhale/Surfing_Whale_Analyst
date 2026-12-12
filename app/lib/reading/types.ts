@@ -13,7 +13,9 @@ import type { Lang } from "../ui-text";
 export type Unit =
   | "rupiah" | "minutes" | "tfr" | "twh" | "pct" | "count"
   /** Whole percent, years with one decimal, "4.0×", US dollars, million tonnes, a plain one-decimal number. */
-  | "pct0" | "years" | "times" | "usd" | "mt" | "dec1";
+  | "pct0" | "years" | "times" | "usd" | "mt" | "dec1"
+  /** Megawatts, kilowatt-hours, grams of CO₂ per kWh. */
+  | "mw" | "kwh" | "gkwh";
 
 export interface Series {
   key: string;
@@ -115,6 +117,57 @@ export interface ReadingExtras {
   pull?: Record<string, string>;
   /** Keyed by picture URL: a title that states the chart's point. */
   title?: Record<string, string>;
+  /** Keyed by picture URL: a scrolling story told right after the picture. */
+  story?: Record<string, Story>;
 }
 
 export type ReadingConfig = Partial<Record<Lang, ReadingExtras>>;
+
+// ── Story: a scrolling walk through a chart built from the study's own
+// numbers. Unlike Scrolly (one fixed electricity chart), a story carries its
+// data inline and can change form between steps: bars, a slope, a dot strip,
+// a waffle of 100 squares, or lines. Every number in it must be one the
+// study states and sources.
+
+/** One bar, dot or slope row. `b` is the second value of a slope. */
+export interface StoryItem {
+  key: string;
+  label: string;
+  value: number;
+  b?: number;
+  /** A colour for this item when it is in focus; defaults to the point blue. */
+  color?: string;
+}
+
+export type StoryView =
+  /** Horizontal bars, in the order given. Negative values go left of zero. */
+  | { kind: "bars"; items: StoryItem[]; unit: Unit; max?: number }
+  /** Two columns, a line per item from `value` (left) to `b` (right). */
+  | { kind: "slope"; from: string; to: string; items: StoryItem[]; unit: Unit; min?: number; max?: number }
+  /** One axis, a dot per item; labels sit beside the dots in focus. */
+  | { kind: "dots"; items: StoryItem[]; unit: Unit; min?: number; max?: number; ref?: { value: number; label: string } }
+  /** 100 squares split into parts. Values are shares that sum to about 100. */
+  | { kind: "waffle"; items: StoryItem[] }
+  /** Lines over years, as in LineChart, without the tooltip. */
+  | { kind: "lines"; series: Series[]; unit: Unit; yMin?: number; yMax?: number; ref?: { y: number; label: string } };
+
+export interface StoryStep {
+  text: string;
+  /** Which view this step shows (index into `views`). */
+  view: number;
+  /** Item or series keys in colour; the rest go grey. Empty = all in colour. */
+  focus?: string[];
+  /** A short label written at the top of the chart. */
+  note?: string;
+}
+
+export interface Story {
+  /** A heading over the story, said as its point. */
+  title: string;
+  /** Read by a screen reader: what the chart shows, with its numbers. */
+  alt: string;
+  /** Where the numbers come from, shown under the chart. */
+  source: string;
+  views: StoryView[];
+  steps: StoryStep[];
+}

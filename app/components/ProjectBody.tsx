@@ -17,6 +17,7 @@ import { BigStat, PullQuote } from "@/app/components/reading/Callouts";
 import { GuessBlock } from "@/app/components/reading/Guess";
 import { LineChart } from "@/app/components/reading/LineChart";
 import { Scrolly } from "@/app/components/reading/Scrolly";
+import { Story } from "@/app/components/reading/Story";
 
 type Run = Block | { list: "bullet" | "number"; items: Block[] };
 
@@ -100,6 +101,7 @@ function Picture({ block, lang, extras }: { block: Block; lang?: Lang; extras?: 
   const guess = extras?.guess?.[url];
   const stat = extras?.stat?.[url];
   const pull = extras?.pull?.[url];
+  const story = extras?.story?.[url];
   let figure: React.ReactNode = scrolly ? (
     <Scrolly spec={scrolly} lang={l} />
   ) : chart ? (
@@ -121,6 +123,7 @@ function Picture({ block, lang, extras }: { block: Block; lang?: Lang; extras?: 
       {figure}
       {stat && <BigStat stat={stat} />}
       {pull && <PullQuote text={pull} />}
+      {story && <Story spec={story} lang={l} />}
     </>
   );
 }

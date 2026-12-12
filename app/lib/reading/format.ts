@@ -38,6 +38,12 @@ export function fmt(v: number, unit: Unit, lang: Lang): string {
       return `${num(v, lang)} ${lang === "id" ? "juta ton" : "million tonnes"}`;
     case "dec1":
       return num(v, lang, 1);
+    case "mw":
+      return `${num(v, lang)} MW`;
+    case "kwh":
+      return `${num(v, lang)} kWh`;
+    case "gkwh":
+      return `${num(v, lang)} g/kWh`;
     default:
       return num(v, lang);
   }
@@ -50,7 +56,7 @@ export function tick(v: number, unit: Unit, lang: Lang): string {
   if (unit === "twh") return num(v, lang);
   if (unit === "tfr") return num(v, lang, 1);
   if (unit === "mt") return num(v, lang);
-  if (unit === "years" || unit === "times" || unit === "dec1") return num(v, lang);
+  if (unit === "years" || unit === "times" || unit === "dec1" || unit === "mw" || unit === "kwh" || unit === "gkwh") return num(v, lang);
   return fmt(v, unit, lang);
 }
 
