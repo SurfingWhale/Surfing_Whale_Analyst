@@ -32,7 +32,7 @@ export function ReadNav({
   const shown = label ?? (href === "/" ? ui.home : ui.work);
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur-md">
+    <nav translate="no" className="notranslate sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur-md">
       <div className="frame h-14 flex items-center justify-between">
         <Link href={href} className="text-[13px] text-fg-secondary hover:text-fg transition-colors duration-300">
           ← {shown}

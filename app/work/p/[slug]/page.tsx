@@ -22,6 +22,7 @@ import { gateEnabled, isReader } from "@/app/lib/accessSession";
 import { SUPERSEDED, cardHref, getProject, isPublicData, listProjects, publicBlocks, readTranslations } from "@/app/lib/projects";
 import { Only } from "@/app/components/Lang";
 import type { Lang } from "@/app/lib/ui-text";
+import { guessWrittenLang } from "@/app/lib/projects";
 import { WritingLangNote } from "@/app/components/WritingLangNote";
 
 // Rendered per request. With the access gate on, what a visitor sees depends
@@ -93,9 +94,12 @@ export default async function ProjectPage({ params }: Params) {
 
   // The study in each language it is written in. Pictures, links and the
   // mark are the study's own and the same in both; the words are not.
-  const id = project.translations.id;
+  // Written in Indonesian first (the way new studies are), an Indonesian
+  // "translation" means nothing and the study is its own Indonesian version.
+  const base = guessWrittenLang([project.title, project.claim, ...project.blocks.map((b) => ("text" in b && typeof b.text === "string" ? b.text : ""))]);
+  const id = base === "id" ? undefined : project.translations.id;
   const versions: { lang: Lang; title: string; kicker: string; claim: string; facts: string[]; made: typeof project.made; blocks: typeof project.blocks }[] = [
-    { lang: "en", title: project.title, kicker: project.kicker, claim: project.claim, facts: project.facts, made: project.made, blocks: project.blocks },
+    { lang: base, title: project.title, kicker: project.kicker, claim: project.claim, facts: project.facts, made: project.made, blocks: project.blocks },
     ...(id ? [{ lang: "id" as Lang, title: id.title || project.title, kicker: id.kicker, claim: id.claim, facts: id.facts, made: id.made, blocks: id.blocks }] : []),
   ];
 

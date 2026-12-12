@@ -9,6 +9,8 @@ import { JsonLd, articleGraph } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { ShareRow } from "@/app/components/ShareRow";
 import { prose, ReadBlock, ReadNav, ReadPage } from "@/app/components/Read";
+import { WritingLangNote } from "@/app/components/WritingLangNote";
+import { guessWrittenLang } from "@/app/lib/projects";
 import { type Block, getPost, listPosts, readingMinutes } from "@/app/lib/writing";
 
 export const revalidate = 60;
@@ -115,6 +117,8 @@ export default async function PostPage({ params }: Params) {
         })}
       />
       <ReadNav href="/writing" label="Writing" share={{ url: `${SITE}/writing/${slug}`, title: post.title }} />
+      {/* One language per post; the other comes from the translator. */}
+      <WritingLangNote written={guessWrittenLang([post.title, post.standfirst ?? "", ...post.blocks.map((b) => ("text" in b && typeof b.text === "string" ? b.text : ""))])} />
 
       <article className="py-16">
         <ReadBlock className="mb-10">
