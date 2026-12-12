@@ -1,0 +1,130 @@
+"use client";
+// app/components/reading/LineChart.tsx
+//
+// A line chart drawn here rather than shipped as a picture, so a reader can
+// tap or drag along it and read the value for any year. The title says the
+// point; the caption says what is drawn and where it came from. On a phone
+// it is a few hundred bytes of SVG, not a 1600px PNG.
+import { useState } from "react";
+import type { Lang } from "@/app/lib/ui-text";
+import type { LineChartSpec } from "@/app/lib/reading/types";
+import { fmt, INK, niceTicks, tick } from "@/app/lib/reading/format";
+import { PAD, chartHeight, linePath, scale, useWidth, yearTicks } from "./chartKit";
+
+export function LineChart({ spec, lang }: { spec: LineChartSpec; lang: Lang }) {
+  const [wrap, width] = useWidth<HTMLDivElement>();
+  const height = chartHeight(width);
+  const [active, setActive] = useState<number | null>(null);
+
+  const xs = Array.from(new Set(spec.series.flatMap((s) => s.points.map((p) => p[0])))).sort((a, b) => a - b);
+  const ys = spec.series.flatMap((s) => s.points.map((p) => p[1]));
+  const y0 = spec.yMin ?? Math.min(...ys);
+  const y1 = spec.yMax ?? Math.max(...ys);
+  const x = scale(xs[0], xs[xs.length - 1], PAD.l, width - PAD.r);
+  const y = scale(y0, y1, height - PAD.b, PAD.t);
+  const yt = niceTicks(y0, y1, 4);
+  const xt = yearTicks(xs[0], xs[xs.length - 1], width);
+
+  const pick = (clientX: number, el: Element) => {
+    const r = el.getBoundingClientRect();
+    const px = ((clientX - r.left) / r.width) * width;
+    const v = x.invert(px);
+    let best = 0;
+    xs.forEach((xv, i) => { if (Math.abs(xv - v) < Math.abs(xs[best] - v)) best = i; });
+    setActive(best);
+  };
+
+  const at = active !== null ? xs[active] : null;
+  const rows = at === null ? [] : spec.series
+    .map((s) => ({ s, p: s.points.find((p) => p[0] === at) }))
+    .filter((r): r is { s: typeof spec.series[number]; p: [number, number] } => !!r.p);
+  const tipLeft = at === null ? 0 : (x(at) / width) * 100;
+
+  return (
+    <figure className="my-8" data-chart-figure>
+      <h3 className="text-[16px] sm:text-[17px] font-medium leading-[1.35] text-fg text-balance mb-3">{spec.title}</h3>
+      <div ref={wrap} className="relative select-none">
+        <svg
+          width={width}
+          height={height}
+          viewBox={`0 0 ${width} ${height}`}
+          role="img"
+          aria-label={spec.alt}
+          tabIndex={0}
+          className="block w-full h-auto overflow-visible outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ink)] rounded"
+          style={{ touchAction: "pan-y" }}
+          onPointerDown={(e) => pick(e.clientX, e.currentTarget)}
+          onPointerMove={(e) => { if (e.pointerType === "mouse" || e.buttons) pick(e.clientX, e.currentTarget); }}
+          onPointerLeave={(e) => { if (e.pointerType === "mouse") setActive(null); }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") setActive((a) => Math.min(xs.length - 1, (a ?? -1) + 1));
+            else if (e.key === "ArrowLeft") setActive((a) => Math.max(0, (a ?? xs.length) - 1));
+            else if (e.key === "Escape") setActive(null);
+            else return;
+            e.preventDefault();
+          }}
+        >
+          {yt.map((v) => (
+            <g key={v}>
+              <line x1={PAD.l} x2={width - PAD.r} y1={y(v)} y2={y(v)} stroke="var(--border-strong)" strokeWidth={1} />
+              <text x={PAD.l - 8} y={y(v) + 4} textAnchor="end" fontSize={11} className="fill-[var(--fg-muted)]">{tick(v, spec.unit, lang)}</text>
+            </g>
+          ))}
+          {xt.map((v) => (
+            <text key={v} x={x(v)} y={height - 8} textAnchor="middle" fontSize={11} className="fill-[var(--fg-muted)]">{v}</text>
+          ))}
+          {spec.ref && (
+            <g>
+              <line x1={PAD.l} x2={width - PAD.r} y1={y(spec.ref.y)} y2={y(spec.ref.y)} stroke={INK.greyDark} strokeDasharray="4 4" strokeWidth={1.2} />
+              <text x={width - PAD.r} y={y(spec.ref.y) - 6} textAnchor="end" fontSize={11} className="fill-[var(--fg-muted)]">{spec.ref.label}</text>
+            </g>
+          )}
+          {spec.series.map((s) => (
+            <g key={s.key}>
+              <path d={linePath(s.points, x, y)} fill="none" stroke={s.color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+              {spec.dots && s.points.map(([px, py]) => (
+                <circle key={px} cx={x(px)} cy={y(py)} r={3.5} fill={s.color} />
+              ))}
+            </g>
+          ))}
+          {spec.marks?.map((m) => {
+            const p = spec.series[0].points.find((q) => q[0] === m);
+            if (!p || at === m) return null;
+            return (
+              <g key={m}>
+                <circle cx={x(p[0])} cy={y(p[1])} r={4} fill={spec.series[0].color} stroke="var(--bg)" strokeWidth={2} />
+                <text x={x(p[0])} y={y(p[1]) - 10} textAnchor="middle" fontSize={11} fontWeight={500} className="fill-[var(--fg)]">
+                  {fmt(p[1], spec.unit, lang)}
+                </text>
+              </g>
+            );
+          })}
+          {at !== null && (
+            <g>
+              <line x1={x(at)} x2={x(at)} y1={PAD.t} y2={height - PAD.b} stroke={INK.greyDark} strokeWidth={1} />
+              {rows.map(({ s, p }) => (
+                <circle key={s.key} cx={x(p[0])} cy={y(p[1])} r={5} fill={s.color} stroke="var(--bg)" strokeWidth={2} />
+              ))}
+            </g>
+          )}
+        </svg>
+        {at !== null && rows.length > 0 && (
+          <div
+            aria-live="polite"
+            className="pointer-events-none absolute top-0 rounded-lg border border-border bg-bg/95 px-3 py-2 shadow-[0_6px_20px_-8px_rgba(0,0,0,0.3)]"
+            style={{ left: `${tipLeft}%`, transform: `translateX(${tipLeft > 60 ? "-105%" : "5%"})` }}
+          >
+            <p className="font-mono text-[11px] text-fg-muted">{at}</p>
+            {rows.map(({ s, p }) => (
+              <p key={s.key} className="text-[13px] font-medium text-fg tabular-nums whitespace-nowrap">
+                {spec.series.length > 1 && <span style={{ color: s.color }}>● </span>}
+                {fmt(p[1], spec.unit, lang)}
+              </p>
+            ))}
+          </div>
+        )}
+      </div>
+      {spec.caption && <figcaption className="text-[13px] sm:text-[12px] leading-[1.6] text-fg-muted mt-2.5">{spec.caption}</figcaption>}
+    </figure>
+  );
+}

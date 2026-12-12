@@ -1,0 +1,59 @@
+// app/lib/reading/summary.ts
+// What the summary box and the section menu say for a study that has no
+// summary written for it: the reading time from its word count, and its key
+// points from its section titles. The writing rules (guides/aturan-menulis-
+// studi.md) ask for section titles that state the finding, so the first few
+// that do are the study's points. Titles that only name a part of the page
+// ("The question", "Method, sources and limits") are left out.
+import type { Block } from "../writing";
+import type { Lang } from "../ui-text";
+
+/** Words a minute. Slower than skimming: these pages are read with charts. */
+const WPM = 200;
+
+export function readingMinutes(blocks: Block[]): number {
+  const words = blocks.reduce((n, b) => {
+    if (b.kind === "divider" || b.kind === "embed" || b.kind === "table") return n;
+    const text = b.kind === "image" ? b.caption ?? "" : b.text;
+    return n + (text.trim().match(/\S+/g)?.length ?? 0);
+  }, 0);
+  // Each chart takes a moment to look at.
+  const charts = blocks.filter((b) => b.kind === "image").length;
+  return Math.max(1, Math.round(words / WPM + charts * 0.2));
+}
+
+const NOT_A_POINT =
+  /method|sources?|limits?|metode|sumber|batas|keterbatasan|what the data|yang tidak bisa|tidak bisa ditunjukkan|what i take|what i would|sikap saya|penutup|the question|pertanyaan|argumen tandingan|counter|catatan/i;
+
+/** Up to three section titles that state a finding. */
+export function keyPoints(titles: string[]): string[] {
+  return titles
+    .filter((t) => t.trim().split(/\s+/).length >= 4 && !NOT_A_POINT.test(t))
+    .slice(0, 3);
+}
+
+export const READING_WORDS: Record<Lang, {
+  summary: string; minutes: (n: number) => string; jump: string; sections: string;
+  related: string; progress: string; close: string; section: string;
+}> = {
+  id: {
+    summary: "Ringkasnya",
+    minutes: (n) => `${n} menit baca`,
+    jump: "Lompat ke bagian",
+    sections: "Bagian",
+    related: "Studi lain yang mungkin kamu suka",
+    progress: "Kemajuan membaca",
+    close: "Tutup",
+    section: "Bagian",
+  },
+  en: {
+    summary: "In short",
+    minutes: (n) => `${n} min read`,
+    jump: "Jump to a section",
+    sections: "Sections",
+    related: "More studies you might like",
+    progress: "Reading progress",
+    close: "Close",
+    section: "Section",
+  },
+};

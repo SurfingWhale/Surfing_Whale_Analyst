@@ -11,7 +11,12 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { NextProject, ProjectHero } from "@/app/components/ProjectHero";
-import { ProjectBody, split } from "@/app/components/ProjectBody";
+import { ProjectBody, sectionLinks, split } from "@/app/components/ProjectBody";
+import { Summary } from "@/app/components/reading/Summary";
+import { ReadingProgress } from "@/app/components/reading/ReadingProgress";
+import { RelatedStudies, type RelatedCard } from "@/app/components/reading/RelatedStudies";
+import { readingFor } from "@/app/lib/reading/extras";
+import { READING_WORDS, keyPoints, readingMinutes } from "@/app/lib/reading/summary";
 import { ReadBlock, ReadNav, ReadPage } from "@/app/components/Read";
 import { ShareRow } from "@/app/components/ShareRow";
 import { AccessProvider } from "@/app/components/AccessGate";
@@ -19,7 +24,7 @@ import { ReadMoreGate } from "@/app/components/ReadMoreGate";
 import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { gateEnabled, isReader } from "@/app/lib/accessSession";
-import { SUPERSEDED, cardHref, getProject, isPublicData, listProjects, publicBlocks, readTranslations } from "@/app/lib/projects";
+import { SUPERSEDED, cardHref, getProject, isPublicData, listProjects, publicBlocks, readTranslations, type ProjectMeta } from "@/app/lib/projects";
 import { Only } from "@/app/components/Lang";
 import type { Lang } from "@/app/lib/ui-text";
 import { guessWrittenLang } from "@/app/lib/projects";
@@ -95,6 +100,29 @@ export default async function ProjectPage({ params }: Params) {
   // A next study written in Indonesian has its English title in the repo.
   const nextEn = next && guessWrittenLang([next.title, next.claim]) === "id" ? preparedTranslationFor(next, "en") : undefined;
 
+  // Three more studies for the end of the page: the same kind of work first,
+  // in shelf order after this one, never this one or the next (which has its
+  // own band). Each in the language of the copy it ends.
+  const others = at >= 0 ? [...shelf.slice(at + 1), ...shelf.slice(0, at)] : shelf;
+  const related = [
+    ...others.filter((p) => p.track === project.track),
+    ...others.filter((p) => p.track !== project.track),
+  ].filter((p) => p.slug !== slug && p.slug !== next?.slug).slice(0, 3);
+  const relatedIn = async (lang: Lang): Promise<RelatedCard[]> =>
+    Promise.all(related.map(async (p: ProjectMeta) => {
+      const written = guessWrittenLang([p.title, p.claim]);
+      const t = written === lang ? undefined
+        : lang === "id" ? (await readTranslations(p.slug)).id ?? preparedTranslationFor(p, "id")
+        : preparedTranslationFor(p, "en");
+      const claim = t?.claim || (written === lang ? p.claim : "");
+      return {
+        href: cardHref(p),
+        title: t?.title || p.title,
+        line: claim.split(/(?<=[.!?])\s/)[0] ?? "",
+        image: p.backdrop || p.sheets[0]?.src || p.cover || undefined,
+      };
+    }));
+
   // The study in each language it is written in. Pictures, links and the
   // mark are the study's own and the same in both; the words are not.
   // Written in Indonesian first (the way new studies are), an Indonesian
@@ -110,13 +138,25 @@ export default async function ProjectPage({ params }: Params) {
     ...(id ? [{ lang: other, title: id.title || project.title, kicker: id.kicker, claim: id.claim, facts: id.facts, made: id.made, blocks: id.blocks }] : []),
   ];
 
+  const relatedCards = Object.fromEntries(
+    await Promise.all(versions.map(async (v) => [v.lang, await relatedIn(v.lang)] as const))
+  ) as Partial<Record<Lang, RelatedCard[]>>;
+
   const study = (v: (typeof versions)[number]) => {
     const parts = split(publicBlocks(v.blocks));
     // Locked: the opening — or, with no opening, the first numbered section.
     const shown = locked ? parts.slice(0, 1) : parts;
     const withheld = locked && parts.length > shown.length;
+    // The reading aids: a summary from the study's own section titles (or
+    // the one written for it), its sections to jump to, and any showcase
+    // extras written for this copy (app/lib/reading/extras.ts).
+    const extras = readingFor(slug, v.lang);
+    const anchor = `${v.lang}-bagian`;
+    const links = sectionLinks(shown, anchor);
+    const allTitles = sectionLinks(parts, anchor).map((l) => l.title);
     return (
       <>
+        <ReadingProgress lang={v.lang} sections={links} />
         <ProjectHero
           number={at >= 0 ? at + 1 : 1}
           title={v.title}
@@ -129,12 +169,25 @@ export default async function ProjectPage({ params }: Params) {
           lang={v.lang}
         />
 
+        <Summary
+          lang={v.lang}
+          minutes={readingMinutes(publicBlocks(v.blocks))}
+          claim={extras?.summary?.claim}
+          points={extras?.summary?.points ?? keyPoints(allTitles)}
+          sections={links}
+        />
+
         {shown.length === 0 ? (
           <ReadBlock text>
             <p className="text-fg-muted">{v.lang === "id" ? "Belum ada tulisan untuk yang satu ini." : "Nothing written up for this one yet."}</p>
           </ReadBlock>
         ) : (
-          <ProjectBody parts={shown} lang={id ? v.lang : undefined} />
+          <ProjectBody
+            parts={shown}
+            lang={id ? v.lang : undefined}
+            anchor={anchor}
+            extras={extras ? { ...extras, lang: v.lang } : undefined}
+          />
         )}
 
         {withheld && (
@@ -144,6 +197,8 @@ export default async function ProjectPage({ params }: Params) {
             </AccessProvider>
           </ReadBlock>
         )}
+
+        <RelatedStudies heading={READING_WORDS[v.lang].related} cards={relatedCards[v.lang] ?? []} />
 
         {next && (
           <NextProject

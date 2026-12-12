@@ -1,0 +1,68 @@
+// app/lib/reading/format.ts
+// Numbers in the interactive charts, written the way the study's language
+// writes them: 371,5 TWh and Rp 250.025 in Indonesian, 371.5 TWh and
+// Rp 250,025 in English.
+import type { Lang } from "../ui-text";
+import type { Unit } from "./types";
+
+const locale = (lang: Lang) => (lang === "id" ? "id-ID" : "en-GB");
+
+const num = (v: number, lang: Lang, digits = 0) =>
+  new Intl.NumberFormat(locale(lang), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v);
+
+export function fmt(v: number, unit: Unit, lang: Lang): string {
+  switch (unit) {
+    case "rupiah":
+      return `Rp ${num(Math.round(v), lang)}`;
+    case "minutes": {
+      const m = Math.round(v);
+      const h = Math.floor(m / 60);
+      const r = String(m % 60).padStart(2, "0");
+      return lang === "id" ? `${h} j ${r} m` : `${h}h ${r}m`;
+    }
+    case "tfr":
+      return num(v, lang, 2);
+    case "twh":
+      return `${num(v, lang, 1)} TWh`;
+    case "pct":
+      return `${num(v, lang, 1)}%`;
+    default:
+      return num(v, lang);
+  }
+}
+
+/** A shorter label for an axis tick. */
+export function tick(v: number, unit: Unit, lang: Lang): string {
+  if (unit === "rupiah") return v >= 1_000_000 ? (lang === "id" ? "1 jt" : "1m") : `${num(v / 1000, lang)}${lang === "id" ? " rb" : "k"}`;
+  if (unit === "minutes") return fmt(v, unit, lang);
+  if (unit === "twh") return num(v, lang);
+  if (unit === "tfr") return num(v, lang, 1);
+  return fmt(v, unit, lang);
+}
+
+/** The difference between a guess and the answer, in the same unit. */
+export function gap(a: number, b: number, unit: Unit, lang: Lang): string {
+  const d = Math.abs(a - b);
+  if (unit === "minutes") return lang === "id" ? `${num(Math.round(d), lang)} menit` : `${num(Math.round(d), lang)} minutes`;
+  return fmt(d, unit, lang);
+}
+
+/** The site's chart colours: the brand blue for the point, warm greys for the rest. */
+export const INK = {
+  point: "#2154a4",
+  second: "#c2683a",
+  green: "#3f8a63",
+  grey: "#b9b5ad",
+  greyDark: "#8d8a83",
+};
+
+/** Nice round ticks between lo and hi. */
+export function niceTicks(lo: number, hi: number, count = 4): number[] {
+  const span = hi - lo || 1;
+  const raw = span / count;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= raw) ?? raw;
+  const out: number[] = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(Number(v.toFixed(6)));
+  return out;
+}
