@@ -149,7 +149,9 @@ export type StoryView =
   /** 100 squares split into parts. Values are shares that sum to about 100. */
   | { kind: "waffle"; items: StoryItem[] }
   /** Lines over years, as in LineChart, without the tooltip. */
-  | { kind: "lines"; series: Series[]; unit: Unit; yMin?: number; yMax?: number; ref?: { y: number; label: string } };
+  | { kind: "lines"; series: Series[]; unit: Unit; yMin?: number; yMax?: number; ref?: { y: number; label: string };
+      /** Largest step between points that is still drawn as one line (default 1: a missing year breaks it). */
+      gap?: number };
 
 export interface StoryStep {
   text: string;

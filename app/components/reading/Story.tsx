@@ -198,7 +198,7 @@ function Lines({ v, w, focus, lang }: { v: Extract<StoryView, { kind: "lines" }>
         const last = s.points[s.points.length - 1];
         return (
           <g key={s.key}>
-            <path d={linePath(s.points, x, y, 1)} fill="none" stroke={lit ? s.color : GREY} strokeWidth={lit ? 2.5 : 1.5}
+            <path d={linePath(s.points, x, y, v.gap ?? 1)} fill="none" stroke={lit ? s.color : GREY} strokeWidth={lit ? 2.5 : 1.5}
               strokeLinejoin="round" style={{ transition: T }} />
             {lit && (
               <text x={x(last[0]) + 6} y={y(last[1]) + 4} fontSize={11} fontWeight={600} style={{ fill: s.color }}>{s.label}</text>

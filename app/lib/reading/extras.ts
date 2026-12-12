@@ -12,6 +12,7 @@ import { KOREA_TFR, NYC_MARATHON, RUPIAH_2000 } from "./data";
 import { INK } from "./format";
 import { GUESSES } from "./guesses";
 import { STORIES_1 } from "./stories/batch1";
+import { STORIES_2 } from "./stories/batch2";
 
 const ELEC_MIX = "/work/electricity/mix-2000-2024.png";
 const ELEC_GROWTH = "/work/electricity/where-growth-came-from.png";
@@ -303,7 +304,7 @@ const BASE: Record<string, ReadingConfig> = {
 };
 
 /** Scrolling stories, merged into each study's extras by language. */
-const STORIES = [STORIES_1];
+const STORIES = [STORIES_1, STORIES_2];
 
 export const READING: Record<string, ReadingConfig> = (() => {
   const out: Record<string, ReadingConfig> = { ...BASE };
