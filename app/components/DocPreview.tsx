@@ -15,8 +15,11 @@ export function DocPreview({
   title,
   meta,
   peek = 460,
+  lang = "en",
   children,
 }: {
+  /** The language of the page around it, for the button's label. */
+  lang?: "en" | "id";
   /** Shown in the sheet's header strip, like a filename. */
   title: string;
   /** Source line under the sheet. Takes nodes so it can carry a link. */
@@ -80,7 +83,9 @@ export function DocPreview({
               aria-controls={id}
               className="text-[12px] font-medium text-fg underline decoration-border-strong underline-offset-[3px] hover:decoration-[var(--accent-soft)] transition-colors duration-200"
             >
-              {open ? "Collapse document" : "Read the full document →"}
+              {lang === "id"
+                ? open ? "Tutup dokumen" : "Baca dokumen lengkapnya →"
+                : open ? "Collapse document" : "Read the full document →"}
             </button>
           </div>
         </div>

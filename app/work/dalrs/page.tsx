@@ -23,6 +23,7 @@ import { CaseHeader } from "@/app/components/CaseHeader";
 import { ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
 import { DalrsReelPlayer } from "@/app/components/DalrsReelPlayer";
 import { ShareRow } from "@/app/components/ShareRow";
+import { WritingLangNote } from "@/app/components/WritingLangNote";
 import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import "./dalrs.css";
@@ -130,6 +131,9 @@ export default function DalrsPage() {
       <JsonLd data={breadcrumbs([{ name: "Work", path: "/" }, { name: "DALRS", path: "/work/dalrs" }])} />
 
       <ReadNav share={{ url: `${SITE}/work/dalrs`, title: TITLE }} />
+
+      {/* Written in Indonesian only; in English mode this says so. */}
+      <WritingLangNote written="id" />
 
       <article className="py-16 dalrs" lang="id">
         <ReadBlock>

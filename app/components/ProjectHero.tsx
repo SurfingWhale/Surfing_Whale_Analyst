@@ -9,6 +9,15 @@
 // "made from" rows.
 import Link from "next/link";
 import type { MadeRow } from "@/app/lib/projects";
+import { UIWord } from "./UIWord";
+import type { Lang } from "@/app/lib/ui-text";
+
+// The hero's own words. Fixed by the copy of the page it sits in, not by the
+// interface toggle, because a page in two languages renders it twice.
+const WORDS: Record<Lang, { project: string; glance: string; open: string }> = {
+  en: { project: "Project", glance: "At a glance", open: "Open the project" },
+  id: { project: "Proyek", glance: "Sekilas", open: "Buka proyeknya" },
+};
 
 export function ProjectHero({
   number,
@@ -19,6 +28,7 @@ export function ProjectHero({
   made,
   link,
   mark,
+  lang = "en",
 }: {
   number: number;
   title: string;
@@ -28,10 +38,12 @@ export function ProjectHero({
   made: MadeRow[];
   link: string;
   mark?: string;
+  lang?: Lang;
 }) {
+  const w = WORDS[lang];
   return (
     <header className="frame pt-6 pb-10">
-      <p className="mt-4 font-mono text-[11px] text-fg-muted">{kicker || "Project"}</p>
+      <p className="mt-4 font-mono text-[11px] text-fg-muted">{kicker || w.project}</p>
       <p aria-hidden="true" className="font-light leading-[0.8] tracking-[-0.06em] text-fg-body text-[120px] sm:text-[180px] min-[66rem]:text-[220px] -ml-[0.04em]">
         {String(number).padStart(2, "0")}
       </p>
@@ -53,7 +65,7 @@ export function ProjectHero({
         <div className="mt-14">
           {facts.length > 0 && (
             <>
-              <h2 className="text-[28px] sm:text-[40px] font-medium tracking-[-0.045em] leading-none text-fg">At a glance</h2>
+              <h2 className="text-[28px] sm:text-[40px] font-medium tracking-[-0.045em] leading-none text-fg">{w.glance}</h2>
               <p className="mt-3 font-mono text-[11px] sm:text-[12px] text-fg-body">{facts.join(", ")}</p>
             </>
           )}
@@ -74,7 +86,7 @@ export function ProjectHero({
         <p className="mt-8">
           <a href={link} target="_blank" rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center text-[13px] font-medium text-fg underline decoration-border-strong underline-offset-[3px] hover:decoration-[var(--accent-soft)] transition-colors duration-200">
-            Open the project <span aria-hidden="true" className="ml-1">↗</span>
+            {w.open} <span aria-hidden="true" className="ml-1">↗</span>
           </a>
         </p>
       )}
@@ -88,7 +100,7 @@ export function NextProject({ href, title, image }: { href: string; title: strin
     <section className="frame mt-24 pt-10 border-t border-border">
       <Link href={href} className="group grid gap-6 sm:grid-cols-2 items-end no-underline">
         <div>
-          <p className="font-mono text-[11px] text-fg-muted">Next project</p>
+          <p className="font-mono text-[11px] text-fg-muted"><UIWord k="nextProject" /></p>
           <p className="mt-3 text-[34px] sm:text-[48px] min-[66rem]:text-[64px] font-medium tracking-[-0.045em] leading-[0.98] text-fg text-balance">
             {title}{" "}
             <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-2">→</span>

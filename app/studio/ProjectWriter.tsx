@@ -33,6 +33,8 @@ import {
 } from "@/app/studio/ui";
 import { DraftImport } from "./DraftImport";
 import { rewriteFor } from "@/app/lib/projectRewrites";
+import { TranslationEditor, blankIdHead, idWritten, type IdHead } from "./TranslationEditor";
+import { preparedTranslationFor } from "@/app/lib/projectTranslations";
 
 // Kept here rather than imported from app/lib/projects, which is server code.
 const TRACK_OPTIONS: { value: Track; label: string }[] = [
@@ -69,7 +71,8 @@ const blankHead = (): Head => ({
   link: "", date: today(),
 });
 
-const snap = (h: Head, blocks: Block[]) => JSON.stringify([h, blocks]);
+const snap = (h: Head, blocks: Block[], idh: IdHead = blankIdHead(), idb: Block[] = emptyBody()) =>
+  JSON.stringify([h, blocks, idh, idb]);
 const factsOf = (s: string) => s.split("\n").map((f) => f.trim()).filter(Boolean);
 
 export function ProjectWriter() {
@@ -86,11 +89,16 @@ export function ProjectWriter() {
   const [message, setMessage] = useState<Message | null>(null);
   const [busyImage, setBusyImage] = useState(false);
   const [editorKey, setEditorKey] = useState(0);
+  // The Indonesian version, and which side of the study the form shows.
+  const [idHead, setIdHead] = useState<IdHead>(blankIdHead);
+  const [idBlocks, setIdBlocks] = useState<Block[]>(emptyBody);
+  const [editLang, setEditLang] = useState<"en" | "id">("en");
+  const idEditor = useRef<BlockEditorHandle>(null);
 
   const editor = useRef<BlockEditorHandle>(null);
   const titleInput = useRef<HTMLInputElement>(null);
 
-  const dirty = snap(head, blocks) !== savedAs;
+  const dirty = snap(head, blocks, idHead, idBlocks) !== savedAs;
   const set = <K extends keyof Head>(k: K, v: Head[K]) => setHead((h) => ({ ...h, [k]: v }));
 
   const refresh = useCallback(() => {
@@ -115,13 +123,22 @@ export function ProjectWriter() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const load = (h: Head, b: Block[], meta: { id?: string; slug?: string; published: boolean }) => {
+  const load = (
+    h: Head,
+    b: Block[],
+    meta: { id?: string; slug?: string; published: boolean },
+    idh: IdHead = blankIdHead(),
+    idb: Block[] = emptyBody(),
+  ) => {
     setId(meta.id);
     setSlug(meta.slug ?? "");
     setPublished(meta.published);
     setHead(h);
     setBlocks(b);
-    setSavedAs(snap(h, b));
+    setIdHead(idh);
+    setIdBlocks(idb);
+    setEditLang("en");
+    setSavedAs(snap(h, b, idh, idb));
     setSavedHere(false);
     setMessage(null);
     setEditorKey((k) => k + 1);
@@ -141,6 +158,7 @@ export function ProjectWriter() {
     const res = await fetch(`/api/studio/project?slug=${encodeURIComponent(item.slug)}`).catch(() => null);
     if (!res?.ok) return setMessage({ tone: "error", text: "Unable to open that one. Try again in a moment." });
     const { project: p } = await res.json();
+    const t = p.translations?.id;
     load(
       {
         title: p.title, short: p.short, kicker: p.kicker, claim: p.claim, method: p.method,
@@ -151,7 +169,11 @@ export function ProjectWriter() {
         link: p.link, date: p.date || today(),
       },
       p.blocks?.length ? p.blocks : emptyBody(),
-      { id: p.id, slug: p.slug, published: p.published }
+      { id: p.id, slug: p.slug, published: p.published },
+      t
+        ? { title: t.title, kicker: t.kicker, claim: t.claim, method: t.method, facts: (t.facts ?? []).join("\n"), made: t.made ?? [] }
+        : blankIdHead(),
+      t?.blocks?.length ? t.blocks : emptyBody(),
     );
   };
 
@@ -182,12 +204,24 @@ export function ProjectWriter() {
     const was = published;
     setBusy(publish ? (was ? "update" : "publish") : was ? "unpublish" : "draft");
     setMessage(null);
-    const sending = snap(head, blocks);
+    // An Indonesian version needs at least its title; without one the
+    // study is English only and nothing Indonesian is kept.
+    const idOn = idWritten(idHead, idBlocks);
+    if (idOn && !idHead.title.trim()) {
+      setEditLang("id");
+      setMessage({ tone: "error", text: "Give the Indonesian version a title, or clear it to keep this study English only." });
+      setBusy(null);
+      return;
+    }
+    const sending = snap(head, blocks, idHead, idBlocks);
     const res = await fetch("/api/studio/project", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         id, ...head, facts: factsOf(head.facts), published: publish, blocks,
+        translations: idOn
+          ? { id: { ...idHead, facts: factsOf(idHead.facts), made: idHead.made.filter((m) => m.label.trim() && m.value.trim()), blocks: idBlocks } }
+          : {},
       }),
     }).catch(() => null);
     const data = await res?.json().catch(() => ({}));
@@ -235,6 +269,36 @@ export function ProjectWriter() {
     });
   };
 
+  // A prepared Indonesian version of this study (projectTranslations.ts),
+  // matched by its English title, address or short name. Loading it only
+  // fills the Indonesian side of the editor.
+  const prepared = id ? preparedTranslationFor({ title: head.title, slug, short: head.short }) : undefined;
+  const loadPrepared = () => {
+    if (!prepared) return;
+    if (idWritten(idHead, idBlocks) && !window.confirm(
+      "Replace the Indonesian version in the editor with the prepared translation? Nothing is saved until you press " +
+      (published ? "Update" : "Save") + "."
+    )) return;
+    setIdHead({
+      title: prepared.title, kicker: prepared.kicker, claim: prepared.claim, method: prepared.method,
+      facts: prepared.facts.join("\n"), made: prepared.made,
+    });
+    setIdBlocks(prepared.blocks);
+    setEditorKey((k) => k + 1);
+    setMessage({
+      tone: "done",
+      text: published
+        ? "Translation loaded into the editor. Visitors see it after you press Update."
+        : "Translation loaded into the editor. Nothing is saved yet.",
+    });
+  };
+  const copyEnglish = () => {
+    if (idWritten(idHead, idBlocks) && !window.confirm("Replace the Indonesian body with a copy of the English one?")) return;
+    setIdBlocks(blocks.map((b) => ({ ...b })));
+    setIdHead((h) => ({ ...h, made: h.made.length ? h.made : head.made.map((m) => ({ ...m })) }));
+    setEditorKey((k) => k + 1);
+  };
+
   const setMade = (i: number, p: Partial<MadeRow>) =>
     set("made", head.made.map((m, k) => (k === i ? { ...m, ...p } : m)));
 
@@ -255,6 +319,32 @@ export function ProjectWriter() {
           />
         }
       >
+        <div role="tablist" aria-label="Language of the study" className="mb-6 inline-flex rounded-lg border border-border p-1 gap-1">
+          {(["en", "id"] as const).map((l) => (
+            <button key={l} type="button" role="tab" aria-selected={editLang === l} onClick={() => setEditLang(l)}
+              className={`min-h-9 px-3 rounded-md text-[13px] transition-colors duration-200 ${editLang === l ? "bg-bg-muted text-fg font-medium" : "text-fg-muted hover:text-fg"}`}>
+              {l === "en" ? "English" : `Indonesia${idWritten(idHead, idBlocks) ? "" : " · empty"}`}
+            </button>
+          ))}
+        </div>
+
+        {editLang === "id" && (
+          <TranslationEditor
+            head={idHead}
+            setHead={setIdHead}
+            blocks={idBlocks}
+            setBlocks={setIdBlocks}
+            editorKey={editorKey}
+            editor={idEditor}
+            onSave={() => save(published)}
+            onBusyImage={setBusyImage}
+            onCopyEnglish={copyEnglish}
+            prepared={Boolean(prepared)}
+            onLoadPrepared={loadPrepared}
+          />
+        )}
+
+        {editLang === "en" && (
         <div className="space-y-4">
           {rewrite && (
             <div className="rounded-lg border border-border bg-bg-subtle p-4 flex flex-wrap items-center gap-3 justify-between">
@@ -364,6 +454,9 @@ export function ProjectWriter() {
           </div>
         </div>
 
+        )}
+
+        {editLang === "en" && (
         <div className="mt-8">
           <BlockEditor
             key={editorKey}
@@ -382,6 +475,7 @@ export function ProjectWriter() {
             publish — keep them out of the study.
           </p>
         </div>
+        )}
 
         <ActionBar
           published={published}

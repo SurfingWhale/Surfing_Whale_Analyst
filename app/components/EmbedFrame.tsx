@@ -23,6 +23,18 @@
 //
 // With neither it is the same frame again, holding `pending`, for a study
 // whose map was never exported at all.
+//
+// With `lang` it is one language's copy of a page that carries both
+// (Lang.tsx): its own words are in that language, and a live page mounts
+// only in the copy being read, so a hidden copy never loads a second map.
+import type { Lang } from "@/app/lib/ui-text";
+import { LangIframe } from "./LangIframe";
+
+const WORDS: Record<Lang, { live: string; expand: string; full: string; openLive: string; openFull: string }> = {
+  en: { live: "Open it live ↗", expand: "Expand ↗", full: "Open the full image ↗", openLive: "Open the live version", openFull: "Open the full image" },
+  id: { live: "Buka versi live ↗", expand: "Perbesar ↗", full: "Buka gambar penuh ↗", openLive: "Buka versi live", openFull: "Buka gambar penuh" },
+};
+
 export function EmbedFrame({
   src,
   image,
@@ -31,6 +43,7 @@ export function EmbedFrame({
   caption,
   pending,
   ratio = "4 / 3",
+  lang,
 }: {
   /** The live page, embedded as an iframe. */
   src?: string;
@@ -44,7 +57,10 @@ export function EmbedFrame({
   pending?: string;
   /** CSS aspect-ratio for the frame. Maps want height; charts do not. */
   ratio?: string;
+  /** The copy of the page this frame is in, when the page has two. */
+  lang?: Lang;
 }) {
+  const w = WORDS[lang ?? "en"];
   // When a still stands in for a live page, both the picture and the caption
   // open the live page. Sending one to the JPEG and the other to the map would
   // make the same frame mean two things.
@@ -67,11 +83,7 @@ export function EmbedFrame({
             target="_blank"
             rel="noopener noreferrer"
             className="absolute inset-0 block group"
-            aria-label={
-              opensLive
-                ? `Open the live version: ${title}`
-                : `Open the full image: ${title}`
-            }
+            aria-label={`${opensLive ? w.openLive : w.openFull}: ${title}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -84,11 +96,12 @@ export function EmbedFrame({
               aria-hidden="true"
               className="absolute bottom-3 right-3 rounded-md bg-bg/85 backdrop-blur-sm border border-border px-2 py-1 text-[11px] leading-none text-fg-body opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200"
             >
-              {opensLive ? "Open it live ↗" : "Expand ↗"}
+              {opensLive ? w.live : w.expand}
             </span>
           </a>
         ) : src ? (
-          <iframe
+          <LangIframe
+            lang={lang}
             src={src}
             title={title}
             loading="lazy"
@@ -128,7 +141,7 @@ export function EmbedFrame({
               rel="noopener noreferrer"
               className="text-fg underline decoration-border-strong underline-offset-[3px] hover:decoration-[var(--accent-soft)] transition-colors duration-200"
             >
-              {opensLive ? "Open it live ↗" : "Open the full image ↗"}
+              {opensLive ? w.live : w.full}
             </a>
           </>
         )}

@@ -2142,3 +2142,32 @@ html[data-foot] .visitor-card {
   background: var(--bg);
   color: var(--fg);
 }
+
+/* ── The writing in two languages (app/components/Lang.tsx) ─────────────────
+   Both versions are in the HTML; this hides the one the visitor did not pick.
+   English is the default, so a page read with no script still reads. */
+.lang-only {
+  display: contents;
+}
+:root:not([data-ui-lang="id"]) .lang-only[data-only="id"],
+:root[data-ui-lang="id"] .lang-only[data-only="en"] {
+  display: none;
+}
+
+/* Language toggle: EN · ID, the language being read is marked. Read from
+   html[data-ui-lang] so it is right before React knows the choice. */
+.lang-mark {
+  padding: 2px 5px;
+  border-radius: 999px;
+  color: var(--fg-muted, currentColor);
+  transition: color 200ms, background-color 200ms;
+}
+[data-lang-toggle]:hover .lang-mark {
+  color: var(--fg, currentColor);
+}
+:root:not([data-ui-lang="id"]) .lang-mark[data-mark="en"],
+:root[data-ui-lang="id"] .lang-mark[data-mark="id"] {
+  color: var(--bg, #fff);
+  background-color: var(--fg, #111);
+  font-weight: 500;
+}

@@ -22,6 +22,7 @@ import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { ShareRow } from "@/app/components/ShareRow";
 import { ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
+import { Only } from "@/app/components/Lang";
 
 const TITLE = "Padel, and the moat nobody has dug";
 const DESCRIPTION =
@@ -140,6 +141,8 @@ export default function PadelPage() {
       <ReadNav share={{ url: `${SITE}/work/padel`, title: TITLE }} />
 
       <article className="py-16">
+        {/* Both languages are in the page; the language button shows one. */}
+        <Only lang="en">
         <ReadBlock>
           <CaseHeader
             scale="display"
@@ -368,6 +371,250 @@ export default function PadelPage() {
           </p>
         </ReadSection>
 
+        </Only>
+
+        <Only lang="id">
+        <ReadBlock>
+          <CaseHeader
+            scale="display"
+            lang="id"
+            kicker="Snapshot strategis · Mei 2026"
+            title="Padel, dan parit yang belum digali siapa pun"
+            facts={["Analisis celah", "22 kelurahan", "2026"]}
+            claim="Dua lapangan yang hanya terpaut beberapa kilometer: satu berada di celah, satu lagi di dalam jangkauan sepuluh menit empat puluh pesaing. Dan sinyal permintaan yang paling layak dikutip, 2,4%, ternyata hanya satu ulasan."
+            made={[
+              { label: "Metode", value: "Jangkauan berkendara sepuluh menit tiap lapangan dibandingkan dengan populasi kelurahan; jarak Haversine; klasifikasi ulasan dengan tagging NLP" },
+              { label: "Data", value: "142 tempat dari scrape Google Maps, 41 ulasan dari 9 lapangan; populasi dari BPS Tangerang Selatan dan BPS Jakarta Selatan" },
+              { label: "Jangkauan", value: "Isochrone OpenRouteService" },
+            ]}
+          />
+        </ReadBlock>
+
+        <ReadSection number="01" title="Pertanyaan di balik booming-nya">
+          <p>
+            Padel jadi olahraga dengan pertumbuhan tercepat di Indonesia selama
+            tiga atau empat tahun terakhir. Bagian itu semua orang sepakat.
+            Bagian yang tidak pernah dicek adalah apakah lapangan-lapangan yang
+            dibangun itu memang dekat dengan orang yang akan bermain di sana.
+          </p>
+          <p>
+            Jadi: apakah pasokan mengikuti permintaan secara geografis, atau
+            mengikuti tanah murah dan pemilik lahan yang bilang iya? Pertanyaan
+            itu terpecah jadi dua, dan masing-masing butuh metode yang berbeda.
+          </p>
+          <Rows
+            head={["Studi", "Pertanyaan"]}
+            rows={[
+              ["Bintaro Jaya", "Di mana celahnya, lingkungan mana yang kurang terlayani?"],
+              ["Pondok Labu", "Kalau celahnya sudah terisi, bagaimana satu lapangan bisa bertahan?"],
+            ]}
+          />
+        </ReadSection>
+
+        <ReadSection number="02" title="Bintaro: 22 kelurahan sebagai satuan">
+          <p>
+            Cakupannya ditarik supaya bisa dipertanggungjawabkan, bukan supaya
+            praktis: 22 kelurahan di tiga kecamatan yang membentang di dua
+            provinsi, yaitu Pondok Aren dan Ciputat Timur di Tangerang Selatan,
+            serta Pesanggrahan di DKI Jakarta. Batasnya batas administrasi,
+            bukan radius, karena data populasi hanya tersedia di tingkat itu.
+          </p>
+          <p>
+            Data pasokan diambil dari Google Maps Places API lalu dibersihkan
+            dari duplikat secara manual. Hasil yang keliru masuk ke file
+            terpisah untuk ditinjau, bukan dibuang diam-diam. Populasi diambil
+            dari buku statistik BPS kedua kota. Lapangan dimasukkan ke kelurahan
+            berdasarkan jarak Haversine, lalu jangkauannya dicek dengan
+            isochrone OpenRouteService.
+          </p>
+          <EmbedFrame
+            lang="id"
+            src="/work/padel/isochrone-multirange.html"
+            title="Setiap lapangan padel di cakupan Bintaro dengan isochrone sepuluh menitnya"
+            caption="Sisi pasokan, sebelum ada skor apa pun: setiap lapangan yang ditemukan scrape, dengan pita waktu tempuh di sekelilingnya. Pakai pengatur jangkauan untuk mengubahnya. Disajikan dari situs ini, bukan dari deployment lain, jadi tidak bisa mati sendiri. Label di dalam peta masih berbahasa Inggris."
+          />
+          <p>Skor celahnya sengaja sederhana, dan bobotnya disengaja:</p>
+          <pre className="my-3 -mx-6 sm:mx-0 overflow-x-auto bg-bg-muted border-y sm:border border-border sm:rounded-lg px-6 sm:px-5 py-4">
+            <code className="font-mono text-[11px] leading-[1.9] text-fg-body">
+              gap_score = (court_scarcity × 0.6) + (population_density × 0.4)
+            </code>
+          </pre>
+          <p>
+            Kelangkaan lapangan diberi bobot lebih besar daripada kepadatan
+            karena yang dicari lokasinya adalah lapangan, bukan papan iklan:
+            area padat yang sudah punya empat lapangan bukan peluang. Bobotnya
+            adalah keputusan penilaian, bukan parameter hasil fitting, dan
+            peringkatnya hanya sebaik keputusan itu.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="03" title="Di mana sebenarnya celahnya">
+          <p>
+            Di 22 kelurahan itu ada {TOTAL_COURTS} lapangan yang melayani{" "}
+            {TOTAL_POP.toLocaleString("id-ID")} orang. Begitu dipetakan,
+            pasokannya jauh dari merata. Petanya live, jadi setiap kelurahan
+            akan menunjukkan skor celah, populasi dan jumlah lapangannya
+            begitu diketuk.
+          </p>
+          <EmbedFrame
+            lang="id"
+            src="/work/padel/gap-map.html"
+            title="Peta analisis celah, 22 kelurahan di sekitar Bintaro"
+            caption="Peta celah, live: setiap kelurahan dengan skor celah, populasi dan jumlah lapangannya di popup. Juga disajikan dari situs ini. Label di dalam peta masih berbahasa Inggris."
+          />
+          <p>
+            Skor celah menempatkan Pondok Aren di urutan pertama dengan 0,79,
+            lalu Perigi Lama dengan 0,73. Yang disembunyikan peringkat itu
+            adalah bahwa keduanya bukan sekadar kurang terlayani,{" "}
+            <strong className="font-medium text-fg">
+              keduanya sama sekali tidak punya lapangan padel
+            </strong>
+            , padahal totalnya ada 53.442 orang.
+          </p>
+          <p>
+            Kalau dinormalkan menjadi lapangan per 100.000 penduduk,
+            sebarannya jadi jauh lebih mudah dibaca daripada skor 0 sampai 1:
+          </p>
+          <Bars
+            rows={TOP_PC.map((k) => [k.name, Math.round(perCapita(k) * 10) / 10])}
+            max={95}
+            suffix=" per 100 rb"
+          />
+          <Bars
+            rows={BOTTOM_PC.map((k) => [
+              k.name,
+              Math.round(perCapita(k) * 10) / 10,
+            ])}
+            max={95}
+            suffix=" per 100 rb"
+          />
+          <p>
+            Perigi Baru punya 12 lapangan untuk 12.837 orang. Pondok Kacang
+            Timur punya satu untuk 37.947 orang. Itu selisih 36 kali lipat
+            antara dua kelurahan yang hanya terpaut perjalanan singkat, dan
+            masih ada dua lagi yang sama sekali tidak punya. Itulah temuannya;
+            skor celah hanya cara mengurutkannya.
+          </p>
+          <p>
+            Ada satu konteks yang membuat semua ini makin tajam. DKI Jakarta
+            sejak itu melarang lapangan padel baru di zona perumahan. Kalau
+            larangan itu bertahan, permintaannya tidak hilang. Permintaan itu
+            pindah melewati batas provinsi, tepat ke kelurahan-kelurahan
+            Tangerang Selatan yang ada di urutan bawah daftar kedua tadi.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="04" title="Pondok Labu: sisi lain dari peta yang sama">
+          <p>
+            Beberapa kilometer ke timur, pertanyaannya terbalik. Sense Padel
+            Margasatwa tidak berada di celah. Ia berada di wilayah yang sudah
+            jenuh. Peta di bawah ini yang live: geser, lalu ketuk sebuah
+            lapangan untuk melihat jangkauan sepuluh menit siapa yang sedang
+            kamu pijak.
+          </p>
+          <EmbedFrame
+            lang="id"
+            src="https://sense-padel-pondoklabu.vercel.app"
+            title="Peta isochrone, Sense Padel Pondok Labu melawan 140 pesaing"
+            caption="Merah adalah jangkauan sepuluh menit Sense Padel Margasatwa, biru jangkauan setiap pesaing, dan warna panas di bawahnya adalah kepadatan lapangan."
+            ratio="3 / 4"
+          />
+          <p>
+            Yang berikut ini adalah snapshot strategisnya sendiri, bukan
+            ringkasan saya: tabel kepadatan, klasifikasi ulasan, peringkat
+            parit, titik buta, dan empat pertanyaan yang jadi penutupnya
+            sebagai ganti rekomendasi. Dokumen ini memang ditulis dalam bahasa
+            Indonesia sejak awal.
+          </p>
+          <DocPreview
+            lang="id"
+            title="ExecutiveSummary_PondokLabu.md"
+            meta="Ditampilkan dari file markdown di repositori proyek, bukan dari PDF hasil generate yang tinggal di direktori output/ yang tidak masuk git."
+          >
+            <ExecutiveSummary />
+          </DocPreview>
+        </ReadSection>
+
+        <ReadSection number="05" title="Satu angka yang tidak dipertajam dokumennya">
+          <p>
+            Tabel ceruk adalah bagian ringkasan itu yang paling mungkin salah
+            dibaca, jadi ini dia dalam hitungan polos. Dasarnya 41 ulasan.{" "}
+            <strong className="font-medium text-fg">
+              Sinyal permintaan 2,4% artinya satu ulasan. 4,9% artinya dua.
+            </strong>
+          </p>
+          <p>
+            Akademi untuk pemula memang satu-satunya ceruk yang punya
+            permintaan tanpa pasokan. Tapi dengan dasar sekecil itu, ia anekdot
+            yang memakai tanda persen, bukan sinyal pasar. Layak dicatat
+            sebagai hipotesis untuk diuji: tanya dua puluh pemain tetap apakah
+            mereka mulai sebagai pemula dan di mana mereka belajar. Belum layak
+            dikucuri modal sampai ada yang melakukannya.
+          </p>
+          <p>
+            Dokumennya sendiri sudah menyebut di catatan kakinya bahwa
+            sampelnya kecil dan terkena survivorship bias. Ini catatan kaki
+            itu, dipindahkan ke tempat angkanya berada.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="06" title="Metode, sumber dan batasan">
+          <p>
+            Scrape Google Maps, Mei 2026: 142 tempat ditemukan, dan 41 ulasan
+            dari 9 lapangan diklasifikasikan. Jarak dengan Haversine, jangkauan
+            dengan isochrone OpenRouteService, klasifikasi ulasan dengan
+            tagging NLP. Populasi dari BPS Tangerang Selatan dan BPS Jakarta
+            Selatan.
+          </p>
+          <p>
+            Mana yang aman dipakai untuk bertindak dan mana yang tidak: jumlah
+            lapangan adalah sensus, jadi tabel kepadatannya bisa dipegang.
+            Peringkat paritnya adalah peringkat dengan rentang galat yang
+            lebar. Tabel ceruknya hipotesis. Dokumennya menyebut sendiri empat
+            titik butanya, yaitu mayoritas yang diam, retensi, komunitas yang
+            tidak kelihatan, dan harga, dan tidak satu pun bisa ditutup dengan
+            mengumpulkan lebih banyak ulasan.
+          </p>
+          <p>
+            Scraper, daftar induk kelurahan, skrip isochrone dan analisis
+            celah, serta ringkasan eksekutif lengkapnya semua ada di
+            repositori proyek. Repositorinya tidak ditautkan dari sini. Minta
+            saja, nanti saya kirim.
+          </p>
+          <p>
+            Kedua peta live:{" "}
+            <a
+              href="https://sense-padel-pondoklabu.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkish}
+            >
+              Isochrone Pondok Labu
+            </a>{" "}
+            ·{" "}
+            <a
+              href="https://padel-visual.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkish}
+            >
+              Peta celah Bintaro
+            </a>
+          </p>
+        </ReadSection>
+
+        <ReadSection number="07" title="Terkait">
+          <p>
+            Metode isochrone yang sama, diterapkan ke kopi alih-alih lapangan,
+            ada di{" "}
+            <Link href="/work/coffee-access" className={linkish}>
+              15 menit ke kopi
+            </Link>
+            : kota yang sama, teknik yang sama, hal berbeda yang dicari
+            letaknya.
+          </p>
+        </ReadSection>
+        </Only>
 
         <ShareRow url={`${SITE}/work/padel`} title={TITLE} />
       </article>

@@ -6,6 +6,7 @@ import { SITE } from "./lib/site";
 import { THEME_INIT_SCRIPT } from "./components/ThemeToggle";
 import { REVEAL_INIT_SCRIPT } from "./components/Reveal";
 import { Intro, INTRO_INIT_SCRIPT, INTRO_CRITICAL_CSS } from "./components/Intro";
+import { LANG_INIT_SCRIPT } from "./components/Lang";
 
 // Matches the reference site, which loads Plus Jakarta Sans at 400/500/600 —
 // confirmed from its stylesheet link and from the font names embedded in a
@@ -148,6 +149,9 @@ export default function RootLayout({
             straight back out on load. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: REVEAL_INIT_SCRIPT }} />
+        {/* The language a visitor picked, so a study written in both shows
+            the right one from the first paint (components/Lang.tsx). */}
+        <script dangerouslySetInnerHTML={{ __html: LANG_INIT_SCRIPT }} />
         {/* The opening's ink, inline. It has to be in the HTML rather than in
             the stylesheet: the page is render-blocked on that file, so on a
             slow connection putting it there showed white until the CSS landed

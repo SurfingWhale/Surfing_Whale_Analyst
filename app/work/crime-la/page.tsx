@@ -18,6 +18,7 @@ import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { ShareRow } from "@/app/components/ShareRow";
 import { prose, ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
+import { Only } from "@/app/components/Lang";
 
 const TITLE = "Reading Los Angeles by its crime reports";
 const DESCRIPTION =
@@ -87,6 +88,8 @@ export default function CrimeLAPage() {
       <ReadNav share={{ url: `${SITE}/work/crime-la`, title: TITLE }} />
 
       <article className="py-16">
+        {/* Both languages are in the page; the language button shows one. */}
+        <Only lang="en">
         <ReadBlock className="mb-6">
           <header>
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] leading-[1.5] text-fg-label mb-3">
@@ -222,6 +225,152 @@ export default function CrimeLAPage() {
             .
           </p>
         </ReadSection>
+        </Only>
+
+        <Only lang="id">
+        <ReadBlock className="mb-6">
+          <header>
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] leading-[1.5] text-fg-label mb-3">
+              Karya awal · 2023
+            </p>
+            <h1 className="read-h1">
+              Membaca Los Angeles dari laporan kejahatannya
+            </h1>
+            <p className={`${prose} mt-4 max-w-[560px]`}>
+              LAPD menerbitkan setiap kejahatan yang dilaporkan, lengkap dengan
+              tanggal, lokasi dan korbannya. Ini percobaan awal saya dengan data
+              itu: muat, bersihkan, plot, lalu lihat seperti apa bentuk kota
+              ini dari catatan laporannya.
+            </p>
+          </header>
+        </ReadBlock>
+
+        <ReadSection number="01" title="Di mana laporannya berasal">
+          <p>
+            Pertanyaan pertama yang dijawab dataset seperti ini adalah yang
+            paling tidak menarik, tapi tetap harus ditanyakan: laporannya
+            datang dari mana? Jumlah per wilayah LAPD, langsung dari data yang
+            sudah dibersihkan.
+          </p>
+          <Chart
+            src="counts-by-area"
+            alt="Grafik batang jumlah kejahatan yang dilaporkan per wilayah kepolisian Los Angeles."
+            caption="Laporan per wilayah. Peringkatnya adalah seluruh temuannya: tidak ada rasio, tidak ada pembagi populasi, jadi ini volume, bukan risiko."
+          />
+          <p>
+            Catatan terakhir itu lebih penting daripada grafiknya. Jumlah bukan
+            rasio: wilayah dengan lebih banyak orang, lebih banyak pelaporan
+            dan lebih banyak patroli menghasilkan lebih banyak catatan tanpa
+            harus lebih berbahaya. Tidak ada yang dibagi dengan populasi di
+            sini, jadi ini menunjukkan di mana laporan dibuat, bukan di mana
+            kamu paling mungkin jadi korban.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="02" title="Siapa yang muncul di dalamnya">
+          <Chart
+            src="victim-ages"
+            alt="Histogram usia korban di seluruh dataset."
+            caption="Sebaran usia korban."
+          />
+          <p>
+            Usianya menumpuk kuat di usia dua puluhan dan tiga puluhan, lalu
+            menipis di kedua sisi. Kelompok nol yang perlu diwaspadai: di data
+            ini, usia yang tidak diketahui sering dicatat sebagai 0, bukan
+            dibiarkan kosong, jadi batang paling kiri sebagian adalah data
+            hilang yang menyamar jadi angka.
+          </p>
+          <Chart
+            src="code-by-area"
+            alt="Box plot sebaran kode kejahatan per wilayah."
+            caption="Kode kejahatan per wilayah: sebarannya, bukan rata-ratanya."
+          />
+        </ReadSection>
+
+        <ReadSection number="03" title="Harbor, blok demi blok">
+          <p>
+            Petanya adalah bagian yang layak disimpan. Disaring ke wilayah
+            Harbor, dikelompokkan menurut koordinat persis, tiga puluh lokasi
+            dengan laporan terbanyak, masing-masing pin dengan alamat dan
+            jumlahnya.
+          </p>
+          <EmbedFrame
+            lang="id"
+            src="/work/crime/harbor-map.html"
+            title="Tiga puluh lokasi kejahatan teratas di wilayah Harbor"
+            caption="Tiga puluh pin, satu per lokasi, diurutkan menurut jumlah laporan. Disajikan dari situs ini. Label di dalam peta masih berbahasa Inggris."
+          />
+          <p>
+            Mengelompokkan menurut lintang dan bujur persis adalah alat yang
+            kasar. Satu alamat dianggap satu tempat, jadi lokasi besar yang
+            dilaporkan di satu koordinat bisa mengalahkan jalan yang
+            laporannya tersebar di beberapa titik. Pin-pinnya nyata; peringkat
+            di antara mereka lebih lunak daripada kelihatannya.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="04" title="Bug yang sengaja dibiarkan">
+          <p>
+            Ada satu grafik dari percobaan aslinya yang layak disimpan justru
+            karena rusak.
+          </p>
+          <Chart
+            src="crime-location"
+            alt="Scatter plot lokasi kejahatan: kumpulan padat di bujur -118, dan satu titik di 0,0 yang menarik sumbunya sampai melebar ke seluruh grafik."
+            caption="Lokasi kejahatan, seperti yang diplot pertama kali."
+          />
+          <p>
+            Los Angeles kira-kira ada di &minus;118&deg;. Sumbu di sini
+            membentang sampai nol, karena sebagian baris tidak punya koordinat
+            dan ekspornya menulisnya sebagai{" "}
+            <span className="font-mono text-fg">0, 0</span> alih-alih
+            membiarkannya kosong. Itu titik di Samudra Atlantik di lepas pantai
+            Afrika Barat, yang oleh para analis disebut null island. Dua atau
+            tiga titik seperti itu menarik bingkainya cukup lebar sampai
+            seluruh kota menciut jadi noda kecil di pojok.
+          </p>
+          <p>
+            Tidak ada yang menyaringnya, dan tidak ada apa pun di notebook yang
+            menyadarinya. Langkah pembersihannya membuang baris yang tidak
+            punya deskripsi tempat kejadian dan berhenti di situ. Ini bug kecil
+            dengan pelajaran yang berguna: data hilang yang datang sebagai
+            angka yang masuk akal jauh lebih berbahaya daripada data hilang
+            yang datang sebagai kolom kosong, karena hanya salah satunya yang
+            lolos dari pengecekan null.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="05" title="Apa ini sebenarnya">
+          <p>
+            Ini karya 2023 dan kelihatan: ia memuat, membersihkan dan membuat
+            plot, lalu berhenti di situ. Tidak ada pertanyaan yang
+            menggerakkannya, tidak ada pembagi, dan tidak ada yang bisa
+            ditindaklanjuti siapa pun di akhirnya.
+          </p>
+          <p>
+            Ia ada di situs ini karena jaraknya itulah intinya. Dua tahun
+            kemudian,{" "}
+            <Link href="/work/padel" className={linkish}>
+              studi padel
+            </Link>{" "}
+            dimulai dari sebuah pertanyaan, menyebut titik butanya sendiri, dan
+            ditutup dengan empat hal yang tidak bisa dijawabnya. Alatnya sama,
+            pandas, folium, dataset publik. Disiplinnya yang berbeda.
+          </p>
+          <p>
+            Notebook aslinya sudah tidak publik; notebook saya yang lain ada di{" "}
+            <a
+              href="https://www.kaggle.com/muhammadfauzy43/code"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkish}
+            >
+              Kaggle
+            </a>
+            .
+          </p>
+        </ReadSection>
+        </Only>
 
 
         <ShareRow url={`${SITE}/work/crime-la`} title={TITLE} />

@@ -9,6 +9,7 @@
 // one more thing to set and forget.
 import { createHmac, timingSafeEqual, randomBytes } from "crypto";
 import { cookies } from "next/headers";
+import { COOKIE as STUDIO_COOKIE, verifyToken as verifyStudioToken } from "./darkroomSession";
 
 export const COOKIE = "sw-reader";
 
@@ -48,9 +49,16 @@ export function verifyReaderToken(token: string | undefined): boolean {
   return Number.isFinite(expires) && expires > Date.now();
 }
 
+/**
+ * Whether this visitor may read past the gate: someone he approved, or Fauzy
+ * himself. He signs in to the studio, not through the gate, so before this
+ * his own published stories stopped him halfway with a form asking him to
+ * request access from himself. A studio session in the same browser now
+ * counts as a reader.
+ */
 export async function isReader(): Promise<boolean> {
   const jar = await cookies();
-  return verifyReaderToken(jar.get(COOKIE)?.value);
+  return verifyReaderToken(jar.get(COOKIE)?.value) || verifyStudioToken(jar.get(STUDIO_COOKIE)?.value);
 }
 
 /**

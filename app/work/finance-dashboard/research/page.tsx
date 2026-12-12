@@ -12,6 +12,7 @@ import { prose, ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/componen
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPreview } from "@/app/components/DocPreview";
+import { Only } from "@/app/components/Lang";
 import { ExecutiveSummary } from "./ExecutiveSummary";
 import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
@@ -45,6 +46,8 @@ export default function ResearchPage() {
       <ReadNav href="/work/finance-dashboard" label="Case study" />
 
       <article className="py-16">
+        {/* Both languages are in the page; the language button shows one. */}
+        <Only lang="en">
         <ReadBlock className="mb-6">
           <header>
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] leading-[1.5] text-fg-label mb-3">
@@ -124,6 +127,91 @@ export default function ResearchPage() {
             is what happened next.
           </p>
         </ReadSection>
+        </Only>
+
+        <Only lang="id">
+        <ReadBlock className="mb-6">
+          <header>
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] leading-[1.5] text-fg-label mb-3">
+              Ringkasan eksekutif · April 2026
+            </p>
+            <h1 className="read-h1">
+              Riset pasar: menguji dua kelompok pengguna
+            </h1>
+            <p className={`${prose} mt-4 max-w-[560px]`}>
+              1.050 ulasan Google Play, 600 dari Indonesia dan 450 dari Amerika,
+              untuk sembilan aplikasi anggaran. Semuanya saya baca sepanjang
+              Maret dan April 2026, sebelum satu baris pun produknya ditulis.
+            </p>
+          </header>
+        </ReadBlock>
+
+        <ReadSection number="01" title="Kenapa ini dibaca sebelum apa pun dibangun">
+          <p>
+            Hipotesisnya datang lebih dulu, dan cukup spesifik untuk bisa
+            terbukti salah: ada dua jenis orang yang mencatat keuangan pribadi,
+            dan produk yang melayani satu jenis akan melayani jenis lainnya
+            dengan buruk. Kelompok A ingin otomatisasi, sinkron dengan bank,
+            dan ditunjukkan bagaimana alurnya bekerja. Kelompok B sudah
+            disiplin dan ingin sistem yang tidak mengganggu disiplin itu.
+          </p>
+          <p>
+            Ulasan Google Play dipakai sebagai alat ukur karena ia menunjukkan
+            apa yang benar-benar dirasakan orang, bukan jawaban survei. Tidak
+            ada yang menulis ulasan bintang satu demi sopan santun. Sembilan
+            aplikasi di dua pasar, supaya pola di Indonesia punya pembanding.
+          </p>
+          <p>
+            Dokumen di bawah adalah ringkasan yang lahir dari riset itu, dengan
+            sepuluh grafik dari notebook-nya. Dokumen ini memang ditulis dalam
+            bahasa Indonesia sejak awal.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="02" title="Ringkasannya">
+          <DocPreview
+            lang="id"
+            title="EXECUTIVE_SUMMARY.md"
+            peek={520}
+            meta={
+              <>
+                Ditulis April 2026. Markdown yang sama juga menghasilkan PDF,{" "}
+                <a
+                  href="/research/finance/executive-summary.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={linkish}
+                >
+                  unduh di sini
+                </a>{" "}
+                (1,1 MB).
+              </>
+            }
+          >
+            <ExecutiveSummary />
+          </DocPreview>
+        </ReadSection>
+
+        <ReadSection number="03" title="Apa dampaknya ke produk">
+          <p>
+            Bagian 8 adalah bagian yang mengubah cara produknya dibangun, bukan
+            sekadar menggambarkan pasarnya: tidak ada satu fitur pun yang
+            melayani kedua kelompok, jadi produknya butuh jalur masuk berbeda
+            sejak layar pertama. Proses awal yang dipandu mendapat skor 5 untuk
+            kelompok A dan 2 untuk kelompok B; privasi mendapat 5 untuk B dan 3
+            untuk A. Merata-ratakan keduanya jadi satu proses awal hanya akan
+            menghasilkan sesuatu yang tidak diinginkan siapa pun.
+          </p>
+          <p>
+            Dua kalimat posisi di bagian akhir dokumen itulah yang benar-benar
+            jadi pegangan saat dasbornya dibangun.{" "}
+            <Link href="/work/finance-dashboard" className={linkish}>
+              Studi kasusnya
+            </Link>{" "}
+            menceritakan apa yang terjadi sesudahnya.
+          </p>
+        </ReadSection>
+        </Only>
       </article>
     </ReadPage>
   );

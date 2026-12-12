@@ -14,6 +14,7 @@ import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { ShareRow } from "@/app/components/ShareRow";
 import { prose, ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
+import { Only } from "@/app/components/Lang";
 
 const TITLE = "A ledger that behaves like a product";
 const DESCRIPTION =
@@ -52,6 +53,27 @@ const SCREENS = [
     alt: "The planning sheet: budget, recurring bills, saving, debt and investment totals, and a six-rung financial ladder showing progress.",
     caption:
       "FinPlan — the six rungs in order, and the sentence stating where every figure on the sheet came from.",
+  },
+];
+
+const SCREENS_ID = [
+  {
+    src: "/work/finance/01-beranda.jpg",
+    alt: "Layar beranda: dana likuid bulan ini, pemasukan dan pengeluaran, dan deretan pintasan bagian di atas bilah lima tab dengan tombol tambah di tengah.",
+    caption:
+      "Beranda: dana likuid dulu, total aset kedua, dan bulan yang sedang dihitung. Lima tab mengelilingi tombol tambah di tengah.",
+  },
+  {
+    src: "/work/finance/02-laporan-keuangan.jpg",
+    alt: "Layar laporan keuangan: aset, liabilitas, modal dan laba ditahan, lencana pembukuan seimbang, dan bagan akun yang dibuka menurut kodenya.",
+    caption:
+      "Laporan Keuangan: persamaan akuntansi di atas, cek keseimbangan sebagai penenang, lalu akun-akun menurut kode GL-nya.",
+  },
+  {
+    src: "/work/finance/03-finplan.jpg",
+    alt: "Lembar perencanaan: total anggaran, tagihan rutin, tabungan, utang dan investasi, serta tangga keuangan enam anak tangga yang menunjukkan kemajuan.",
+    caption:
+      "FinPlan: enam anak tangga berurutan, dan kalimat yang menyebut dari mana setiap angka di lembar ini berasal.",
   },
 ];
 
@@ -125,6 +147,8 @@ export default function FinanceDashboardCaseStudy() {
       <ReadNav href="/" label="Back" share={{ url: `${SITE}/work/finance-dashboard`, title: TITLE }} />
 
       <article className="py-16">
+        {/* Both languages are in the page; the language button shows one. */}
+        <Only lang="en">
         <ReadBlock className="mb-6">
           <header>
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] leading-[1.5] text-fg-label mb-3">
@@ -546,6 +570,448 @@ export default function FinanceDashboardCaseStudy() {
             was never that it works; it is that I wrote down where it did not.
           </p>
         </ReadSection>
+        </Only>
+
+        <Only lang="id">
+        <ReadBlock className="mb-6">
+          <header>
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] leading-[1.5] text-fg-label mb-3">
+              Studi kasus
+            </p>
+            <h1 className="read-h1">
+              Buku besar yang terasa seperti produk
+            </h1>
+            <p className={`${prose} mt-4 max-w-[560px]`}>
+              Dasbor keuangan pribadi yang dibangun di atas akuntansi double-entry
+              sungguhan: buku besar dengan 112 akun, laporan keuangan bulanan,
+              kalkulator pajak Indonesia bawaan, dan anggaran prorata yang
+              dihitung dari hari kerja. Risetnya berangkat dari 1.050 ulasan di
+              toko aplikasi, lalu diaudit dalam putaran tersendiri.
+            </p>
+
+            <div className="flex flex-wrap gap-2 mt-6">
+              {[
+                "React 19",
+                "Vite",
+                "Tailwind",
+                "Firebase Auth",
+                "Firestore",
+                "Modal.com",
+                "Akuntansi double-entry",
+              ].map((tag) => (
+                <span
+                  key={tag}
+                  className="text-[11px] px-3 py-1 border border-border rounded-full text-fg-secondary"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            <a
+              href={LIVE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block mt-8 text-[13px] font-medium text-fg underline decoration-border-strong underline-offset-[3px] hover:decoration-[var(--accent-soft)] transition-colors duration-200"
+            >
+              Lihat dasbornya langsung
+            </a>
+          </header>
+        </ReadBlock>
+
+        <ReadBlock>
+          <Screen
+            src={SCREENS_ID[0].src}
+            alt={SCREENS_ID[0].alt}
+            caption={SCREENS_ID[0].caption}
+          />
+        </ReadBlock>
+
+        <ReadSection number="01" title="Mulai dari ulasan, bukan dari fitur">
+          <p>
+            Saya tidak memulai dengan daftar fitur. Saya mulai dengan membaca{" "}
+            <span className="text-fg">1.050 ulasan Google Play</span>, 600 dari
+            Indonesia dan 450 dari Amerika, untuk sembilan aplikasi anggaran,
+            sepanjang Maret dan April 2026.
+          </p>
+          <p>
+            Dari situ muncul dua kelompok pengguna, dan sampai sekarang
+            keduanya yang saya layani.{" "}
+            <span className="text-fg">Pencari Efisiensi</span> ingin struktur,
+            arahan, dan alur akuntansi yang sungguhan. Keluhan terdalam mereka:
+            tidak ada aplikasi yang pernah mengajarkan <em>cara berpikir</em>{" "}
+            soal uang. Mereka juga yang paling frustrasi, dan sejauh ini yang
+            paling rajin menulis ulasan.{" "}
+            <span className="text-fg">Pengendali Ketat</span> ingin kendali
+            manual dan privasi. Mereka tidak yakin datanya aman, dan pindah dari
+            buku catatan kertas terasa merepotkan. Mereka lambat datang, tapi
+            setia begitu percaya.
+          </p>
+          <p>Yang saya pelajari dari para pesaing:</p>
+          <ul className="space-y-2 list-disc pl-5 marker:text-fg-muted">
+            <li>
+              <span className="text-fg">YNAB</span>: fiturnya paling lengkap,
+              tapi proses awalnya paling buruk di Amerika. Orang menyerah
+              sebelum paham cara pakainya.
+            </li>
+            <li>
+              <span className="text-fg">Monefy dan Bluecoins</span>: rating
+              tertinggi di Indonesia, menang murni karena konsisten sederhana.
+              Tapi tidak mengajarkan apa-apa.
+            </li>
+            <li>
+              <span className="text-fg">BudgetBakers dan Spendee</span>: tidak
+              adanya bahasa Indonesia saja sudah cukup bikin aplikasi ini sulit
+              diterima di sini.
+            </li>
+            <li>
+              <span className="text-fg">Jenius</span>: sentimen paling negatif
+              dari semua aplikasi yang saya baca, dan hampir tidak ada yang
+              soal anggaran. Masalahnya infrastruktur: gagal login, QRIS mati.
+            </li>
+          </ul>
+          <p className="text-fg">
+            Celah yang belum diisi siapa pun: proses awal yang terstruktur,
+            dengan konteks keuangan lokal Indonesia.
+          </p>
+          <p>
+            Studi lengkapnya, mulai dari metode, semua grafik, perbandingan
+            pesaing sampai matriks peluangnya, ada di{" "}
+            <Link
+              href="/work/finance-dashboard/research"
+              className="font-medium text-fg underline decoration-border-strong underline-offset-[3px] hover:decoration-[var(--accent-soft)] transition-colors duration-200"
+            >
+              ringkasan eksekutifnya
+            </Link>
+            .
+          </p>
+        </ReadSection>
+
+        <ReadSection number="02" title="Kenapa buku besar, bukan sekadar kategori">
+          <p>
+            Pengeluaran dikumpulkan lewat akun buku besar (GL), bukan daftar
+            kategori yang datar. Jadi satu pengeluaran membawa akun sekaligus
+            kelompoknya: Kebutuhan Pokok, Tempat Tinggal, Gaya Hidup,
+            Kesehatan, Pendidikan. Dasbornya menampilkan komposisi sebagai{" "}
+            <span className="text-fg">GL &gt; Kategori</span>, ditambah
+            tampilan akun-akun terbesar di sebelahnya.
+          </p>
+          <p>
+            Di bawahnya ada bagian yang saya bawa dari dunia akuntansi, bukan
+            dari dunia produk:{" "}
+            <span className="text-fg">
+              bagan akun berisi 112 akun dalam hierarki HEAD / SUB / GL
+            </span>
+            , Jurnal Umum double-entry yang sungguhan, Buku Besar dengan saldo
+            berjalan per akun, serta Neraca dan Laba Rugi bulanan. Kategori
+            memberi tahu ke mana uangmu pergi. Buku besar memberi tahu apakah
+            ceritanya masuk akal, dan kalau tidak, ia bilang terang-terangan.
+          </p>
+          <Screen
+            src={SCREENS_ID[1].src}
+            alt={SCREENS_ID[1].alt}
+            caption={SCREENS_ID[1].caption}
+          />
+          <p>
+            Kalkulator PPh 21 dan pajak final berjalan di atas data yang sama.
+            Sejauh yang bisa saya temukan, belum ada aplikasi keuangan konsumen
+            lain di Indonesia yang punya buku besar, laporan laba rugi dan
+            kalkulator pajak sekaligus. Di sisi inilah saya tidak bersaing
+            dengan siapa pun.
+          </p>
+          <p className="text-fg">
+            Posisi yang saya tulis untuk kelompok itu: sistem keuangan lengkap
+            untuk orang yang ingin <em>mengerti</em>, bukan sekadar mencatat.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="03" title="Prorata berdasarkan hari kerja">
+          <p>
+            Model alokasinya membagi dana likuid yang tersedia ke{" "}
+            <span className="text-fg">hari kerja</span>, bukan hari kalender.
+            Agustus 2026 punya 21 hari kerja, 11 sudah lewat dan 10 tersisa.
+            Jadi dana likuid Rp 3.870.000 berubah jadi jatah harian Rp 387.000,
+            atau kira-kira Rp 1.935.000 per minggu.
+          </p>
+          <p>
+            Setiap hari lalu menampilkan jatahnya sendiri, pengeluarannya, dan
+            sisanya, dengan penanda status begitu jatah hari itu terlewati.
+          </p>
+          <p>
+            Likuid di sini artinya aset lancar saja, yaitu akun{" "}
+            <span className="font-mono">11xx</span> di bagan akun. Deposito di
+            akun <span className="font-mono">1200</span> adalah uang yang saya
+            punya tapi tidak bisa dipakai minggu ini, jadi sengaja tidak
+            dihitung ke jatah.
+          </p>
+          <p>
+            Bagian yang perlu jujur adalah di mana ia masih keliru. Anggaran
+            tidak terbawa ke bulan berikutnya, jadi kelebihan belanja bulan
+            lalu tidak meninggalkan jejak di bulan ini. Kategorinya teks bebas
+            dan belum dibersihkan dari duplikat, jadi{" "}
+            <span className="text-fg">Makan</span> dan{" "}
+            <span className="text-fg">Makan &amp; Minum</span> bisa muncul
+            berdampingan dan membelah totalnya sendiri. Dan realisasi belanja
+            dicocokkan ke kategori lewat deskripsinya, bukan lewat akun GL-nya.
+            Artinya, satu-satunya layar yang dibangun di atas buku besar justru
+            satu-satunya layar yang tidak memakainya. Itu sudah dicatat sebagai
+            perbaikan berikutnya.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="04" title="Proyeksi">
+          <p>
+            Dasbornya memproyeksikan saldo akhir bulan dari pola belanja saat
+            ini, dan memberi tanda kalau dana likuid diperkirakan habis sebelum
+            akhir bulan. Anggaran otomatis berjalan di sampingnya, menghitung
+            berapa kekurangannya terhadap target yang sudah dipasang.
+          </p>
+          <p>
+            Lembar perencanaannya menuliskan aturannya sendiri di bawah
+            angka-angkanya, di dalam aplikasi, dalam bahasa Indonesia yang
+            sederhana: angkanya berasal dari{" "}
+            <span className="text-fg">
+              rata-rata tiga bulan terakhir ditambah saldo akun yang
+              sebenarnya, tanpa jurnal penyesuaian dan rekonsiliasi
+            </span>
+            . Pengecualian itulah yang penting buat saya. Jurnal rekonsiliasi
+            adalah saya membetulkan pembukuan, bukan saya belanja. Kalau ikut
+            dirata-rata, kesalahan pembukuan saya sendiri yang akan meramal
+            masa depan saya.
+          </p>
+          <Screen
+            src={SCREENS_ID[2].src}
+            alt={SCREENS_ID[2].alt}
+            caption={SCREENS_ID[2].caption}
+          />
+          <p>
+            Menuliskan aturannya di layar alih-alih menyembunyikannya berangkat
+            dari naluri yang sama. Angka proyeksi yang tidak mau bilang dari
+            mana asalnya bukan angka yang layak dipakai untuk mengambil
+            keputusan.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="05" title="Rekap Finansial: belajar polanya dari pesaing">
+          <p>
+            Setiap bulan diringkas jadi sebuah persona, misalnya{" "}
+            <span className="text-fg">Sang Penikmat #SiRoyal</span> untuk bulan
+            yang banyak makan di luar dan belanja barang baru, lengkap dengan
+            kartu cerita yang bisa dibagikan, empat lencana bertingkat, dan
+            ringkasan dalam bahasa sehari-hari.
+          </p>
+          <p>
+            Bentuk itu bukan ciptaan saya sendiri. Ia lahir dari bedah aplikasi
+            yang saya lakukan pada <span className="text-fg">Finku</span>,
+            pesaing langsung dari Indonesia, dengan menelusuri 25 tangkapan
+            layar satu per satu. Yang saya ambil: sebuah insight sebaiknya satu
+            kalimat dan satu tindakan, bukan grafik; chip persona lebih ampuh
+            membuat orang membaca angkanya daripada angka itu sendiri; dan
+            kartu bergaya struk dengan ringkasan sederhana adalah format yang
+            benar-benar dibaca sampai habis.
+          </p>
+          <p>
+            Yang sengaja tidak saya ambil: emoji sebagai ikon kategori,
+            maskot yang terlalu ramai, dan angka negatif yang tetap putih
+            polos. Mencatat apa yang <em>tidak</em> boleh ditiru ternyata sama
+            pentingnya dengan daftar yang boleh ditiru.
+          </p>
+          <p>
+            Bedah aplikasi itu juga menyelesaikan soal navigasi. Hasilnya lima
+            tab, Beranda, Jurnal, Buku Besar, Laporan, mengelilingi{" "}
+            <span className="text-fg">satu tombol tambah di tengah</span>,
+            tepat di tempat jempol biasa beristirahat. Itu menggantikan
+            navigasi samping berisi delapan belas menu. Aplikasi double-entry
+            memang punya banyak sekali tempat yang bisa dituju, dan solusinya
+            bukan memendekkan daftarnya, tapi berhenti menampilkan semuanya
+            sekaligus.
+          </p>
+          <p>
+            Di sebelahnya ada hitungan FIRE: pengeluaran setahun dikali 25
+            (aturan penarikan 4%) untuk mendapat target, lalu posisi saat ini
+            dilacak sebagai persentase dari target itu. Di sampingnya lagi ada{" "}
+            <span className="text-fg">Tangga Keuangan</span>: anggaran, dana
+            darurat, utang, tabungan, investasi, pensiun. Enam anak tangga
+            dengan urutan tetap, plus hitungan sederhana berapa yang sudah
+            beres. Ini satu-satunya layar yang menjawab &ldquo;saya harus
+            ngapain berikutnya&rdquo;, bukan &ldquo;saya sudah ngapain
+            saja.&rdquo;
+          </p>
+        </ReadSection>
+
+        <ReadSection number="06" title="Memasukkan data, dan menjaganya tetap bisa dipercaya">
+          <p>
+            Rekening koran datang dalam bentuk PDF, jadi parser FastAPI yang
+            berjalan di Modal.com membacanya lalu menaruh hasilnya ke{" "}
+            <span className="text-fg">area staging</span> dengan pendeteksi
+            duplikat, bukan langsung ke jurnal. Tidak ada yang diposting
+            sebelum diperiksa: staging, lalu validasi, baru jurnal.
+          </p>
+          <p>
+            Tampilan rekonsiliasi kemudian mencocokkan saldo yang tercatat
+            dengan angka sebenarnya di aplikasi bank. Langkah inilah yang
+            membuat buku besarnya bisa dipercaya, bukan sekadar rapi.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="07" title="Mengaudit buatan saya sendiri">
+          <p>
+            Pada 15 Mei 2026 saya menjalankan audit keamanan dan kode untuk
+            seluruh basis kodenya sebagai putaran tersendiri, dengan sudut
+            pandang auditor, bukan pembangun. Intinya membaca kode sebagai
+            orang yang berusaha membobolnya, bukan sebagai orang yang baru saja
+            menulisnya. Hasilnya tiga temuan kritis, dan alasan saya menyimpan
+            proyek ini dekat-dekat adalah karena ketiganya kesalahan yang tidak
+            akan saya sadari saat sedang mengejar fitur.
+          </p>
+
+          <div className="space-y-6 py-2">
+            <Finding severity="Kritis" file="firestore.rules">
+              <p>
+                Aturan untuk dokumen langganan berbunyi{" "}
+                <span className="font-mono text-fg">
+                  allow update: if request.auth.uid == uid
+                </span>
+                , cuma soal kepemilikan, tanpa pembatasan per kolom. Siapa pun
+                yang login bisa membuka console browser dan menulis{" "}
+                <span className="font-mono text-fg">
+                  {"{ status: 'active', plan: 'pro' }"}
+                </span>{" "}
+                ke datanya sendiri. Seluruh sistem langganan bisa ditembus
+                dengan satu baris.
+              </p>
+              <p>
+                Perbaikannya: tolak setiap perubahan yang menyentuh{" "}
+                <span className="font-mono">status</span>,{" "}
+                <span className="font-mono">plan</span>,{" "}
+                <span className="font-mono">approvedAt</span> atau{" "}
+                <span className="font-mono">approvedBy</span>, dan beri jalur
+                admin aturannya sendiri.
+              </p>
+            </Finding>
+
+            <Finding severity="Kritis" file="SubscriptionGate.jsx">
+              <p>
+                Layar masa uji coba yang habis memburamkan aplikasinya dengan{" "}
+                <span className="font-mono">blur-sm pointer-events-none</span>
+                , tapi tetap merender semua isinya ke DOM. Matikan satu class di
+                DevTools, dan seluruh produknya kembali utuh.
+              </p>
+              <p className="text-fg">
+                Efek blur itu tampilan, bukan pagar. Perbaikannya bukan blur
+                yang lebih tebal, tapi tidak merender isinya sama sekali.
+              </p>
+            </Finding>
+
+            <Finding severity="Kritis" file="AuthGate.jsx">
+              <p>
+                Kunci biometriknya memutuskan kamu boleh masuk atau tidak dengan
+                membaca{" "}
+                <span className="font-mono">
+                  sessionStorage.getItem(&apos;sw_bio_unlocked&apos;)
+                </span>
+                , tanpa validasi apa pun di server. Isi kunci itu manual,
+                refresh, dan kamu langsung lewat.
+              </p>
+              <p>
+                Di sini saya memilih tidak membangun ulang. Firebase Auth adalah
+                batas keamanan yang sebenarnya; prompt biometrik hanya kunci
+                praktis di atasnya. Jadi solusinya adalah mengatakan itu
+                terus terang di kode, dan membuang klaim apa pun di teks
+                antarmuka yang mengesankan sebaliknya. Bug yang sebenarnya ada
+                di janjinya, bukan di mekanismenya.
+              </p>
+            </Finding>
+          </div>
+
+          <p>
+            Di bawah temuan kritis, sisanya temuan biasa yang tetap berharga:
+            endpoint PDF yang menerima file apa saja dengan ukuran berapa saja
+            tanpa token, dan hanya tertahan oleh CORS localhost; hook mati yang
+            masih mengimpor lapisan Google Apps Script lama berbulan-bulan
+            setelah aplikasinya pindah ke Firestore; tidak ada error boundary
+            sama sekali, jadi satu error di tampilan jurnal menjatuhkan
+            seluruh layar; dan sebuah helper yang dikomentari sebagai
+            &ldquo;Levenshtein approximation&rdquo; padahal sebenarnya hanya
+            menghitung keberadaan huruf, sehingga{" "}
+            <span className="font-mono">KFC</span> dan{" "}
+            <span className="font-mono">FKC</span> dianggap cocok 100%.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="08" title="Mengulas antarmuka sendiri, dan kalah">
+          <p>
+            Dua minggu kemudian saya melakukan hal yang sama untuk UI-nya:
+            ulasan tertulis terhadap CatatYu, pesaing yang produknya jauh lebih
+            sederhana. Saya menilainya dengan jujur, dan saya kalah di empat
+            dari enam aspek. Kedalaman fitur, kalkulator pajak dan alur impor
+            jelas milik saya. <span className="text-fg">Kerapian visual</span>,{" "}
+            <span className="text-fg">konsistensi warna</span>,{" "}
+            <span className="text-fg">teks kecil di antarmuka</span> dan{" "}
+            <span className="text-fg">kebersihan teknis</span> jatuh ke mereka,
+            dan bukan tipis-tipis.
+          </p>
+          <p>
+            Detailnya tidak enak, tapi berguna. ID database internal seperti{" "}
+            <span className="font-mono">[fp:fpe0g1uu]</span> tercetak di
+            samping transaksi sungguhan di jurnal. Laporan keuangannya
+            menampilkan label merah kecil{" "}
+            <span className="text-fg">&ldquo;Tidak Balance&rdquo;</span> tanpa
+            keterangan akun mana yang salah atau cara membetulkannya: bikin
+            panik orang yang bukan akuntan, dan tidak berguna buat yang lain.
+            Sistem warnanya sudah melenceng ke ungu untuk staging, hijau
+            kebiruan untuk jurnal, oranye untuk liabilitas, biru untuk aset.
+            Keputusan berbeda di tiap layar, yang artinya sama saja dengan
+            tidak ada keputusan.
+          </p>
+          <p>
+            Temuan paling berguna datang dari bedah Finku, dan itu soal ukuran
+            huruf, bukan warna. Finku memakai dua atau tiga ukuran per layar
+            dengan lompatan besar di antaranya; punya saya lima atau enam, yang
+            bedanya tipis-tipis. Itulah seluruh perbedaannya.{" "}
+            <span className="text-fg">
+              Akar masalahnya ada di skala, bukan di jenis hurufnya
+            </span>
+            . Lompatan besar dengan sedikit ukuran langsung menciptakan
+            hierarki, sedangkan banyak ukuran yang nyaris sama hanya bikin
+            semuanya jadi bubur. Perbaikannya: skala mobile yang tetap, dan
+            menghapus semua gaya 10px di aplikasinya.
+          </p>
+          <p>
+            Kesimpulan yang saya tulis untuk diri sendiri masih saya pegang
+            sampai sekarang: saya tidak perlu mengalahkan aplikasi yang lebih
+            sederhana dalam soal kesederhanaan, karena itu bukan segmen saya.
+            Di sini kerumitan itu fitur, bukan bug. Tapi kerapian visual dan
+            kebersihan teknis bukan hal yang boleh saya kalahkan, karena kalau
+            kalah di situ, kedalamannya tidak akan pernah kelihatan.
+          </p>
+          <p>
+            Layar laporan keuangan di atas adalah hasil dari ulasan itu. Label
+            merah <span className="text-fg">Tidak Balance</span> yang tidak
+            menjelaskan apa-apa sudah hilang. Gantinya, tanda hijau yang
+            tenang, <span className="text-fg">Catatan seimbang ✓</span>, di
+            bawah aset, liabilitas, modal dan laba ditahan, jadi pengecekannya
+            terbaca sebagai penenang, bukan alarm yang tidak bisa ditindaklanjuti.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="09" title="Yang masih terbuka">
+          <p>
+            Dua celah yang disebut dalam ulasan bulan Mei sudah tertutup:
+            anggaran bulanan lewat tampilan prorata, dan utang lewat lembar
+            perencanaan, yang sekarang memuat total utang dan investasi di
+            samping yang lain. Yang belum berubah adalah bentuknya. Ini PWA yang
+            mengutamakan ponsel dan untuk sementara tetap begitu, belum ada
+            aplikasi native.
+          </p>
+          <p>
+            Kedua audit itu adalah dokumen bertanggal, bukan kondisi akhir, dan
+            saya lebih suka menunjukkannya begitu. Bagian menarik dari proyek
+            ini tidak pernah soal ia berfungsi, tapi soal saya mencatat di mana
+            ia tidak berfungsi.
+          </p>
+        </ReadSection>
+        </Only>
 
 
 
