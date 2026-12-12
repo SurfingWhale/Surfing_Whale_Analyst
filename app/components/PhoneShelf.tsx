@@ -197,7 +197,12 @@ export function PhoneShelf({
       </div>
 
       {shown.map((g, i) => {
-        const [lead, ...rest] = g.cards;
+        // The lead is the first study, in his order, that has a picture of
+        // its own: a full-width slot is the one place a drawn stand-in, cut
+        // to a landscape frame, reads as grey noise rather than a map.
+        const at = Math.max(0, g.cards.findIndex((c) => !!c.sheets[0]?.src));
+        const lead = g.cards[at];
+        const rest = g.cards.filter((_, j) => j !== at);
         return (
           <section key={g.track} data-track={g.track} className={i === 0 ? "mt-8" : "mt-14 pt-10 border-t border-border"}>
             <div className="flex items-baseline justify-between gap-4 mb-5">
