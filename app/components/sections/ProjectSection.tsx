@@ -71,7 +71,8 @@ export function ProjectSection({ groups }: Props) {
         <section className="w-full py-24 border-t border-border section-rule">
         <div id="project" className="frame">
             {/* One shelf per track — data analysis, apps, early work — each a
-                deck of folders on a phone and a grid on anything wider. Which
+                two-up shelf of open folders on a phone (the first four, then
+                "show all") and a grid on anything wider. Which
                 shelf a project sits on, and where, is set in the studio. */}
             {groups.map((g, i) => (
             <div
