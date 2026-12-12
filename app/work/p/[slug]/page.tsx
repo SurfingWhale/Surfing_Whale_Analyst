@@ -24,6 +24,7 @@ import { Only } from "@/app/components/Lang";
 import type { Lang } from "@/app/lib/ui-text";
 import { guessWrittenLang } from "@/app/lib/projects";
 import { WritingLangNote } from "@/app/components/WritingLangNote";
+import { preparedTranslationFor, preparedVersionFor } from "@/app/lib/projectTranslations";
 
 // Rendered per request. With the access gate on, what a visitor sees depends
 // on their reader cookie, and a page cached at build or by revalidation
@@ -90,17 +91,24 @@ export default async function ProjectPage({ params }: Params) {
   const shelf = await listProjects();
   const at = shelf.findIndex((p) => p.slug === slug);
   const next = shelf.length > 1 && at >= 0 ? shelf[(at + 1) % shelf.length] : null;
-  const nextId = next ? (await readTranslations(next.slug)).id : undefined;
+  const nextPrepared = next ? preparedTranslationFor(next) : undefined;
+  const nextId = next
+    ? (await readTranslations(next.slug)).id ?? ((nextPrepared?.lang ?? "id") === "id" ? nextPrepared : undefined)
+    : undefined;
 
   // The study in each language it is written in. Pictures, links and the
   // mark are the study's own and the same in both; the words are not.
   // Written in Indonesian first (the way new studies are), an Indonesian
   // "translation" means nothing and the study is its own Indonesian version.
   const base = guessWrittenLang([project.title, project.claim, ...project.blocks.map((b) => ("text" in b && typeof b.text === "string" ? b.text : ""))]);
-  const id = base === "id" ? undefined : project.translations.id;
+  // The other language: a translation saved in the studio, else one written
+  // by hand in the repo (projectTranslations.ts). Never a machine's: Fauzy
+  // found those unreadable, so a study with neither stays in its own words.
+  const other: Lang = base === "en" ? "id" : "en";
+  const id = (base === "en" ? project.translations.id : undefined) ?? preparedVersionFor(project, other);
   const versions: { lang: Lang; title: string; kicker: string; claim: string; facts: string[]; made: typeof project.made; blocks: typeof project.blocks }[] = [
     { lang: base, title: project.title, kicker: project.kicker, claim: project.claim, facts: project.facts, made: project.made, blocks: project.blocks },
-    ...(id ? [{ lang: "id" as Lang, title: id.title || project.title, kicker: id.kicker, claim: id.claim, facts: id.facts, made: id.made, blocks: id.blocks }] : []),
+    ...(id ? [{ lang: other, title: id.title || project.title, kicker: id.kicker, claim: id.claim, facts: id.facts, made: id.made, blocks: id.blocks }] : []),
   ];
 
   const study = (v: (typeof versions)[number]) => {

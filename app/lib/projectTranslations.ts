@@ -12,13 +12,22 @@
 // quotes from documents stay as they were written. The voice is the site's
 // Indonesian: "saya", plain and relaxed, no slang.
 //
+// Since 12 Dec 2026 the published page also shows these directly (Fauzy:
+// machine translation read "A tenggelam biaya adalah uang sudah terpakai").
+// A reader who picks the other language gets the version written here, as
+// long as it still fits the published study (preparedVersionFor below); a
+// translation saved in the studio comes first.
+//
 // Plain data with type-only imports, so the studio can bundle it.
 import type { Block } from "./writing";
 import type { MadeRow, ProjectTranslation } from "./projects";
+import type { Lang } from "./ui-text";
 
 export interface PreparedTranslation extends ProjectTranslation {
   /** How a studio row is recognised: its English title, address or short name. */
   match: { titles: string[]; slugs: string[]; shorts?: string[] };
+  /** The language this version is in. Indonesian unless it says otherwise. */
+  lang?: Lang;
 }
 
 const p = (text: string): Block => ({ kind: 'paragraph', text });
@@ -770,6 +779,65 @@ export const PREPARED_TRANSLATIONS: PreparedTranslation[] = [
     ],
   },
 
+  // ── Titanic dan biaya hangus (versi pertama yang sudah terbit) ─────────
+  {
+    match: {
+      titles: ['The Titanic and the sunk cost: what a ticket could and could not buy'],
+      slugs: ['the-titanic-and-the-sunk-cost-what-a-ticket-could-and-could-not'],
+      shorts: ['Titanic and sunk cost'],
+    },
+    title: 'Titanic dan biaya hangus: apa yang bisa dan tidak bisa dibeli selembar tiket',
+    kicker: 'Data · Des 2026',
+    claim:
+      'Begitu tiket dibayar, harganya jadi biaya hangus, dan seharusnya tidak mengubah apa yang terjadi sesudahnya. Di Titanic, membayar lebih mahal di dalam kelas yang sama kelihatannya menolong. Tapi efek itu hilang begitu kita tahu siapa penumpangnya.',
+    method: 'Data · data latihan Titanic berisi 891 penumpang, regresi logistik, Python',
+    facts: ['Studi data publik', 'Data penumpang Titanic', 'Regresi logistik'],
+    made: [
+      { label: 'Peran', value: 'Kerangka, analisis, grafik dan tulisan' },
+      { label: 'Data', value: 'Data penumpang Titanic, 891 penumpang, salinan seaborn-data dari data latihan yang banyak dipakai, diunduh 12 Desember 2026' },
+      { label: 'Alat', value: 'Python, pandas, numpy (regresi logistik ditulis sendiri), matplotlib' },
+      PUBLIC,
+    ],
+    blocks: [
+      h('Biaya hangus, dengan bahasa sederhana'),
+      p('Biaya hangus adalah uang yang sudah keluar dan tidak bisa kembali. Jebakan biaya hangus terjadi ketika uang itu ikut menentukan keputusan yang seharusnya tidak dipengaruhinya. Contohnya, kamu tetap menonton film yang jelek sampai habis karena sudah telanjur bayar tiket. Di akuntansi, kami diajari sejak awal untuk mengeluarkan biaya hangus dari pertimbangan.'),
+      p('Titanic adalah ujian yang aneh dan menyedihkan untuk gagasan ini. Tarif setiap penumpang sudah dibayar sebelum kapal berangkat. Pada malam 14 April 1912, uang itu sudah habis, apa pun yang terjadi. Jadi, apakah uang itu masih berpengaruh?'),
+      h('Pertama, data apa yang saya pakai'),
+      p('Saya memakai tabel 891 penumpang yang terkenal, tabel yang jadi bahan pertama di banyak kursus data. Isinya kelas, jenis kelamin, umur, tarif, jumlah keluarga yang ikut, dan apakah penumpang itu selamat. Awak kapal tidak termasuk, dan tabel ini hanya sebagian dari seluruh orang di kapal. Ada 177 umur yang kosong dan 15 tarif yang tercatat nol.'),
+      p('Secara keseluruhan, 38,4% penumpang dalam data ini selamat. Kelas sangat berpengaruh: 63% di kelas satu, 47,3% di kelas dua, dan 24,2% di kelas tiga. Jenis kelamin lebih berpengaruh lagi. Di kelas satu, 97% perempuan selamat dan hanya 37% laki-laki. Di kelas tiga, angkanya 50% dan 14%.'),
+      img('/work/titanic/survival-class-sex.png', 1600, 960,
+        'Grafik batang tingkat keselamatan menurut kelas dan jenis kelamin. Perempuan: 97% kelas satu, 92% kelas dua, 50% kelas tiga. Laki-laki: 37% kelas satu, 16% kelas dua, 14% kelas tiga.',
+        'Keselamatan menurut kelas dan jenis kelamin. Jarak antara perempuan dan laki-laki lebih lebar daripada jarak antarkelas.'),
+      h('Membayar lebih mahal di kelas yang sama kelihatannya menolong'),
+      p('Di sini tarif mulai berperan. Saya membagi setiap kelas menjadi tiga kelompok menurut tarif. Di kelas satu, tingkat keselamatan naik dari 44% di kelompok termurah ke 78% di kelompok termahal. Di kelas dua, dari 34% ke 57%. Kalau dibaca mentah-mentah, uang tambahan itu membeli peluang selamat yang lebih besar.'),
+      img('/work/titanic/survival-by-fare-band.png', 1600, 960,
+        'Grafik batang berkelompok tingkat keselamatan menurut kelompok tarif di setiap kelas. Kelas satu: 44%, 67%, 78%. Kelas dua: 34%, 51%, 57%. Kelas tiga: 24%, 17%, 32%.',
+        'Keselamatan menurut kelompok tarif, di dalam setiap kelas.'),
+      h('Tapi satu tarif bukan tiket untuk satu orang'),
+      p('Tarif di tabel ini dihitung per tiket, dan satu tiket sering mencakup satu keluarga. Di kelas tiga, tarif dan besar keluarga bergerak hampir bersamaan, dengan korelasi 0,81. Jadi tiket kelas tiga yang mahal biasanya berarti keluarga yang besar, bukan kabin yang lebih baik.'),
+      img('/work/titanic/fare-is-family-size.png', 1800, 880,
+        'Tiga diagram pencar tarif terhadap jumlah anggota keluarga di kapal, satu untuk setiap kelas, dengan garis median. Korelasinya 0,41 di kelas satu, 0,56 di kelas dua, dan 0,81 di kelas tiga, tempat tarif naik terus seiring besar keluarga.',
+        'Tarif terhadap besar keluarga, menurut kelas. Di kelas tiga, keduanya bergerak hampir bersamaan.'),
+      h('Kalau penumpangnya disamakan, pengaruh tarif menghilang'),
+      p('Untuk memisahkan tarif dari semua hal yang ikut bersamanya, saya memakai regresi logistik, model standar untuk hasil ya atau tidak. Kalau berdiri sendiri, logaritma tarif punya pengaruh positif yang jelas: 0,78, dengan selang kepercayaan 95% dari 0,61 sampai 0,94. Setelah kelas dimasukkan, angkanya mengecil jadi 0,50. Setelah jenis kelamin dan status anak ikut dimasukkan, angkanya turun ke 0,01, dengan selang dari −0,23 sampai 0,25. Angka itu tidak bisa dibedakan dari nol.'),
+      img('/work/titanic/fare-effect-shrinks.png', 1800, 760,
+        'Grafik titik dan selang pengaruh tarif terhadap keselamatan di tiga model. Tarif saja: 0,78 (0,61 sampai 0,94). Tarif dan kelas: 0,50 (0,28 sampai 0,72). Tarif, kelas, jenis kelamin dan status anak: 0,01 (−0,23 sampai 0,25).',
+        'Pengaruh tarif terhadap keselamatan, makin kecil seiring makin banyak yang kita tahu tentang penumpangnya. Garisnya adalah selang 95%.'),
+      q('Tarif itu sudah hangus, dan di data ini tarif memang berperilaku seperti biaya hangus. Yang menentukan adalah siapa kamu dan di bagian kapal mana kamu berada, bukan uang tambahan yang kamu bayar.'),
+      h('Yang tidak bisa dijawab data ini'),
+      p('Ada godaan untuk melangkah lebih jauh dan bertanya berapa banyak orang yang merasa sudah membayar terlalu mahal untuk meninggalkan kabin atau barangnya, lalu memilih bertahan. Itu baru jebakan biaya hangus yang sesungguhnya. Data ini tidak bisa menjawabnya, dan saya lebih memilih mengatakan itu daripada mengarang angka.'),
+      b('Data ini mencatat hasil, bukan pilihan. Penumpang yang tidak selamat mungkin memilih bertahan, mungkin ditahan, atau mungkin tidak pernah sampai ke sekoci.'),
+      b('Data ini tidak mencatat perasaan, barang bawaan, atau berapa nilai tiket di mata pemiliknya.'),
+      b('Awak kapal dan banyak penumpang tidak ada di dalamnya, jadi hasilnya pun hanya sebagian.'),
+      p('Jadi kesimpulan yang jujur lebih sempit: harga yang dibayar, dengan sendirinya, tidak mengubah peluang selamat. Apakah ada orang yang bertindak karena biaya hangus itu pada malam kejadian adalah pertanyaan untuk buku harian dan kesaksian, bukan untuk tabel ini.'),
+      h('Metode, sumber dan batasan'),
+      b('Data: data latihan Titanic berisi 891 penumpang, salinan di repositori seaborn-data di GitHub, diunduh 12 Desember 2026.'),
+      b('Kelompok tarif dibuat terpisah di dalam setiap kelas. Besar keluarga adalah jumlah saudara, pasangan, orang tua dan anak yang ikut di kapal, ditambah penumpangnya sendiri.'),
+      b('Model: regresi logistik keselamatan terhadap log(1 + tarif), lalu ditambah kelas, lalu ditambah perempuan dan anak (di bawah 16 tahun, sesuai pengelompokan bawaan data). Dihitung dengan numpy; selangnya adalah koefisien ± 1,96 galat baku.'),
+      b('Umur yang kosong dibiarkan seperti tercatat. Penanda anak diambil dari pengelompokan bawaan data, bukan dari tebakan saya untuk umur yang kosong.'),
+    ],
+  },
+
   // ── Studi kasus buatan sendiri (versi tulisan ulang) ──────────────────
   // Keenam studi di bawah mengikuti versi Inggris yang ditulis ulang di
   // projectRewrites.ts (cabang content/case-study-rework), jadi muat versi
@@ -792,4 +860,24 @@ export function preparedTranslationFor(row: { title: string; slug: string; short
     PREPARED_TRANSLATIONS.find((t) => row.slug && t.match.slugs.includes(row.slug)) ??
     PREPARED_TRANSLATIONS.find((t) => short && (t.match.shorts ?? []).some((x) => norm(x) === short))
   );
+}
+
+/**
+ * The hand-written version of a published study in `lang`, if there is one
+ * and it still fits what is published: the same number of sections, and only
+ * pictures the study itself shows. A study rewritten in the studio since the
+ * version was written gets none, rather than a version of something else.
+ */
+export function preparedVersionFor(
+  row: { title: string; slug: string; short: string; blocks: Block[] },
+  lang: Lang
+): PreparedTranslation | undefined {
+  const t = preparedTranslationFor(row);
+  if (!t || (t.lang ?? "id") !== lang) return undefined;
+  const heads = (bs: Block[]) => bs.filter((x) => x.kind === "heading").length;
+  const pics = new Set(row.blocks.filter((x) => x.kind === "image" && x.url).map((x) => x.url));
+  const fits =
+    heads(t.blocks) === heads(row.blocks) &&
+    t.blocks.every((x) => x.kind !== "image" || !x.url || pics.has(x.url));
+  return fits ? t : undefined;
 }
