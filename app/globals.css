@@ -2154,20 +2154,21 @@ html[data-foot] .visitor-card {
   display: none;
 }
 
-/* Language toggle: EN · ID, the language being read is marked. Read from
-   html[data-ui-lang] so it is right before React knows the choice. */
-.lang-mark {
-  padding: 2px 5px;
-  border-radius: 999px;
-  color: var(--fg-muted, currentColor);
-  transition: color 200ms, background-color 200ms;
+/* Language toggle: one button naming the language you get by pressing it.
+   Read from html[data-ui-lang] so it is right before React knows the choice. */
+.lang-offer { display: none; }
+:root:not([data-ui-lang="id"]) .lang-offer[data-offer="id"],
+:root[data-ui-lang="id"] .lang-offer[data-offer="en"] {
+  display: inline;
 }
-[data-lang-toggle]:hover .lang-mark {
-  color: var(--fg, currentColor);
-}
-:root:not([data-ui-lang="id"]) .lang-mark[data-mark="en"],
-:root[data-ui-lang="id"] .lang-mark[data-mark="id"] {
-  color: var(--bg, #fff);
-  background-color: var(--fg, #111);
-  font-weight: 500;
-}
+[data-lang-toggle] { color: var(--fg-muted, currentColor); }
+[data-lang-toggle]:hover { color: var(--fg, currentColor); }
+
+/* Machine translation (AutoTranslate.tsx). Google's widget adds a banner
+   that pushes the page down and a hover box over every sentence; the note
+   above the story already says the text is machine translated. */
+.goog-te-banner-frame, iframe.skiptranslate, .goog-te-gadget, #goog-gt-tt,
+.goog-te-balloon-frame, .goog-tooltip, .VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
+body { top: 0 !important; }
+font[style] { background-color: transparent !important; box-shadow: none !important; }
