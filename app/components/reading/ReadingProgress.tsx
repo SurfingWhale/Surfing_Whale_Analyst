@@ -108,7 +108,7 @@ export function ReadingProgress({ lang, sections }: { lang: Lang; sections: Sect
             aria-expanded={open}
             className="flex min-h-11 max-w-[min(18rem,calc(100vw-2rem))] items-center gap-2 rounded-full border border-border bg-bg/90 backdrop-blur-md px-4 text-[12px] text-fg shadow-[0_6px_20px_-8px_rgba(0,0,0,0.35)]"
           >
-            <span className="font-mono text-[11px] text-fg-muted">
+            <span className="shrink-0 whitespace-nowrap font-mono text-[11px] text-fg-muted">
               {here ? here.number : "00"}/{String(sections.length).padStart(2, "0")}
             </span>
             <span className="truncate">{open ? w.close : here ? here.title : w.sections}</span>
