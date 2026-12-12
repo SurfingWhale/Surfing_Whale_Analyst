@@ -19,9 +19,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import type { ShelfCard } from "@/app/lib/shelf";
 import { useLang } from "./useLang";
+import { thumb } from "@/app/lib/thumb";
+import { AppFolders } from "./AppFolders";
 
 type Lang = "en" | "id";
 
@@ -84,24 +86,32 @@ function Picture({
   card,
   builtIn,
   className,
+  width = 640,
 }: {
   card: ShelfCard;
   builtIn?: { art?: ReactNode; src?: string }[];
   className: string;
+  width?: 640 | 828;
 }) {
   const pic = cover(card, builtIn);
   return (
-    <div className={`relative overflow-hidden rounded-xl bg-bg-muted border border-border ${className}`}>
+    <div
+      className={`relative overflow-hidden rounded-xl border border-border ${
+        pic?.src && !pic.art && isChart(pic.src) ? "bg-white" : "bg-bg-muted"
+      } ${className}`}
+    >
       {pic?.art ? (
         <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 [&_svg]:!w-full [&_svg]:!h-auto">{pic.art}</div>
       ) : pic?.src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={pic.src}
+          src={thumb(pic.src, width)}
           alt={pic.alt}
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 w-full h-full object-cover object-top"
+          className={`absolute inset-0 w-full h-full ${
+            isChart(pic.src) ? "object-contain p-1.5" : "object-cover object-top"
+          }`}
         />
       ) : (
         // No picture yet: the study's short name, set large, so the card still
@@ -116,29 +126,114 @@ function Picture({
   );
 }
 
-function Featured({ card, builtIn, lang }: { card: ShelfCard; builtIn?: { art?: ReactNode; src?: string }[]; lang: Lang }) {
+/** A chart is drawn on white with its own margins: shown whole, on white,
+ *  rather than cropped to fill the frame like a photograph or a map. */
+const isChart = (src: string) => /\.png(\?|$)/i.test(src);
+
+/** The lead study's pictures, side by side, swiped one at a time. Only the
+ *  slide in view and its neighbours carry an <img>: the rest are empty
+ *  frames, so a study with five charts costs three pictures, never five. */
+function Gallery({ card, lang }: { card: ShelfCard; lang: Lang }) {
+  const pics = card.gallery ?? [];
+  const [at, setAt] = useState(0);
+  const ref = useRef<HTMLUListElement>(null);
+  const onScroll = () => {
+    const el = ref.current;
+    if (!el) return;
+    const i = Math.round(el.scrollLeft / el.clientWidth);
+    if (i !== at) setAt(i);
+  };
   return (
-    <Link href={card.href} data-shelf-featured className="group block">
-      <Picture card={card} builtIn={builtIn} className="aspect-[16/11]" />
-      <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.14em] text-fg-label">
-        {lang === "id" ? "Studi pilihan" : "Featured study"}
-        {card.year ? <span className="text-fg-muted"> · ’{card.year}</span> : null}
-      </p>
-      <h3 className="mt-2 font-serif text-[26px] leading-[1.15] text-fg text-balance">
-        {card.title}
-      </h3>
-      <p className="mt-2 text-[14px] leading-[1.5] text-fg-secondary line-clamp-2">{oneLine(card.method)}</p>
-      <span className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-fg underline underline-offset-4 decoration-border-strong group-active:decoration-fg">
-        {lang === "id" ? "Baca studinya" : "Read the study"} <span aria-hidden="true">→</span>
+    <div className="relative" data-shelf-gallery>
+      <ul
+        ref={ref}
+        onScroll={onScroll}
+        aria-label={lang === "id" ? `${pics.length} gambar dari studi ini` : `${pics.length} pictures from this study`}
+        className="-mx-6 flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {pics.map((p, i) => (
+          <li key={p.src} className="shrink-0 w-full snap-center px-6">
+            <Link
+              href={card.href}
+              className={`relative block aspect-[16/11] overflow-hidden rounded-xl border border-border ${
+                isChart(p.src) ? "bg-white" : "bg-bg-muted"
+              }`}
+            >
+              {Math.abs(i - at) <= 1 && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={thumb(p.src, 828)}
+                  alt={p.alt}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  className={`absolute inset-0 w-full h-full ${
+                    isChart(p.src) ? "object-contain p-2" : "object-cover object-top"
+                  }`}
+                />
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-mono tabular-nums text-white">
+        {at + 1} / {pics.length}
       </span>
-    </Link>
+      <div className="mt-3 flex justify-center gap-1.5" aria-hidden="true">
+        {pics.map((p, i) => (
+          <span
+            key={p.src}
+            className={`h-1.5 rounded-full transition-all ${i === at ? "w-5 bg-fg" : "w-1.5 bg-border-strong"}`}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
-function Card({ card, builtIn }: { card: ShelfCard; builtIn?: { art?: ReactNode; src?: string }[] }) {
+function Featured({ card, builtIn, lang }: { card: ShelfCard; builtIn?: { art?: ReactNode; src?: string }[]; lang: Lang }) {
+  const many = (card.gallery?.length ?? 0) > 1;
+  return (
+    <div data-shelf-featured>
+      {many ? (
+        <Gallery card={card} lang={lang} />
+      ) : (
+        <Link href={card.href} className="block">
+          <Picture card={card} builtIn={builtIn} className="aspect-[16/11]" width={828} />
+        </Link>
+      )}
+      <Link href={card.href} className="group block">
+        <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.14em] text-fg-label">
+          {lang === "id" ? "Studi pilihan" : "Featured study"}
+          {card.year ? <span className="text-fg-muted"> · ’{card.year}</span> : null}
+          {many ? (
+            <span className="text-fg-muted">
+              {" "}· {card.gallery!.length} {lang === "id" ? "gambar, geser" : "pictures, swipe"}
+            </span>
+          ) : null}
+        </p>
+        <h3 className="mt-2 font-serif text-[26px] leading-[1.15] text-fg text-balance">
+          {card.title}
+        </h3>
+        <p className="mt-2 text-[14px] leading-[1.5] text-fg-secondary line-clamp-2">{oneLine(card.method)}</p>
+        <span className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-fg underline underline-offset-4 decoration-border-strong group-active:decoration-fg">
+          {lang === "id" ? "Baca studinya" : "Read the study"} <span aria-hidden="true">→</span>
+        </span>
+      </Link>
+    </div>
+  );
+}
+
+function Card({ card, builtIn, lang }: { card: ShelfCard; builtIn?: { art?: ReactNode; src?: string }[]; lang: Lang }) {
   return (
     <Link href={card.href} data-shelf-card className="block">
-      <Picture card={card} builtIn={builtIn} className="aspect-[4/3]" />
+      <div className="relative">
+        <Picture card={card} builtIn={builtIn} className="aspect-[4/3]" />
+        {(card.gallery?.length ?? 0) > 1 && (
+          <span className="absolute left-2 bottom-2 rounded-full bg-black/65 px-2 py-0.5 text-[10.5px] font-mono tabular-nums text-white">
+            {card.gallery!.length} {lang === "id" ? "gambar" : "pictures"}
+          </span>
+        )}
+      </div>
       <h4 className="mt-3 text-[15px] font-semibold leading-[1.3] text-fg line-clamp-2">{card.title}</h4>
       <p className="mt-1 text-[12.5px] leading-[1.45] text-fg-muted line-clamp-1">{oneLine(card.method)}</p>
     </Link>
@@ -212,6 +307,11 @@ export function PhoneShelf({
               </span>
             </div>
 
+            {/* Apps stay folders, one to a row (AppFolders explains). */}
+            {g.track === "apps" ? (
+              <AppFolders cards={g.cards} builtIn={builtIn} lang={lang} />
+            ) : (
+            <>
             <Featured card={lead} builtIn={builtIn[lead.href]} lang={lang} />
 
             {rest.length > 0 && (
@@ -233,11 +333,13 @@ export function PhoneShelf({
                 >
                   {rest.map((c) => (
                     <li key={c.href} className={`shrink-0 snap-start ${rest.length === 1 ? "w-full" : "w-[72%]"}`}>
-                      <Card card={c} builtIn={builtIn[c.href]} />
+                      <Card card={c} builtIn={builtIn[c.href]} lang={lang} />
                     </li>
                   ))}
                 </ul>
               </>
+            )}
+            </>
             )}
           </section>
         );

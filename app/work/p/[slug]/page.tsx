@@ -92,6 +92,8 @@ export default async function ProjectPage({ params }: Params) {
   const at = shelf.findIndex((p) => p.slug === slug);
   const next = shelf.length > 1 && at >= 0 ? shelf[(at + 1) % shelf.length] : null;
   const nextId = next ? (await readTranslations(next.slug)).id ?? preparedTranslationFor(next, "id") : undefined;
+  // A next study written in Indonesian has its English title in the repo.
+  const nextEn = next && guessWrittenLang([next.title, next.claim]) === "id" ? preparedTranslationFor(next, "en") : undefined;
 
   // The study in each language it is written in. Pictures, links and the
   // mark are the study's own and the same in both; the words are not.
@@ -146,7 +148,7 @@ export default async function ProjectPage({ params }: Params) {
         {next && (
           <NextProject
             href={cardHref(next)}
-            title={v.lang === "id" && nextId?.title ? nextId.title : next.title}
+            title={v.lang === "id" && nextId?.title ? nextId.title : v.lang === "en" && nextEn?.title ? nextEn.title : next.title}
             image={next.backdrop || next.sheets[0]?.src || next.cover || undefined}
           />
         )}
