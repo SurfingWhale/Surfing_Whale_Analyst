@@ -132,6 +132,308 @@ const lagu: ReadingConfig = {
   },
 };
 
+
+// ── Sofa IKEA: murah di mata siapa ──────────────────────────────────────
+const IKEA_DAYS = "/work/sofa-ikea/hari-pendapatan.png";
+const ikea: ReadingConfig = {
+  id: {
+    summary: {
+      claim: "IKEA terasa murah hanya di negara yang pendapatannya sudah tinggi. Harga dalam dolar memberi tahu berapa yang dibayar di kasir, bukan berapa berat bebannya di dompet.",
+      points: [
+        "Di 50 negara, sofa KLIPPAN dua dudukan dijual sekitar 285 sampai 677 dolar, selisih yang hanya sekitar dua kali lipat.",
+        "Diukur dengan pendapatan, sofa yang sama kurang dari dua hari pendapatan di Swiss tapi lebih dari dua bulan di Mesir.",
+        "IKEA tidak memberi harga lebih rendah untuk negara yang lebih miskin: korelasi indeks harganya dengan pendapatan hampir nol.",
+      ],
+    },
+    sure: {
+      solid: [
+        "Di 50 negara pada 28 September 2026, KLIPPAN dua dudukan dijual sekitar 285 sampai 677 dolar, setara 1,2 hari pendapatan rata-rata di Swiss dan 63,4 hari di Mesir.",
+        "Korelasi indeks harga IKEA dengan pendapatan per kapita hanya minus 0,07, hampir nol.",
+      ],
+      careful: [
+        "PDB per kapita bukan pendapatan rumah tangga biasa. Di negara yang ketimpangannya tinggi, beban sebenarnya bisa lebih berat dari yang terlihat.",
+        "Harga diambil pada satu hari dan dikonversi dengan kurs hari itu, jadi negara yang posisinya berdekatan bisa bertukar peringkat.",
+      ],
+      hunch: ["Angka untuk Indonesia, kira-kira 25 hari pendapatan rata-rata, adalah hitungan andai-andai dari harga median empat tetangga Asia Tenggara, bukan harga sebenarnya."],
+      test: "Buka situs IKEA Indonesia dan lihat harga KLIPPAN dua dudukan. Kalau harganya jauh di bawah Thailand dan Filipina, yang sekitar 300 dolar, IKEA memang menyesuaikan harga dengan pendapatan dan argumen saya keliru.",
+    },
+    guess: {
+      [IKEA_DAYS]: {
+        kind: "slider",
+        question: "Di Swiss, sofa KLIPPAN dua dudukan seharga 1,2 hari pendapatan rata-rata. Tebak dulu: berapa hari di Filipina?",
+        min: 0,
+        max: 70,
+        step: 0.5,
+        start: 5,
+        answer: 27.9,
+        unit: "dec1",
+        near: 4,
+        explain: "Sekitar 27,9 hari, hampir satu bulan. Padahal dalam dolar, Filipina termasuk yang termurah, sekitar 300 dolar, lebih murah daripada Swiss.",
+      },
+    },
+  },
+  en: {
+    summary: {
+      claim: "IKEA feels cheap only in countries where incomes are already high. A dollar price tells you what is paid at the till, not how heavy it is on the wallet.",
+      points: [
+        "Across 50 countries, the two-seat KLIPPAN sofa sells for about 285 to 677 dollars, a gap of only about two times.",
+        "Measured against income, the same sofa costs under two days of income in Switzerland but more than two months in Egypt.",
+        "IKEA does not price lower for poorer countries: its price index has almost no correlation with income.",
+      ],
+    },
+    guess: {
+      [IKEA_DAYS]: {
+        kind: "slider",
+        question: "In Switzerland, the two-seat KLIPPAN sofa costs 1.2 days of average income. Guess first: how many days in the Philippines?",
+        min: 0,
+        max: 70,
+        step: 0.5,
+        start: 5,
+        answer: 27.9,
+        unit: "dec1",
+        near: 4,
+        explain: "About 27.9 days, almost a month. Yet in dollars, the Philippines is among the cheapest, about 300 dollars, cheaper than Switzerland.",
+      },
+    },
+  },
+};
+
+// ── Rumah sakit dekat, tapi dibagi ramai-ramai ──────────────────────────
+const RS_FIRST = "/work/rumah-sakit/jarang-tapi-dekat.png";
+const INCOME = ["hi", "um", "lm", "lo"] as const;
+const incomeLabel = (l: L, k: string) =>
+  ({
+    hi: l === "id" ? "Pendapatan tinggi" : "High income",
+    um: l === "id" ? "Menengah atas" : "Upper middle",
+    lm: l === "id" ? "Menengah bawah" : "Lower middle",
+    lo: l === "id" ? "Pendapatan rendah" : "Low income",
+  })[k] as string;
+const byIncome = (l: L, v: number[]): StoryItem[] =>
+  v.map((value, i) => ({ key: INCOME[i], label: incomeLabel(l, INCOME[i]), value, color: i === 3 ? INK.point : undefined }));
+const rsCities = (l: L): StoryItem[] => [
+  { key: "pal", label: "Palembang", value: 29000 },
+  { key: "bdg", label: "Bandung", value: 26900 },
+  { key: "jkt", label: "Jakarta", value: 17600 },
+  { key: "sby", label: "Surabaya", value: 12900 },
+  { key: "mks", label: "Makassar", value: 10800 },
+  { key: "yog", label: "Yogyakarta", value: 7800 },
+];
+
+const rsStory = (l: L): Story => {
+  const id = l === "id";
+  return {
+    title: id ? "Dekat belum tentu lega" : "Close is not the same as uncrowded",
+    alt: id
+      ? "Cerita bergulir tiga grafik batang. Median warga dalam radius 1 km per rumah sakit, semua kota: pendapatan tinggi 4.400, menengah atas 8.000, menengah bawah 11.100, rendah 15.600. Kota sejuta warga ke atas: 7.500, 12.800, 18.600, 20.300. Kota Indonesia: Palembang 29.000, Bandung 26.900, Jakarta 17.600, Surabaya 12.900, Makassar 10.800, Yogyakarta 7.800."
+      : "A scrolling story in three bar charts. Median residents within 1 km per hospital, all cities: high income 4,400, upper middle 8,000, lower middle 11,100, low income 15,600. Cities of a million or more: 7,500, 12,800, 18,600, 20,300. Indonesian cities: Palembang 29,000, Bandung 26,900, Jakarta 17,600, Surabaya 12,900, Makassar 10,800, Yogyakarta 7,800.",
+    source: id
+      ? "Sumber: GHS Urban Centre Database R2024A (JRC Komisi Eropa) via TidyTuesday (29 September 2026). Kota dengan paling sedikit dua rumah sakit tercatat."
+      : "Source: GHS Urban Centre Database R2024A (European Commission JRC) via TidyTuesday (29 September 2026). Cities with at least two recorded hospitals.",
+    views: [
+      { kind: "bars", items: byIncome(l, [4400, 8000, 11100, 15600]), unit: "count", max: 30000 },
+      { kind: "bars", items: byIncome(l, [7500, 12800, 18600, 20300]), unit: "count", max: 30000 },
+      { kind: "bars", items: rsCities(l), unit: "count", max: 30000 },
+    ],
+    steps: id
+      ? [
+          { view: 0, text: "Ini jumlah warga yang tinggal paling jauh 1 km dari rumah sakit, dibagi jumlah rumah sakit di kotanya. Anggap saja jumlah tetangga yang berbagi satu rumah sakit.", note: "Tetangga per rumah sakit" },
+          { view: 0, focus: ["hi", "lo"], text: "Di kota negara kaya, sekitar 4.400 tetangga. Di kota negara berpendapatan rendah, 15.600. Tiga setengah kali lipat, padahal jarak ke rumah sakitnya tidak lebih jauh.", note: "4.400 lawan 15.600" },
+          { view: 1, focus: ["hi", "lo"], text: "Mungkin data kota kecil di negara miskin bolong? Untuk kota sejuta warga ke atas, datanya hampir lengkap. Selisihnya tetap besar: 7.500 lawan 20.300.", note: "Kota sejuta warga ke atas" },
+          { view: 2, focus: ["bdg", "yog"], text: "Di Indonesia, Bandung dan Yogyakarta sama-sama punya 40% warga yang tinggal dekat rumah sakit. Tapi satu rumah sakit di Bandung dikelilingi 26.900 tetangga, di Yogyakarta 7.800.", note: "Sama dekat, beda ramai" },
+          { view: 2, focus: ["jkt"], text: "Jakarta ada di tengah: 41% warganya dekat rumah sakit, dan tiap rumah sakit dikelilingi sekitar 17.600 tetangga.", note: "Jakarta: 17.600" },
+        ]
+      : [
+          { view: 0, text: "This is the number of people living within 1 km of a hospital, divided by the number of hospitals in the city. Think of it as the neighbours who share one hospital.", note: "Neighbours per hospital" },
+          { view: 0, focus: ["hi", "lo"], text: "In cities of rich countries, about 4,400 neighbours. In cities of low-income countries, 15,600. Three and a half times as many, even though the hospital is no further away.", note: "4,400 against 15,600" },
+          { view: 1, focus: ["hi", "lo"], text: "Maybe the data for small cities in poor countries has gaps? For cities of a million or more, the data is almost complete. The gap is still wide: 7,500 against 20,300.", note: "Cities of a million or more" },
+          { view: 2, focus: ["bdg", "yog"], text: "In Indonesia, Bandung and Yogyakarta both have 40% of residents living near a hospital. But one hospital in Bandung has 26,900 neighbours, and in Yogyakarta 7,800.", note: "Equally close, not equally crowded" },
+          { view: 2, focus: ["jkt"], text: "Jakarta sits in the middle: 41% of residents live near a hospital, and each hospital has about 17,600 neighbours.", note: "Jakarta: 17,600" },
+        ],
+  };
+};
+
+const rumahSakit: ReadingConfig = {
+  id: {
+    summary: {
+      claim: "Di kota padat, jarak ke rumah sakit adalah ukuran akses yang menipu. Yang lebih jujur adalah berapa orang yang berbagi satu rumah sakit.",
+      points: [
+        "Kota di negara berpendapatan rendah punya 2,2 rumah sakit per 100 ribu warga, negara kaya 4,2, tapi jarak warganya ke rumah sakit tidak lebih jauh.",
+        "Median tetangga per rumah sakit: 4.400 di kota negara kaya, 15.600 di kota negara berpendapatan rendah.",
+        "Bandung dan Yogyakarta sama-sama 40% warganya dekat rumah sakit, tapi bebannya 26.900 lawan 7.800 tetangga per rumah sakit.",
+      ],
+    },
+    sure: {
+      solid: [
+        "Di 6.237 kota dengan paling sedikit dua rumah sakit tercatat, median tetangga per rumah sakit 4.400 di negara kaya dan 15.600 di negara berpendapatan rendah.",
+        "Untuk 505 kota sejuta warga ke atas, yang datanya hampir lengkap, polanya tetap: 7.500 lawan 20.300 tetangga per rumah sakit.",
+      ],
+      careful: [
+        "Jumlah rumah sakit bukan kapasitas. Data ini tidak mencatat jumlah tempat tidur, dokter atau jam buka.",
+        "Tetangga dalam radius 1 km bukan pasien, jadi angka ini hanya ukuran kasar tekanan di sekitar rumah sakit. Puskesmas dan klinik juga tidak dihitung.",
+      ],
+      hunch: ["Bahwa beban inilah yang membuat antrean rumah sakit di kota padat Indonesia panjang masih tafsiran, karena data ini tidak mencatat antrean."],
+      test: "Bandingkan waktu tunggu poli rawat jalan di Bandung dan Yogyakarta. Kalau di Bandung, dengan 26.900 tetangga per rumah sakit, orang tidak menunggu lebih lama dibanding di Yogyakarta yang 7.800, saya salah.",
+    },
+    guess: {
+      [RS_FIRST]: {
+        kind: "slider",
+        question: "Di kota negara kaya, 28% warga tinggal paling jauh 1 km dari rumah sakit. Tebak dulu: berapa persen di kota negara berpendapatan rendah?",
+        min: 0,
+        max: 60,
+        step: 1,
+        start: 10,
+        answer: 35,
+        unit: "pct0",
+        near: 4,
+        explain: "35%, lebih tinggi dari negara kaya, padahal rumah sakitnya hampir dua kali lebih jarang per warga. Kotanya lebih padat, jadi satu rumah sakit dekat dengan lebih banyak orang.",
+      },
+    },
+    story: { [RS_FIRST]: rsStory("id") },
+  },
+  en: {
+    summary: {
+      claim: "In dense cities, distance to a hospital is a misleading measure of access. A more honest one is how many people share each hospital.",
+      points: [
+        "Cities in low-income countries have 2.2 hospitals per 100,000 people against 4.2 in rich countries, yet their residents live no further from one.",
+        "Median neighbours per hospital: 4,400 in rich-country cities, 15,600 in low-income-country cities.",
+        "Bandung and Yogyakarta both have 40% of residents near a hospital, but 26,900 against 7,800 neighbours per hospital.",
+      ],
+    },
+    guess: {
+      [RS_FIRST]: {
+        kind: "slider",
+        question: "In cities of rich countries, 28% of residents live within 1 km of a hospital. Guess first: what share in cities of low-income countries?",
+        min: 0,
+        max: 60,
+        step: 1,
+        start: 10,
+        answer: 35,
+        unit: "pct0",
+        near: 4,
+        explain: "35%, higher than in rich countries, even though they have almost half as many hospitals per person. The cities are denser, so each hospital is close to more people.",
+      },
+    },
+    story: { [RS_FIRST]: rsStory("en") },
+  },
+};
+
+// ── Cuti ayah: aturan dulu, kebiasaan menyusul ──────────────────────────
+const CUTI_FIRST = "/work/cuti-ayah/tiga-garis.png";
+const fatherMedian = (l: L): StoryItem[] => [
+  { key: "y2018", label: l === "id" ? "Ayah, 2018" : "Fathers, 2018", value: 2 },
+  { key: "y2020", label: l === "id" ? "Ayah, 2020" : "Fathers, 2020", value: 4.3 },
+  { key: "y2023", label: l === "id" ? "Ayah, 2023" : "Fathers, 2023", value: 14.5, color: INK.point },
+  { key: "mom", label: l === "id" ? "Ibu" : "Mothers", value: 16, color: INK.grey },
+];
+const motherFather = (l: L): StoryItem[] => [
+  { key: "es", label: l === "id" ? "Spanyol" : "Spain", value: 16, b: 16 },
+  { key: "de", label: l === "id" ? "Jerman" : "Germany", value: 14, b: 17 },
+  { key: "no", label: l === "id" ? "Norwegia" : "Norway", value: 22, b: 19 },
+  { key: "ie", label: l === "id" ? "Irlandia" : "Ireland", value: 42, b: 11 },
+  { key: "cz", label: l === "id" ? "Ceko" : "Czechia", value: 28, b: 2 },
+  { key: "id", label: "Indonesia", value: 13, b: 0.4, color: INK.point },
+];
+
+const cutiStory = (l: L): Story => {
+  const id = l === "id";
+  return {
+    title: id ? "Jatah ayah datang belakangan" : "Fathers' own time came late",
+    alt: id
+      ? "Cerita bergulir dua grafik. Median minggu yang hanya bisa dipakai ayah di 21 negara Eropa: 2 pada 2018, 4,3 pada 2020, 14,5 pada 2023, dibanding median cuti ibu 16. Cuti ibu lawan waktu khusus ayah, dalam minggu: Spanyol 16 dan 16, Jerman 14 dan 17, Norwegia 22 dan 19, Irlandia 42 dan 11, Ceko 28 dan 2, Indonesia 13 dan 0,4."
+      : "A scrolling story in two charts. Median weeks that only fathers can use across 21 European countries: 2 in 2018, 4.3 in 2020, 14.5 in 2023, against a median of 16 for mothers. Mothers' leave against fathers' own time, in weeks: Spain 16 and 16, Germany 14 and 17, Norway 22 and 19, Ireland 42 and 11, Czechia 28 and 2, Indonesia 13 and 0.4.",
+    source: id
+      ? "Sumber: EPLP Dataset (Spitzer dkk. 2025) via TidyTuesday (2 Juni 2026). Indonesia dari UU 4/2024, bukan dari data EPLP."
+      : "Source: EPLP Dataset (Spitzer et al. 2025) via TidyTuesday (2 June 2026). Indonesia from Law 4/2024, not from the EPLP data.",
+    views: [
+      { kind: "bars", items: fatherMedian(l), unit: "dec1", max: 16 },
+      { kind: "slope", from: id ? "Cuti ibu" : "Mothers", to: id ? "Khusus ayah" : "Fathers only", items: motherFather(l), unit: "dec1", min: 0, max: 42 },
+    ],
+    steps: id
+      ? [
+          { view: 0, focus: ["y2018"], text: "Ini median minggu cuti yang hanya bisa dipakai ayah, di 21 negara Eropa. Pada 2018, mediannya baru 2 minggu, padahal 10 negara sudah membolehkan ayah ikut memakai cuti orang tua sejak 1991.", note: "2018: 2 minggu" },
+          { view: 0, focus: ["y2020"], text: "Pada 2020, mediannya 4,3 minggu. Izin untuk berbagi cuti sudah lama ada, tapi jatah yang khusus untuk ayah masih tipis.", note: "2020: 4,3 minggu" },
+          { view: 0, focus: ["y2023", "mom"], text: "Lalu Uni Eropa mewajibkan jatah ayah, dengan batas penerapan Agustus 2022. Pada 2023, mediannya 14,5 minggu, sudah dekat dengan median cuti ibu, 16 minggu.", note: "2023: 14,5 minggu" },
+          { view: 1, focus: ["es", "de"], text: "Sekarang di beberapa negara, waktu khusus ayah sudah setara cuti ibu. Spanyol 16 dan 16 minggu, Jerman 14 dan 17 minggu.", note: "Setara" },
+          { view: 1, focus: ["id"], text: "Indonesia: ibu sekitar 13 minggu, ayah 2 hari.", note: "Indonesia" },
+        ]
+      : [
+          { view: 0, focus: ["y2018"], text: "These are the median weeks of leave that only fathers can use, across 21 European countries. In 2018 the median was only 2 weeks, although 10 countries had let fathers share parental leave since 1991.", note: "2018: 2 weeks" },
+          { view: 0, focus: ["y2020"], text: "In 2020 the median was 4.3 weeks. Permission to share leave had been around for years, but time reserved for fathers was still thin.", note: "2020: 4.3 weeks" },
+          { view: 0, focus: ["y2023", "mom"], text: "Then the European Union required time reserved for fathers, with a deadline of August 2022. By 2023 the median was 14.5 weeks, close to mothers' median of 16 weeks.", note: "2023: 14.5 weeks" },
+          { view: 1, focus: ["es", "de"], text: "In some countries, fathers' own time now matches mothers' leave. Spain 16 and 16 weeks, Germany 14 and 17 weeks.", note: "Equal" },
+          { view: 1, focus: ["id"], text: "Indonesia: about 13 weeks for mothers, 2 days for fathers.", note: "Indonesia" },
+        ],
+  };
+};
+
+const cutiAyah: ReadingConfig = {
+  id: {
+    summary: {
+      claim: "Ayah di Eropa tidak mulai cuti karena kebiasaannya berubah duluan. Mereka mulai cuti setelah aturan memberi jatah khusus yang hangus kalau tidak dipakai.",
+      points: [
+        "Median waktu yang hanya bisa dipakai ayah di 21 negara Eropa masih 2 minggu pada 2018, lalu melompat ke 14,5 minggu pada 2023.",
+        "Di Norwegia, ayah yang cuti naik dari 3% ke 35% setelah jatah khusus ayah diperkenalkan pada 1993.",
+        "Di Indonesia, ibu mendapat sekitar 13 minggu, ayah 2 hari.",
+      ],
+    },
+    sure: {
+      solid: [
+        "Di 21 negara Eropa, median waktu yang hanya bisa dipakai ayah masih 2 minggu pada 2018 dan 14,5 minggu pada 2023, setelah batas penerapan direktif Uni Eropa pada Agustus 2022.",
+        "Di Indonesia, menurut UU 4/2024, ibu mendapat 3 bulan cuti melahirkan dan ayah 2 hari.",
+      ],
+      careful: [
+        "Data EPLP mencatat aturan, bukan pemakaian. Bukti bahwa ayah benar-benar mengambil cuti, dari 3% ke 35%, berasal dari satu penelitian di Norwegia.",
+        "Waktu khusus ayah saya hitung dengan menjumlahkan dua kolom. Itu keputusan saya agar negara bisa dibandingkan, bukan cara tiap negara menamai cutinya.",
+      ],
+      hunch: ["Jatah yang dibayar rendah mungkin jarang dipakai, jadi minggu yang sama belum tentu punya arti yang sama di semua negara. Data ini tidak mencatat besar bayarannya."],
+      test: "Lihat data pemakaian cuti ayah di Italia atau Polandia, yang baru memberi jatah khusus pada 2023. Kalau persen ayah yang mengambil cuti tidak naik setelah jatah itu ada, aturan saja tidak cukup dan saya salah.",
+    },
+    guess: {
+      [CUTI_FIRST]: {
+        kind: "slider",
+        question: "Pada 2018, hanya 7 dari 21 negara Eropa yang memberi ayah jatah khusus 8 minggu atau lebih. Tebak dulu: berapa negara pada 2023?",
+        min: 0,
+        max: 21,
+        step: 1,
+        start: 9,
+        answer: 18,
+        unit: "count",
+        near: 2,
+        explain: "18 negara. Dari 2020 sampai 2023 saja, jumlahnya naik dari 8 ke 18, setelah Uni Eropa mewajibkan jatah ayah.",
+      },
+    },
+    story: { [CUTI_FIRST]: cutiStory("id") },
+  },
+  en: {
+    summary: {
+      claim: "Fathers in Europe did not start taking leave because habits changed first. They started once rules gave them time of their own that is lost if unused.",
+      points: [
+        "The median time only fathers can use across 21 European countries was still 2 weeks in 2018, then jumped to 14.5 weeks by 2023.",
+        "In Norway, the share of fathers taking leave rose from 3% to 35% after a fathers' quota began in 1993.",
+        "In Indonesia, mothers get about 13 weeks and fathers 2 days.",
+      ],
+    },
+    guess: {
+      [CUTI_FIRST]: {
+        kind: "slider",
+        question: "In 2018, only 7 of 21 European countries gave fathers 8 or more weeks of their own. Guess first: how many by 2023?",
+        min: 0,
+        max: 21,
+        step: 1,
+        start: 9,
+        answer: 18,
+        unit: "count",
+        near: 2,
+        explain: "18 countries. From 2020 to 2023 alone, the number rose from 8 to 18, after the European Union required time reserved for fathers.",
+      },
+    },
+    story: { [CUTI_FIRST]: cutiStory("en") },
+  },
+};
+
 export const FIFTY_READING: Record<string, ReadingConfig> = {
   "lagu-jadul-terasa-lebih-bagus-karena-yang-biasa-sudah-dilupakan": lagu,
+  "sofa-ikea-murah-cuma-di-negara-kaya": ikea,
+  "rumah-sakit-dekat-rumah-belum-tentu-berarti-gampang-berobat": rumahSakit,
+  "cuti-ayah-di-eropa-lahir-dari-aturan-bukan-dari-kebiasaan": cutiAyah,
 };
