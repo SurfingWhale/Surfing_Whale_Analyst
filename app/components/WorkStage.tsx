@@ -69,6 +69,14 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
   // agree; the effect below turns it on only where there is no pointer.
   const [touch, setTouch] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
+  // On a phone the list is a pane half a screen tall that scrolls inside
+  // itself, so the page does not grow with every study added and the next
+  // section shows straight away. On a wider screen this div is just a div.
+  const paneRef = useRef<HTMLDivElement>(null);
+  const inPane = () => {
+    const el = paneRef.current;
+    return !!el && el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== "visible";
+  };
   const shown = rows[active] ?? rows[0];
 
   // WHAT HOVER DOES ON A PHONE: nothing. `active` moves on mouseenter and on
@@ -101,7 +109,10 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
     let frame = 0;
     const pick = () => {
       frame = 0;
-      const mid = window.innerHeight / 2;
+      // Inside the phone pane the live row is the one nearest the pane's
+      // middle; elsewhere, nearest the middle of the screen.
+      const pr = inPane() ? paneRef.current!.getBoundingClientRect() : null;
+      const mid = pr ? pr.top + pr.height / 2 : window.innerHeight / 2;
       let best = shown[0].i;
       let bestDist = Infinity;
       shown.forEach(({ el, i }) => {
@@ -121,10 +132,13 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
     items.forEach((el) => io.observe(el));
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
+    const pane = paneRef.current;
+    pane?.addEventListener("scroll", schedule, { passive: true });
     pick();
 
     return () => {
       io.disconnect();
+      pane?.removeEventListener("scroll", schedule);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
@@ -145,6 +159,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
   const pick = (name: string) => {
     setTab(name);
     setLimit(BATCH);
+    paneRef.current?.scrollTo({ top: 0 });
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     const first = groups.find((g) => g.name === name)?.items[0]?.i;
     if (first !== undefined) setActive(first);
@@ -182,7 +197,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
           setLimit((l) => l + BATCH);
         }, SKELETON_MS);
       },
-      { rootMargin: "0px 0px 80px 0px" }
+      { root: inPane() ? paneRef.current : null, rootMargin: "0px 0px 80px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -207,7 +222,13 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
   useEffect(() => {
     if (jump === null) return;
     const el = listRef.current?.querySelectorAll<HTMLElement>("[data-stage-row]")[jump];
-    el?.scrollIntoView({ block: "center", behavior: jumpSmooth.current ? "smooth" : "auto" });
+    const pane = paneRef.current;
+    const behavior: ScrollBehavior = jumpSmooth.current ? "smooth" : "auto";
+    if (el && pane && inPane()) {
+      // Scroll the pane only; scrollIntoView would drag the page along too.
+      const top = pane.scrollTop + el.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+      pane.scrollTo({ top: Math.max(0, top - (pane.clientHeight - el.offsetHeight) / 2), behavior });
+    } else el?.scrollIntoView({ block: "center", behavior });
     setJump(null);
   }, [jump, limit]);
   const railRef = useRef<HTMLDivElement>(null);
@@ -336,7 +357,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
             real chart or screen from its gallery, never a stand-in; a row with
             none shows nothing here. Dimmed and faded toward the text side so
             the white titles over it keep their contrast. */}
-        <div aria-hidden="true" className="pointer-events-none sticky top-[24vh] h-0 z-0">
+        <div aria-hidden="true" className="pointer-events-none relative h-0 z-0">
           {rows.map((row, i) => {
             if (!row.visual || (i !== active && i !== prev)) return null;
             const on = i === active;
@@ -348,7 +369,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
                 src={thumb(row.visual, 640)}
                 alt=""
                 decoding="async"
-                className="absolute right-[-0.5rem] top-0 w-[72%] sm:w-[46%] max-h-[46vh] object-contain object-right-top rounded-md
+                className="absolute right-[-0.5rem] top-2 w-[72%] sm:w-[46%] max-h-[44svh] object-contain object-right-top rounded-md
                            transition-[opacity,transform] duration-500 ease-out
                            [mask-image:linear-gradient(to_right,transparent_0%,#000_38%)]"
                 style={{
@@ -370,7 +391,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
               data-stage-rail
               role="navigation"
               aria-label={id ? "Lompat ke bagian daftar" : "Jump through the list"}
-              className="sticky top-24 flex flex-col items-center py-1 select-none [touch-action:none]"
+              className="relative h-full flex flex-col items-center py-1 select-none [touch-action:none]"
               onPointerDown={(e) => {
                 dragging.current = true;
                 (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
@@ -403,7 +424,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
                     data-stage-stop
                     aria-current={on ? "true" : undefined}
                     aria-label={`${k * BATCH + 1}–${Math.min(total, (k + 1) * BATCH)}`}
-                    className="relative h-9 w-6 grid place-items-center"
+                    className="relative flex-1 min-h-0 max-h-9 w-6 grid place-items-center"
                     // Keyboard only (detail 0): a pointer is handled by the rail.
                     onClick={(e) => { if (e.detail === 0) goTo(k); }}
                   >
@@ -421,7 +442,14 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
             </div>
           </div>
         )}
-        <div className="relative z-[2] min-w-0 flex-1">
+        <div
+          ref={paneRef}
+          data-stage-pane
+          className="relative z-[2] min-w-0 flex-1
+                     max-sm:h-[50svh] max-sm:min-h-[19rem] max-sm:max-h-[30rem] max-sm:overflow-y-auto max-sm:overscroll-y-auto
+                     max-sm:[mask-image:linear-gradient(to_bottom,transparent_0,#000_14px,#000_calc(100%-36px),transparent_100%)]
+                     max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden"
+        >
         <ul ref={listRef} className="min-[66rem]:max-w-[56rem]">
           {rows.map((row, i) => {
             const live = i === active;
