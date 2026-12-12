@@ -76,11 +76,17 @@ const TECH: [RegExp, string][] = [
 function tags(c: ShelfCard, kind: string) {
   const out: string[] = [];
   if (kind && kind.split(" ").length <= 2) out.push(kind);
-  for (const [re, name] of TECH) if (re.test(c.method) && !out.includes(name)) out.push(name);
+  for (const [re, name] of TECH) {
+    if (!re.test(c.method) || out.some((t) => t.toLowerCase().includes(name.toLowerCase()))) continue;
+    out.push(name);
+  }
   return out.slice(0, 4);
 }
 
 function screens(c: ShelfCard, builtIn?: Pic[]): Pic[] {
+  // A drawn set (the finance app's) wins over a gallery that only found the
+  // backdrop: three screens beat one.
+  if (!c.sheets.length && builtIn?.length) return builtIn.slice(0, 3);
   const own = (c.gallery?.length ? c.gallery : c.sheets).filter((s) => !!s.src);
   if (own.length) {
     // Paint order: the first picture is the face, so it goes last.
@@ -241,7 +247,7 @@ export function AppFolders({
   const more = cards.length - FIRST;
   return (
     <div data-app-folders>
-      <ul ref={top} className="flex flex-col gap-12">
+      <ul ref={top} className="flex flex-col gap-9">
         {cards.map((c, i) => (
           <li key={c.href} className={!all && i >= FIRST ? "hidden" : ""}>
             <Folder card={c} builtIn={builtIn[c.href]} lang={lang} />
