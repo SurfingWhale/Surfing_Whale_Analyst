@@ -91,10 +91,7 @@ export default async function ProjectPage({ params }: Params) {
   const shelf = await listProjects();
   const at = shelf.findIndex((p) => p.slug === slug);
   const next = shelf.length > 1 && at >= 0 ? shelf[(at + 1) % shelf.length] : null;
-  const nextPrepared = next ? preparedTranslationFor(next) : undefined;
-  const nextId = next
-    ? (await readTranslations(next.slug)).id ?? ((nextPrepared?.lang ?? "id") === "id" ? nextPrepared : undefined)
-    : undefined;
+  const nextId = next ? (await readTranslations(next.slug)).id ?? preparedTranslationFor(next, "id") : undefined;
 
   // The study in each language it is written in. Pictures, links and the
   // mark are the study's own and the same in both; the words are not.

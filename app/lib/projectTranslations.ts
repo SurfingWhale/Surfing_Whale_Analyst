@@ -852,13 +852,17 @@ const norm = (s: string) => s.trim().toLowerCase().replace(/[’']/g, "'");
  * (the translation follows that exact English), then its address, then its
  * short name.
  */
-export function preparedTranslationFor(row: { title: string; slug: string; short: string }): PreparedTranslation | undefined {
+export function preparedTranslationFor(
+  row: { title: string; slug: string; short: string },
+  lang: Lang = "id"
+): PreparedTranslation | undefined {
   const title = norm(row.title);
   const short = norm(row.short);
+  const all = PREPARED_TRANSLATIONS.filter((t) => (t.lang ?? "id") === lang);
   return (
-    PREPARED_TRANSLATIONS.find((t) => t.match.titles.some((x) => norm(x) === title)) ??
-    PREPARED_TRANSLATIONS.find((t) => row.slug && t.match.slugs.includes(row.slug)) ??
-    PREPARED_TRANSLATIONS.find((t) => short && (t.match.shorts ?? []).some((x) => norm(x) === short))
+    all.find((t) => t.match.titles.some((x) => norm(x) === title)) ??
+    all.find((t) => row.slug && t.match.slugs.includes(row.slug)) ??
+    all.find((t) => short && (t.match.shorts ?? []).some((x) => norm(x) === short))
   );
 }
 
@@ -872,8 +876,8 @@ export function preparedVersionFor(
   row: { title: string; slug: string; short: string; blocks: Block[] },
   lang: Lang
 ): PreparedTranslation | undefined {
-  const t = preparedTranslationFor(row);
-  if (!t || (t.lang ?? "id") !== lang) return undefined;
+  const t = preparedTranslationFor(row, lang);
+  if (!t) return undefined;
   const heads = (bs: Block[]) => bs.filter((x) => x.kind === "heading").length;
   const pics = new Set(row.blocks.filter((x) => x.kind === "image" && x.url).map((x) => x.url));
   const fits =
