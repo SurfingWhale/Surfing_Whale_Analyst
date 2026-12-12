@@ -326,7 +326,15 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
               className="absolute right-0 top-[12%] h-[76%] w-[86%] sm:w-[52%] object-contain object-right
                          transition-opacity duration-500 ease-out
                          [mask-image:linear-gradient(to_right,transparent_0%,#000_45%)]"
-              style={{ opacity: on ? 0.34 : 0, filter: "grayscale(.15) brightness(.75)" }}
+              // Most charts are drawn on white paper. Inverted (with the hue
+              // turned back) and screened onto the dark stage, the paper
+              // drops out and the lines and bars stay, in their own colours,
+              // instead of a grey card sitting under the titles.
+              style={{
+                opacity: on ? 0.42 : 0,
+                filter: "invert(1) hue-rotate(180deg) saturate(1.1)",
+                mixBlendMode: "screen",
+              }}
             />
           );
         })}
