@@ -8,7 +8,8 @@
 //
 // A section is placed before the study's n-th heading (counted from 0, the
 // same in both languages). Footnotes are added under the study's own
-// footnote heading, or under a new one at the end. `edits` put footnote
+// footnote heading, after its existing numbered notes, or under a new
+// heading at the end. `edits` put footnote
 // markers or a corrected sentence into the existing text, by exact match:
 // a sentence that is not found throws at build time, so a quiet miss cannot
 // reach the site.
@@ -87,7 +88,17 @@ function apply<T extends Doc>(base: T, d: Deepening, lang: "id" | "en"): T {
   }
 
   if (notes.length) {
-    const nAt = blocks.findIndex((b) => b.kind === "heading" && NOTE_HEAD[lang].test(b.text ?? ""));
+    let nAt = blocks.findIndex((b) => b.kind === "heading" && NOTE_HEAD[lang].test(b.text ?? ""));
+    // No footnote heading, but numbered notes under another one (often
+    // "Metode, sumber dan batasan"): continue that list, so the numbers in
+    // the text keep matching.
+    if (nAt < 0) {
+      for (let i = blocks.length - 1; i >= 0; i--) {
+        if (blocks[i].kind !== "number") continue;
+        for (let j = i; j >= 0; j--) if (blocks[j].kind === "heading") { nAt = j; break; }
+        break;
+      }
+    }
     const fn = notes.map((text): Block => ({ kind: "number", text }));
     if (nAt >= 0) {
       let last = nAt;
