@@ -16,6 +16,7 @@
 // the repos' own numbers.
 import type { Block } from "./writing";
 import type { MadeRow, Sheet } from "./projects";
+import { ARGUMENT_REWRITES } from "./projectArguments";
 
 export interface ProjectRewrite {
   short: string;
@@ -28,6 +29,8 @@ export interface ProjectRewrite {
   blocks: Block[];
   sheets: Sheet[];
   mark?: string;
+  /** Written in Indonesian first: loading it clears the separate Indonesian version. */
+  lang?: "id";
 }
 
 const p = (text: string): Block => ({ kind: "paragraph", text });
@@ -273,5 +276,11 @@ export const PROJECT_REWRITES: ProjectRewrite[] = [
   },
 ];
 
+// The argumentative Indonesian rewrites of the public-data studies
+// (projectArguments/), in the same shape. Matched with straight and curly
+// apostrophes alike, since a short name typed in the studio may use either.
+const ARGUMENTS: ProjectRewrite[] = ARGUMENT_REWRITES.map((r) => ({ ...r, sheets: [], lang: "id" as const }));
+
+const norm = (s: string) => s.trim().toLowerCase().replace(/[\u2018\u2019]/g, "'");
 export const rewriteFor = (short: string): ProjectRewrite | undefined =>
-  PROJECT_REWRITES.find((r) => r.short.toLowerCase() === short.trim().toLowerCase());
+  [...ARGUMENTS, ...PROJECT_REWRITES].find((r) => norm(r.short) === norm(short));
