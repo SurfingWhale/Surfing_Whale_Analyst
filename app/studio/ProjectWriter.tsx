@@ -250,7 +250,9 @@ export function ProjectWriter() {
   const loadRewrite = () => {
     if (!rewrite) return;
     if (!window.confirm(
-      "Replace what is in the editor with the prepared rewrite? Nothing is saved until you press " +
+      "Replace what is in the editor with the prepared rewrite? " +
+      (rewrite.lang === "id" ? "It is written in Indonesian and replaces the Indonesian tab too; the site translates it to English. " : "") +
+      "Nothing is saved until you press " +
       (published ? "Update" : "Save") + ". To go back, leave without saving."
     )) return;
     setHead((h) => ({
@@ -260,6 +262,12 @@ export function ProjectWriter() {
       mark: h.mark || rewrite.mark || "",
     }));
     setBlocks(rewrite.blocks);
+    // An Indonesian-first rewrite is its own Indonesian version; an older
+    // translation of the English text would only sit beside it, out of date.
+    if (rewrite.lang === "id") {
+      setIdHead(blankIdHead());
+      setIdBlocks(emptyBody());
+    }
     setEditorKey((k) => k + 1);
     setMessage({
       tone: "done",
