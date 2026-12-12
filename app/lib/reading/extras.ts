@@ -17,6 +17,7 @@ import { STORIES_3 } from "./stories/batch3";
 import { STORIES_4 } from "./stories/batch4";
 import { FIFTY_READING } from "./stories/fifty";
 import { SURE_1 } from "./sure/batch1";
+import { STORIES_5 } from "./stories/batch5";
 
 const ELEC_MIX = "/work/electricity/mix-2000-2024.png";
 const ELEC_GROWTH = "/work/electricity/where-growth-came-from.png";
@@ -309,7 +310,7 @@ const BASE: Record<string, ReadingConfig> = {
 };
 
 /** Scrolling stories, merged into each study's extras by language. */
-const STORIES = [STORIES_1, STORIES_2, STORIES_3, STORIES_4];
+const STORIES = [STORIES_1, STORIES_2, STORIES_3, STORIES_4, STORIES_5];
 
 export const READING: Record<string, ReadingConfig> = (() => {
   const out: Record<string, ReadingConfig> = { ...BASE };
