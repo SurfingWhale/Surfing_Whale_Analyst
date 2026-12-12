@@ -11,6 +11,7 @@ import { EmbedFrame } from "@/app/components/EmbedFrame";
 import { ReadBlock, ReadSection } from "@/app/components/Read";
 import { InkText } from "@/app/components/InkText";
 import { ProjectGallery } from "@/app/components/ProjectGallery";
+import { ChartFigure } from "@/app/components/ChartFigure";
 
 type Run = Block | { list: "bullet" | "number"; items: Block[] };
 
@@ -120,20 +121,14 @@ function Piece({ run, lang }: { run: Run; lang?: Lang }) {
       );
     case "image":
       return (
-        <figure className="my-8">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={block.url}
-            alt={block.text}
-            width={block.width}
-            height={block.height}
-            loading="lazy"
-            className="w-full h-auto block rounded-md border border-border bg-bg-muted"
-          />
-          {block.caption && (
-            <figcaption className="text-[11px] leading-[1.7] text-fg-muted mt-2">{block.caption}</figcaption>
-          )}
-        </figure>
+        <ChartFigure
+          src={block.url}
+          alt={block.text}
+          caption={block.caption}
+          width={block.width}
+          height={block.height}
+          lang={lang}
+        />
       );
     case "heading":
       // Only reached for a heading inside the opening, which cannot happen —
