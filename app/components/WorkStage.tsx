@@ -224,8 +224,12 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
     // reference gives its index the whole viewport, and so does this.
     <div
       data-stage-live={touch ? "" : undefined}
-      className="relative overflow-hidden bg-[#101418] min-[66rem]:min-h-[calc(100svh-3.5rem)] min-[66rem]:flex min-[66rem]:flex-col"
+      className="relative overflow-hidden supports-[overflow:clip]:overflow-clip bg-[#101418] min-[66rem]:min-h-[calc(100svh-3.5rem)] min-[66rem]:flex min-[66rem]:flex-col"
     >
+      {/* overflow: clip, not hidden. Hidden makes this box a scroll container,
+          and a sticky child (the phone rail) then sticks to a box that never
+          scrolls, so it scrolled away with the list. Clip trims the same way
+          without that; browsers without clip fall back to hidden. */}
       {/* Every backdrop is mounted at once and cross-faded by opacity. Swapping
           one img's src remounts it: the browser drops the old pixels, fetches
           the new ones and paints white in between, which reads as a flash
