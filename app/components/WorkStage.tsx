@@ -16,6 +16,14 @@
 //
 // Everything else is the reference: the path heading, the counter, the year
 // as a superior, the accent rule under the live row, the arrow chip.
+//
+// ON A PHONE, ONE TRACK AT A TIME. At display size every name is its own
+// line, and nineteen of them in one column read as a list that never ends —
+// the counter said 04 / 07 while the list ran on into the next track and the
+// one after. On a narrow screen the tracks are tabs above the list, and the
+// list holds only the one picked: nine rows at most, with the counter, the
+// path heading and the backdrop all about that track. From 640px up every
+// row is shown, as before.
 "use client";
 
 import Link from "next/link";
@@ -24,6 +32,10 @@ import type { WorkRow } from "./WorkIndex";
 
 export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
   const [active, setActive] = useState(0);
+  // The track a phone is showing. Wider screens show every track and ignore
+  // it; the rows outside it are hidden by a max-sm class, not removed, so the
+  // server's HTML and a wide screen hold the whole index.
+  const [tab, setTab] = useState(rows[0]?.group ?? "");
   // Touch mode. False on the server and on the first client paint, so the two
   // agree; the effect below turns it on only where there is no pointer.
   const [touch, setTouch] = useState(false);
@@ -45,18 +57,25 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
     if (!window.matchMedia("(hover: none)").matches) return;
     setTouch(true);
 
-    const items = Array.from(
+    const all = Array.from(
       listRef.current?.querySelectorAll<HTMLElement>("[data-stage-row]") ?? []
     );
+    if (!all.length) return;
+
+    // Only the rows that are actually laid out. On a phone the other tracks'
+    // rows are display:none, measure as a 0x0 box at the top of the screen,
+    // and would otherwise win whenever the list was scrolled past.
+    const shown = all.map((el, i) => ({ el, i })).filter(({ el }) => el.getClientRects().length > 0);
+    const items = shown.map((s) => s.el);
     if (!items.length) return;
 
     let frame = 0;
     const pick = () => {
       frame = 0;
       const mid = window.innerHeight / 2;
-      let best = 0;
+      let best = shown[0].i;
       let bestDist = Infinity;
-      items.forEach((el, i) => {
+      shown.forEach(({ el, i }) => {
         const r = el.getBoundingClientRect();
         const d = Math.abs(r.top + r.height / 2 - mid);
         if (d < bestDist) { bestDist = d; best = i; }
@@ -81,7 +100,8 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
       window.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, []);
+    // Again on a new tab: the rows laid out are different ones.
+  }, [tab]);
 
   const groups = useMemo(() => {
     const out: { name: string; items: { row: WorkRow; i: number }[] }[] = [];
@@ -92,6 +112,12 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
     });
     return out;
   }, [rows]);
+
+  const pick = (name: string) => {
+    setTab(name);
+    const first = groups.find((g) => g.name === name)?.items[0]?.i;
+    if (first !== undefined) setActive(first);
+  };
 
   // Which group the live row belongs to, so the path heading names where you
   // actually are rather than staying on whichever group happens to be first.
@@ -164,11 +190,46 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
           </p>
         </div>
 
+        {/* The tracks, phone only. Each says how many it holds, so the
+            reader knows the shape of the work before picking one. */}
+        {groups.length > 1 && (
+          <div
+            role="tablist"
+            aria-label={label}
+            className="stage-tabs sm:hidden -mx-6 px-6 mb-5 flex gap-2 overflow-x-auto
+                       [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {groups.map((g) => {
+              const on = g.name === tab;
+              return (
+                <button
+                  key={g.name}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  data-stage-tab
+                  onClick={() => pick(g.name)}
+                  className={`shrink-0 h-9 px-3.5 rounded-full text-[12px] font-medium whitespace-nowrap
+                              flex items-center gap-1.5 transition-colors duration-200
+                              ${on
+                                ? "bg-[var(--stage-accent)] text-[#101418]"
+                                : "border border-white/20 text-white/75 active:bg-white/10"}`}
+                >
+                  {g.name}
+                  <span className={`font-mono tabular-nums text-[11px] ${on ? "text-[#101418]/60" : "text-white/45"}`}>
+                    {g.items.length}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         <ul ref={listRef} className="min-[66rem]:max-w-[56rem]">
           {rows.map((row, i) => {
             const live = i === active;
             return (
-              <li key={row.href}>
+              <li key={row.href} className={row.group === tab ? undefined : "max-sm:hidden"}>
                 <Link
                   href={row.href}
                   data-stage-row

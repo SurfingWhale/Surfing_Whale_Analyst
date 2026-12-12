@@ -13,15 +13,21 @@ import { ReelPlayer, type ReelStrings } from "./ReelPlayer";
 // looked lazy and was not — see the note at the top of ReelStage.tsx.
 const Stage = dynamic(() => import("./ReelStage"), { ssr: false });
 
-// This page is written in Indonesian, so these are too.
+const EN: ReelStrings = {
+  play: (s) => `Play · ${s} sec · silent`,
+  openFile: "Open the film as a video file",
+  calmNote: "— the animation is off because this device asks for as little motion as possible.",
+};
+
 const ID: ReelStrings = {
   play: (s) => `Putar · ${s} dtk · tanpa suara`,
   openFile: "Buka filmnya sebagai berkas video",
   calmNote: "— animasinya dimatikan karena perangkat ini minta gerak seminimal mungkin.",
 };
 
-export function DalrsReelPlayer(
-  props: Omit<React.ComponentProps<typeof ReelPlayer>, "stage" | "strings">
-) {
-  return <ReelPlayer {...props} stage={Stage} strings={ID} />;
+export function DalrsReelPlayer({
+  lang = "id",
+  ...props
+}: Omit<React.ComponentProps<typeof ReelPlayer>, "stage" | "strings"> & { lang?: "en" | "id" }) {
+  return <ReelPlayer {...props} stage={Stage} strings={lang === "en" ? EN : ID} />;
 }
