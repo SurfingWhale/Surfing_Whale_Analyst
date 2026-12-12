@@ -87,12 +87,10 @@ export function LineChart({ spec, lang }: { spec: LineChartSpec; lang: Lang }) {
               ))}
             </g>
           ))}
-          {spec.marks?.map((m) => {
+          {placeMarks(spec.marks ?? [], spec.series[0].points, x, y, (v) => fmt(v, spec.unit, lang)).map(({ m, i, pos }) => {
             const pts = spec.series[0].points;
-            const i = pts.findIndex((q) => q[0] === m);
-            if (i < 0 || at === m) return null;
+            if (at === m) return null;
             const p = pts[i];
-            const pos = markLabel(pts, i, x, y);
             return (
               <g key={m}>
                 <circle cx={x(p[0])} cy={y(p[1])} r={4} fill={spec.series[0].color} stroke="var(--bg)" strokeWidth={2} />
@@ -132,6 +130,46 @@ export function LineChart({ spec, lang }: { spec: LineChartSpec; lang: Lang }) {
   );
 }
 
+type MarkPos = { dx: number; dy: number; anchor: "start" | "middle" | "end" };
+
+/**
+ * Places every mark label, then moves a label below its point when its box
+ * would overlap the label before it (two marks close together on a phone).
+ */
+function placeMarks(
+  marks: number[],
+  pts: [number, number][],
+  x: (v: number) => number,
+  y: (v: number) => number,
+  label: (v: number) => string,
+): { m: number; i: number; pos: MarkPos }[] {
+  const out: { m: number; i: number; pos: MarkPos; box: [number, number, number, number] }[] = [];
+  const boxOf = (i: number, pos: MarkPos): [number, number, number, number] => {
+    const w = label(pts[i][1]).length * 6.4;
+    const cx = x(pts[i][0]) + pos.dx;
+    const left = pos.anchor === "start" ? cx : pos.anchor === "end" ? cx - w : cx - w / 2;
+    const base = y(pts[i][1]) + pos.dy;
+    return [left, base - 11, left + w, base + 2];
+  };
+  const hits = (a: number[], b: number[]) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  for (const m of [...marks].sort((a, b) => a - b)) {
+    const i = pts.findIndex((q) => q[0] === m);
+    if (i < 0) continue;
+    let pos = markLabel(pts, i, x, y);
+    let box = boxOf(i, pos);
+    if (out.some((o) => hits(o.box, box))) {
+      const flipped: MarkPos = { ...pos, dy: pos.dy < 0 ? 18 : -10 };
+      const fbox = boxOf(i, flipped);
+      if (!out.some((o) => hits(o.box, fbox))) {
+        pos = flipped;
+        box = fbox;
+      }
+    }
+    out.push({ m, i, pos, box });
+  }
+  return out.map(({ m, i, pos }) => ({ m, i, pos }));
+}
+
 /**
  * Where a point's label goes so it sits in the empty side of the line.
  * A falling line leaves room above-right and below-left of a point;
@@ -143,7 +181,7 @@ function markLabel(
   i: number,
   x: (v: number) => number,
   y: (v: number) => number,
-): { dx: number; dy: number; anchor: "start" | "middle" | "end" } {
+): MarkPos {
   const a = pts[Math.max(0, i - 1)];
   const b = pts[Math.min(pts.length - 1, i + 1)];
   const run = x(b[0]) - x(a[0]) || 1;
