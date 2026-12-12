@@ -255,7 +255,7 @@ export const PART_C: ArgumentRewrite[] = [
         "Satu minimarket di Indonesia melayani jauh lebih banyak orang daripada di Korea, Taiwan, Jepang atau Thailand."),
       p("Pada akhir 2025 ada 23.195 toko Indomaret, 21.120 Alfamart dan 2.507 Alfamidi, sekitar 46.800 toko secara keseluruhan. Untuk 286 juta penduduk, itu berarti satu toko untuk setiap 6.100 orang."),
       p("Jepang punya 56.054 konbini untuk 123 juta penduduk: satu toko untuk setiap 2.200 orang. Taiwan punya satu untuk setiap 1.700 orang. Korea Selatan, yang paling rapat, punya 54.852 toko untuk 52 juta penduduk: satu untuk setiap 943 orang. Bahkan Thailand, yang hanya menghitung 7-Eleven, punya satu untuk setiap 4.500 orang."),
-      p("Jadi per orang, kepadatan toko di Korea sekitar enam kali Indonesia. Kenapa rasanya justru sebaliknya? Karena toko kita menumpuk di jalan utama dan di kota, tempat sebagian besar dari kita melihatnya setiap hari. Sebuah desa dua jam dari jalan tol punya cerita yang berbeda."),
+      p("Jadi per orang, kepadatan toko di Korea sekitar 6,5 kali Indonesia (6.102 dibagi 943). Kenapa rasanya justru sebaliknya? Karena toko kita menumpuk di jalan utama dan di kota, tempat sebagian besar dari kita melihatnya setiap hari. Sebuah desa dua jam dari jalan tol punya cerita yang berbeda."),
 
       h("Bantahan terkuat: hitungan ini tidak adil bagi Indonesia"),
       p("Ada dua keberatan yang masuk akal. Keberatan pertama: angka Indonesia hanya mencakup tiga jaringan terbesar, tanpa Lawson, FamilyMart, Circle K dan jaringan lokal yang lebih kecil. Sementara itu, Jepang, Korea dan Taiwan menghitung semua jaringan."),
@@ -287,7 +287,7 @@ export const PART_C: ArgumentRewrite[] = [
         "Grafik garis jumlah toko. Indomaret naik dari 21.251 pada 2022 menjadi 23.107 pada 2024. Alfamart naik dari 19.087 pada 2023 menjadi 21.120 pada 2025. Catatan: Jepang dari 55.736 ke 56.054 toko pada 2024–2025, Korea dari 54.875 ke 54.852 pada 2023–2024.",
         "Dua jaringan terbesar Indonesia masih menambah toko, sementara pasar Jepang dan Korea sudah jenuh."),
       p("Jepang hanya menambah 318 toko pada 2025. Jumlah toko di Korea turun pada 2024, untuk pertama kalinya dalam 36 tahun. Kedua pasar itu sudah penuh: toko baru sebagian besar hanya mengambil pelanggan dari toko lama."),
-      p("Dua jaringan Indonesia masih menambah sekitar seribu toko per tahun, meski tidak mulus. Alfamart menutup 300 sampai 400 toko pada 2024 sambil tetap membuka toko baru. Jumlah Indomaret hampir tidak bergerak antara 2024 dan 2025 dalam angka yang saya temukan."),
+      p("Dua jaringan Indonesia masih tumbuh, tapi tidak mulus. Indomaret bertambah dari 21.251 toko pada 2022 menjadi 23.107 pada 2024, sekitar 900 toko per tahun. Alfamart bertambah dari 19.087 pada 2023 menjadi 21.120 pada 2025, sekitar 1.000 toko per tahun. Alfamart menutup 300 sampai 400 toko pada 2024 sambil tetap membuka toko baru. Jumlah Indomaret hampir tidak bergerak antara 2024 dan 2025, dari 23.107 menjadi 23.195 toko."),
       p("Pada satu toko per 6.100 orang, ruang tumbuhnya masih besar. Tapi pertanyaannya bukan hanya seberapa besar ruang itu. Pertanyaannya juga siapa yang sudah menempatinya."),
 
       h("Yang tidak bisa ditunjukkan data ini"),
