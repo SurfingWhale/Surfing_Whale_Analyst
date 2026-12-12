@@ -10,7 +10,7 @@
 // key number is already in the opening paragraph, have none.
 import type { ReadingConfig, SliderGuess, Unit } from "./types";
 
-interface Ask {
+export interface Ask {
   url: string;
   unit: Unit;
   min: number;
@@ -290,7 +290,7 @@ const ASKS: Record<string, Ask> = {
   },
 };
 
-const slider = (a: Ask, [question, explain]: [string, string]): SliderGuess => ({
+export const slider = (a: Ask, [question, explain]: [string, string]): SliderGuess => ({
   kind: "slider",
   question,
   explain,

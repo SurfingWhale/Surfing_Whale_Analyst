@@ -119,6 +119,22 @@ export interface ReadingExtras {
   title?: Record<string, string>;
   /** Keyed by picture URL: a scrolling story told right after the picture. */
   story?: Record<string, Story>;
+  /** How sure the study is of its findings, in three tiers, and the cheapest
+   *  test that would prove it wrong (after the padel study). Shown after the
+   *  study's stance, before its limits. */
+  sure?: Sure;
+}
+
+/** Each line is one finding, in the study's own words and numbers. */
+export interface Sure {
+  /** Safe to act on. */
+  solid: string[];
+  /** True as far as it goes; read with care. */
+  careful: string[];
+  /** Still a hunch: fits the data, not tested by it. */
+  hunch: string[];
+  /** One concrete, cheap next step that would show the study wrong. */
+  test: string;
 }
 
 export type ReadingConfig = Partial<Record<Lang, ReadingExtras>>;

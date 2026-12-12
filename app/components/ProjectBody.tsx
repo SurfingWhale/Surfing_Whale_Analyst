@@ -18,6 +18,7 @@ import { GuessBlock } from "@/app/components/reading/Guess";
 import { LineChart } from "@/app/components/reading/LineChart";
 import { Scrolly } from "@/app/components/reading/Scrolly";
 import { Story } from "@/app/components/reading/Story";
+import { HowSure } from "@/app/components/reading/HowSure";
 
 type Run = Block | { list: "bullet" | "number"; items: Block[] };
 
@@ -272,26 +273,46 @@ export function ProjectBody({
   extras?: ReadingExtras & { lang: Lang };
 }) {
   let n = 0;
+  const sure = extras?.sure ? <HowSure key="sure" sure={extras.sure} lang={extras.lang} /> : null;
+  const at = sure ? sureAt(parts) : -1;
   return (
     <>
       {parts.map((part, i) => {
-        if (part.kind === "statement") return <Statement key={i} text={part.text} />;
-        if (part.kind === "gallery") return <ProjectGallery key={i} images={part.images} />;
-        const body = group(part.blocks).map((run, k) => <Piece key={k} run={run} lang={lang} extras={extras} />);
-        if (!part.title) {
-          return (
-            <ReadBlock key={i} text className="mb-6 [&_p]:mb-5">
-              {body}
-            </ReadBlock>
-          );
-        }
-        n += 1;
-        return (
-          <ReadSection key={i} id={anchor ? `${anchor}-${n}` : undefined} number={String(n).padStart(2, "0")} title={part.title}>
-            {body}
-          </ReadSection>
-        );
+        const piece = renderPart(part, i);
+        return i === at ? [sure, piece] : piece;
       })}
+      {at === parts.length && sure}
     </>
   );
+
+  function renderPart(part: Part, i: number) {
+    if (part.kind === "statement") return <Statement key={i} text={part.text} />;
+    if (part.kind === "gallery") return <ProjectGallery key={i} images={part.images} />;
+    const body = group(part.blocks).map((run, k) => <Piece key={k} run={run} lang={lang} extras={extras} />);
+    if (!part.title) {
+      return (
+        <ReadBlock key={i} text className="mb-6 [&_p]:mb-5">
+          {body}
+        </ReadBlock>
+      );
+    }
+    n += 1;
+    return (
+      <ReadSection key={i} id={anchor ? `${anchor}-${n}` : undefined} number={String(n).padStart(2, "0")} title={part.title}>
+        {body}
+      </ReadSection>
+    );
+  }
+}
+
+const LIMITS = /^(apa yang |yang )?tidak bisa dijawab|^what this data can|^metode(,| dan)|^method(,| and)/i;
+const STANCE = /sebaiknya kita percayai|what we should believe/i;
+
+/** Where "How sure I am" goes: before the limits, else after the stance, else at the end. */
+function sureAt(parts: Part[]): number {
+  const title = (p: Part) => (p.kind === "section" ? p.title ?? "" : "");
+  const limits = parts.findIndex((p) => LIMITS.test(title(p)));
+  if (limits > 0) return limits;
+  const stance = parts.findIndex((p) => STANCE.test(title(p)));
+  return stance >= 0 ? stance + 1 : parts.length;
 }

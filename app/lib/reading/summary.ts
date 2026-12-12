@@ -35,6 +35,7 @@ export function keyPoints(titles: string[]): string[] {
 export const READING_WORDS: Record<Lang, {
   summary: string; minutes: (n: number) => string; jump: string; sections: string;
   related: string; progress: string; close: string; section: string;
+  sure: string; solid: string; careful: string; hunch: string; test: string;
 }> = {
   id: {
     summary: "Ringkasnya",
@@ -45,6 +46,11 @@ export const READING_WORDS: Record<Lang, {
     progress: "Kemajuan membaca",
     close: "Tutup",
     section: "Bagian",
+    sure: "Seberapa yakin saya",
+    solid: "Bisa dipegang",
+    careful: "Baca dengan hati-hati",
+    hunch: "Masih dugaan",
+    test: "Cara membuktikan saya salah",
   },
   en: {
     summary: "In short",
@@ -55,5 +61,10 @@ export const READING_WORDS: Record<Lang, {
     progress: "Reading progress",
     close: "Close",
     section: "Section",
+    sure: "How sure I am",
+    solid: "Safe to lean on",
+    careful: "Read with care",
+    hunch: "Still a hunch",
+    test: "How to prove me wrong",
   },
 };

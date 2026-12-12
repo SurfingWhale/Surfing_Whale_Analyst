@@ -186,7 +186,8 @@ export default async function ProjectPage({ params }: Params) {
             parts={shown}
             lang={id ? v.lang : undefined}
             anchor={anchor}
-            extras={extras ? { ...extras, lang: v.lang } : undefined}
+            // "How sure I am" sums up the findings, so it waits for the full study.
+            extras={extras ? { ...extras, lang: v.lang, ...(withheld ? { sure: undefined } : {}) } : undefined}
           />
         )}
 
