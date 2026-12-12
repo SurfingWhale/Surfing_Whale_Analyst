@@ -11,6 +11,7 @@
 import { SectionLabel } from "@/app/components/SectionLabel";
 import { CaseFolder } from "@/app/components/CaseFolder";
 import { FolderRail } from "@/app/components/FolderRail";
+import { PhoneShelf } from "@/app/components/PhoneShelf";
 import type { ShelfCard } from "@/app/lib/shelf";
 import { MarkSheet } from "@/app/components/FinanceSheets";
 import { MapSheet, IsoSheet } from "@/app/components/PadelSheets";
@@ -70,9 +71,10 @@ export function ProjectSection({ groups }: Props) {
     return (
         <section className="w-full py-24 border-t border-border section-rule">
         <div id="project" className="frame">
+            {/* On a phone: a front page, not a shelf (PhoneShelf explains). */}
+            <PhoneShelf groups={groups} builtIn={BUILT_IN} />
             {/* One shelf per track — data analysis, apps, early work — each a
-                two-up shelf of open folders on a phone (the first four, then
-                "show all") and a grid on anything wider. Which
+                grid of folders from 640px up (hidden on a phone). Which
                 shelf a project sits on, and where, is set in the studio. */}
             {groups.map((g, i) => (
             <div
@@ -80,7 +82,7 @@ export function ProjectSection({ groups }: Props) {
                 data-reveal
                 data-track={g.track}
                 style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}
-                className={`frame-split ${i > 0 ? "mt-20" : ""}`}
+                className={`frame-split max-sm:hidden ${i > 0 ? "mt-20" : ""}`}
             >
                 <div data-spot className="frame-rail frame-sticky">
                 <SectionLabel note={`${g.cards.length} ${g.cards.length === 1 ? "project" : "projects"}.`}>

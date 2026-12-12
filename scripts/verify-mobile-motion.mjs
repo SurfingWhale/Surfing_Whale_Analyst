@@ -6,18 +6,18 @@
 // a column of blank white cards with a title at the foot — and the map plate
 // was a 390px square that pushed the name off the first screen.
 //
-//   A  on a phone, a folder scrolled into the middle of the screen opens
-//   B  ... and shuts again once it is scrolled away
+//   A  on a phone the case studies are a front page, not folders: no
+//      folder is on screen below 640px
 //   C  on a desktop, scrolling alone opens nothing (hover still decides)
 //   D  the map plate is a plate, not a screen: at most 300px tall on a phone
 //   E  the plate moves with the scroll (where scroll timelines exist)
 //   F  with reduced motion, the plate is still
 //   G  the work stage's live row follows the scroll and steps forward
-//   H  on a phone the folders sit two to a row, four to a track at first,
-//      and the section stays under 2,000px (stacked, it was 2,740 for two
-//      groups and 2,868+ for three)
-//   I  the shelf on screen has its folders open, so the maps show
-//   J  "show all" brings the rest of a long track in
+//   H  each track leads with one study full width, its picture above its
+//      headline, and the section stays under 3,000px
+//   I  the rest of a track sits in a row that scrolls sideways (inside the
+//      row only), each card with its picture above its title
+//   J  a topic chip narrows the studies shown
 //   N  on a phone the index shows one track at a time, picked from tabs
 //   K  on a desktop the folders are still a grid, side by side
 //   L  prose inks in as it rises: the words of a paragraph low on the screen
@@ -25,10 +25,9 @@
 //      still reads as written (copy, search, screen readers)
 //   M  with reduced motion every word is full ink wherever it is
 //
-// Proved against the bug: with CaseFolder no longer observing the folder
-// (io.observe removed), A fails; with the plate's height back at 46svh, D fails; with
-// the scroll-driven animation removed, E fails; with the rail's phone
-// classes taken out (folders stacked again), H fails; with the ink
+// Proved against the bug: with the plate's height back at 46svh, D fails; with
+// the scroll-driven animation removed, E fails; with the folders
+// shown on a phone again, A fails; with the ink
 // animation removed, L fails.
 import { chromium } from 'playwright';
 
@@ -63,22 +62,10 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
 
 {
   const { ctx, p } = await open(phone);
-  const n = await p.locator('a.group:has(svg path.fill-folder), button.group:has(svg path.fill-folder)').count();
-  check('guard: the page has case folders', n >= 2, `${n} folders`);
-
-  console.log('-- A, B. folders on a phone --');
-  await centre(p, 'svg path.fill-folder', 0);
-  await p.waitForTimeout(800);
-  const openNow = await p.evaluate(() => {
-    const f = document.querySelector('svg path.fill-folder').closest('a,button');
-    return f.hasAttribute('data-folder-open');
-  });
-  check('A  a folder in the middle of the screen is open', openNow, 'still shut');
-  await p.evaluate(() => scrollTo(0, 0));
-  await p.waitForTimeout(800);
-  const shut = await p.evaluate(() =>
-    !document.querySelector('svg path.fill-folder').closest('a,button').hasAttribute('data-folder-open'));
-  check('B  scrolled away, it shuts', shut, 'still open');
+  console.log('-- A. no folders on a phone --');
+  const folders = await p.evaluate(() =>
+    [...document.querySelectorAll('svg path.fill-folder')].filter((f) => f.getClientRects().length > 0).length);
+  check('A  no folder is shown on a phone', folders === 0, `${folders} folders`);
 
   console.log('-- D, E. the map plate --');
   const plate = await p.evaluate(() => {
@@ -114,31 +101,36 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   check('   nothing scrolls sideways', over <= 0, `${over}px`);
 
-  console.log('-- H, I, J. the folder shelf --');
+  console.log('-- H, I, J. the front page of studies --');
   const sec = await p.evaluate(() => Math.round(document.querySelector('#project').closest('section').getBoundingClientRect().height));
-  check('H  the folders section is under 2,000px', sec < 2000, `${sec}px`);
-  const shelf = () => p.evaluate(() => {
-    const r = document.querySelectorAll('[data-folder-rail]')[0];
-    const cards = [...r.children].filter((c) => c.getClientRects().length > 0);
-    const rs = cards.map((c) => c.getBoundingClientRect());
-    return {
-      total: r.children.length,
-      shown: cards.length,
-      twoUp: rs.length >= 2 && Math.abs(rs[0].top - rs[1].top) < 2 && rs[1].left > rs[0].right,
-      open: cards.filter((c) => c.querySelector('[data-folder-open]')).length,
-    };
+  check('H  the studies section is under 3,000px', sec < 3000, `${sec}px`);
+  const lead = await p.evaluate(() => {
+    const f = document.querySelector('[data-phone-shelf] [data-shelf-featured]');
+    const frame = document.querySelector('#project').getBoundingClientRect();
+    const pic = f.firstElementChild.getBoundingClientRect();
+    const h = f.querySelector('h3').getBoundingClientRect();
+    return { wide: pic.width >= frame.width - 48 - 2, above: pic.bottom <= h.top };
   });
-  await centre(p, '[data-folder-rail]', 0);
-  await p.waitForTimeout(900);
-  const h0 = await shelf();
-  check('H  two folders to a row', h0.twoUp, JSON.stringify(h0));
-  check('H  at most four shown at first', h0.shown === Math.min(4, h0.total), JSON.stringify(h0));
-  check('I  the shelf on screen has its folders open', h0.open === h0.shown, JSON.stringify(h0));
-  if (h0.total > 4) {
-    await p.locator('[data-folder-more]').first().click();
-    await p.waitForTimeout(600);
-    const h1 = await shelf();
-    check('J  show all brings in the rest', h1.shown === h1.total, JSON.stringify(h1));
+  check('H  the lead study is full width, picture above headline', lead.wide && lead.above, JSON.stringify(lead));
+  const row = await p.evaluate(() => {
+    const ul = document.querySelector('[data-phone-shelf] ul');
+    if (!ul) return null;
+    const c = ul.querySelector('[data-shelf-card]');
+    const pic = c.firstElementChild.getBoundingClientRect();
+    const t = c.querySelector('h4').getBoundingClientRect();
+    return { scrolls: ul.scrollWidth > ul.clientWidth, above: pic.bottom <= t.top };
+  });
+  if (row) check('I  the rest scroll sideways, picture above title', row.scrolls && row.above, JSON.stringify(row));
+  const count = () => p.evaluate(() =>
+    document.querySelectorAll('[data-phone-shelf] [data-shelf-featured], [data-phone-shelf] [data-shelf-card]').length);
+  const chips = await p.locator('[data-topic]').count();
+  if (chips > 2) {
+    const before = await count();
+    await p.locator('[data-topic]').nth(1).click();
+    await p.waitForTimeout(300);
+    const after = await count();
+    check('J  a topic chip narrows the studies', after > 0 && after < before, `${before} -> ${after}`);
+    await p.locator('[data-topic]').first().click();
   }
 
   console.log('-- N. the index, one track at a time --');
