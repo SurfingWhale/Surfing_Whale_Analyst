@@ -25,6 +25,7 @@ import type { Lang } from "./ui-text";
 import { EN_PART_A } from "./projectArguments/en/partA";
 import { EN_PART_B } from "./projectArguments/en/partB";
 import { EN_PART_C } from "./projectArguments/en/partC";
+import { EN_FIFTY_1 } from "./projectArguments/en/fifty1";
 import { EN_PART_D } from "./projectArguments/en/partD";
 
 export interface PreparedTranslation extends ProjectTranslation {
@@ -850,7 +851,7 @@ export const PREPARED_TRANSLATIONS: PreparedTranslation[] = [
   ...EN_PART_A,
   ...EN_PART_B,
   ...EN_PART_C,
-  ...EN_PART_D,
+  ...EN_PART_D, ...EN_FIFTY_1,
 ];
 
 const norm = (s: string) => s.trim().toLowerCase().replace(/[’']/g, "'");
