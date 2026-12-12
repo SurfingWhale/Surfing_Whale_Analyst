@@ -41,6 +41,8 @@ const p = (text: string): Block => ({ kind: 'paragraph', text });
 const h = (text: string): Block => ({ kind: 'heading', text });
 const b = (text: string): Block => ({ kind: 'bullet', text });
 const q = (text: string): Block => ({ kind: 'quote', text });
+// A numbered footnote; the body cites it as [1], [2] …
+const fn = (text: string): Block => ({ kind: 'number', text });
 
 const img = (url: string, width: number, height: number, text: string, caption: string): Block =>
   ({ kind: 'image', url, width, height, text, caption });
@@ -514,6 +516,100 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
       b('All correlations are across countries, not people. They describe how countries differ, not what happens to any one worker, founder or athlete. Nothing here measures a motive or proves a cause.'),
     ],
   },
+  // >>> catalog-five-studies (thread cmsg_…NCNCT14)
+  // ── Perang sepatu lari (Nike, Hoka, On) ───────────────────────────────
+  // Catalog idea 10. Every figure is from the companies' own annual result
+  // releases (Nike and Deckers 8-K exhibits on SEC EDGAR, On's release on its
+  // investor site). Charts: scripts in the thread's task notes, shoes.py.
+  {
+    slug: 'perang-sepatu-lari-kenapa-hoka-dan-on-ada-di-kaki-semua-pelari',
+    title: 'Perang sepatu lari: kenapa Hoka dan On ada di kaki semua pelari',
+    short: 'Perang sepatu lari',
+    kicker: 'Data · Des 2026',
+    claim:
+      'Di car free day Sudirman, sepatu dengan sol tebal dan logo awan kecil sekarang ada di mana-mana. Saya membaca laporan keuangan Nike, Hoka, dan On untuk melihat apakah pergeseran itu juga terlihat di angka. Hasilnya jelas: dua merek kecil itu tumbuh tujuh kali lipat sejak 2020, dengan margin kotor yang jauh lebih tebal, sementara Nike sibuk dengan saluran penjualannya sendiri.',
+    method: 'Data · laporan hasil tahunan Nike, Deckers (Hoka), dan On Holding, 2019–2026, analisis rasio, Python',
+    track: 'data',
+    sort: 100,
+    date: '2026-12-12',
+    link: '',
+    facts: ['Studi data publik', 'Laporan keuangan tiga perusahaan', 'Tahun fiskal 2019–2026'],
+    made: [
+      { label: 'Peran', value: 'Pertanyaan, pengumpulan angka, analisis rasio, grafik, dan tulisan' },
+      { label: 'Data', value: 'Rilis hasil tahunan Nike dan Deckers Brands yang dilampirkan di formulir 8-K (SEC EDGAR), rilis hasil tahunan On Holding, diakses 12 Desember 2026' },
+      { label: 'Alat', value: 'Python, matplotlib, spreadsheet untuk rekonsiliasi' },
+      { label: 'Source', value: 'Public data only. No client or private project data' },
+    ],
+    blocks: [
+      h('Sepatu yang tiba-tiba ada di mana-mana'),
+      p('Coba perhatikan kaki orang di car free day Sudirman atau di lintasan GBK. Lima tahun lalu, kebanyakan yang terlihat adalah Nike atau Adidas. Sekarang ada dua bentuk yang sering muncul: sol yang sangat tebal (Hoka) dan sol berongga seperti awan (On).'),
+      p('Pengamatan di jalan bisa menipu. Kita cenderung melihat apa yang baru, bukan apa yang paling banyak. Jadi saya bertanya ke sumber yang tidak bisa ikut tren: laporan keuangan. Apakah pergeseran ini terlihat di angka penjualan, dan dari mana pertumbuhannya datang?'),
+      p('Saya memakai tiga perusahaan yang melapor ke publik. Nike melapor ke regulator pasar modal Amerika Serikat (SEC). Hoka dimiliki Deckers Brands, yang juga melapor ke SEC. On Holding adalah perusahaan Swiss yang tercatat di bursa New York. [1]'),
+      h('Hoka dan On jadi tujuh kali lebih besar, Nike naik seperempat'),
+      p('Ketiga perusahaan memakai mata uang dan tahun buku yang berbeda. Supaya adil, saya mengubah penjualan masing-masing menjadi indeks: tahun fiskal 2020 sama dengan 100. Indeks ini menunjukkan seberapa cepat tiap merek tumbuh, bukan seberapa besar.'),
+      img('/work/running-shoes/revenue-index.png', 1600, 1000,
+        'Grafik garis indeks penjualan, tahun fiskal 2020 sama dengan 100. Hoka naik ke 734 pada tahun fiskal 2026. On naik ke 709 pada 2025. Nike naik ke 137 pada 2024, lalu turun ke 124 pada 2026.',
+        'Penjualan Hoka dan On naik sekitar tujuh kali lipat sejak 2020, sementara penjualan Nike naik sekitar seperempat.'),
+      p('Penjualan Hoka naik dari US$ 352,6 juta pada tahun fiskal 2020 menjadi US$ 2,59 miliar pada tahun fiskal 2026. [2] Penjualan On naik dari CHF 425,3 juta pada 2020 menjadi CHF 3,01 miliar pada 2025. [3] Keduanya kira-kira tujuh kali lipat dalam lima sampai enam tahun.'),
+      p('Penjualan Nike naik dari US$ 37,4 miliar menjadi puncak US$ 51,4 miliar pada tahun fiskal 2024. Setelah itu penjualan Nike turun ke US$ 46,4 miliar pada tahun fiskal 2026. [4]'),
+      p('Ada jebakan statistik di sini yang namanya efek basis. Merek kecil lebih mudah tumbuh dalam persen. Menambah US$ 2 miliar untuk Hoka berarti tujuh kali lipat, sedangkan untuk Nike hanya empat persen. Nike masih sekitar 18 kali lebih besar dari Hoka. Jadi grafik ini menunjukkan momentum, bukan siapa yang menang.'),
+      h('Penjualan Nike yang turun lebih besar dari seluruh Hoka'),
+      p('Momentum tetap penting, karena angka absolutnya juga mulai berarti. Dari tahun fiskal 2024 ke 2026, penjualan Nike turun US$ 4,96 miliar. Angka itu hampir dua kali seluruh penjualan Hoka pada tahun fiskal 2026.'),
+      img('/work/running-shoes/nike-gap-vs-hoka.png', 2000, 760,
+        'Grafik batang. Penjualan Nike turun US$ 4,96 miliar dari tahun fiskal 2024 ke 2026. Seluruh penjualan Hoka pada tahun fiskal 2026 adalah US$ 2,59 miliar. Tambahan penjualan Hoka dari tahun fiskal 2024 ke 2026 adalah US$ 0,78 miliar.',
+        'Penjualan Nike yang turun dalam dua tahun lebih besar dari seluruh penjualan Hoka dalam setahun.'),
+      p('Grafik ini tidak membuktikan bahwa pembeli Nike pindah ke Hoka. Tambahan penjualan Hoka dalam dua tahun itu hanya US$ 0,78 miliar. Sebagian besar penurunan Nike berasal dari hal lain, misalnya penjualan Converse yang turun dari US$ 2,08 miliar ke US$ 1,17 miliar. [4] Laporan keuangan juga tidak memisahkan sepatu lari dari sepatu gaya hidup, jadi pangsa pasar sepatu lari tidak bisa dihitung dari sini.'),
+      h('Pertumbuhan yang dibayar mahal oleh pembeli'),
+      p('Pertanyaan berikutnya: apakah Hoka dan On tumbuh karena murah? Ternyata justru sebaliknya. Margin kotor adalah persen dari harga jual yang tersisa setelah biaya membuat barang. Semakin tebal margin, semakin besar kemampuan merek menahan harga tanpa diskon.'),
+      img('/work/running-shoes/growth-vs-margin.png', 1800, 1080,
+        'Scatter pertumbuhan penjualan terhadap margin kotor per tahun. On berada di kanan atas, dengan margin 56 sampai 63 persen dan pertumbuhan 30 sampai 70 persen. Deckers di tengah, margin 50 sampai 58 persen dan pertumbuhan 5 sampai 24 persen. Nike di kiri bawah, margin 43 sampai 46 persen dan pertumbuhan minus 10 sampai 19 persen.',
+        'Merek yang tumbuh paling cepat juga memiliki margin kotor paling tebal.'),
+      p('Margin kotor On mencapai 62,8% pada 2025. [3] Deckers, pemilik Hoka, mencatat 57,7% pada tahun fiskal 2026. [2] Nike berada di 42,9%. [4] Artinya, dari setiap seribu rupiah penjualan, On menyisakan sekitar 628 rupiah setelah biaya barang, sedangkan Nike sekitar 429 rupiah.'),
+      p('Ada satu batasan penting. Deckers tidak melaporkan margin Hoka secara terpisah. Angka 57,7% itu mencakup UGG, merek sepatu bot musim dingin milik Deckers. Jadi saya membaca margin Deckers sebagai petunjuk arah, bukan angka pasti untuk Hoka.'),
+      p('Dari sisi perilaku, pola ini masuk akal. Sepatu lari adalah barang yang dipakai ratusan kilometer dan dirasakan setiap langkah. Orang yang merasa sepatunya nyaman jarang menawar, dan sering merekomendasikannya ke teman satu klub lari. Itu tafsiran saya, bukan sesuatu yang diukur oleh laporan keuangan.'),
+      h('Nike mendorong penjualan langsung sampai 44%, lalu mundur'),
+      p('Cerita Nike dalam lima tahun terakhir lebih banyak soal saluran penjualan daripada soal sepatu. Nike memindahkan penjualan ke toko dan aplikasinya sendiri (NIKE Direct), dan mengurangi penjualan lewat toko lain (grosir).'),
+      img('/work/running-shoes/direct-share.png', 1600, 960,
+        'Grafik garis porsi penjualan langsung ke konsumen. Nike naik dari 31,6 persen pada 2019 ke 43,7 persen pada 2023, lalu turun ke 39,2 persen pada 2026. Deckers bergerak antara 35 dan 43 persen, 41 persen pada 2026. On antara 36 dan 42 persen, 42 persen pada 2025.',
+        'Nike menaikkan porsi penjualan langsung dengan cepat, lalu mundur setelah 2024.'),
+      p('Porsi penjualan langsung Nike naik dari 31,6% pada tahun fiskal 2019 menjadi 43,7% pada tahun fiskal 2023. [4] Pada April 2024, CEO Nike saat itu, John Donahoe, mengakui strategi itu kebablasan. [5]'),
+      q('“We had over-rotated away from wholesale a little more than we intended.”'),
+      p('Artinya, Nike merasa terlalu jauh meninggalkan toko-toko mitra. Ketika rak di toko olahraga kosong dari Nike, rak itu tidak dibiarkan kosong. Rak itu diisi merek lain, termasuk Hoka dan On. Sejak itu porsi penjualan langsung Nike turun lagi ke 39,2% pada tahun fiskal 2026.'),
+      p('Hoka dan On sendiri tidak pernah memilih salah satu. Porsi penjualan langsung keduanya bertahan sekitar 40%. Mereka tetap mengandalkan toko lari khusus, tempat pelari mencoba sepatu dan mendengar rekomendasi penjual.'),
+      h('Gudang yang penuh adalah tanda pertama'),
+      p('Analis sering melihat persediaan sebelum melihat penjualan. Barang yang menumpuk di gudang biasanya berakhir sebagai diskon, dan diskon menggerus margin. Saya menghitung hari persediaan: berapa hari penjualan yang bisa dipenuhi dari stok di akhir tahun.'),
+      img('/work/running-shoes/inventory-days.png', 1600, 960,
+        'Grafik garis hari persediaan. On naik dari 167 hari pada 2021 ke 269 hari pada 2022, lalu turun ke 137 hari pada 2025. Nike naik ke 127 hari pada 2020 dan 122 hari pada 2022, lalu sekitar 103 hari pada 2026. Deckers turun dari 120 hari pada 2022 ke 77 hari pada 2026.',
+        'Persediaan On melonjak pada 2022, sedangkan persediaan Deckers terus turun sejak 2022.'),
+      p('Persediaan Nike membengkak dua kali: sekitar 127 hari pada tahun fiskal 2020 saat pandemi, dan sekitar 122 hari pada tahun fiskal 2022. Diskon besar menyusul, dan margin kotor Nike turun dari 46,0% ke 43,5% pada tahun fiskal 2023. [4]'),
+      p('On mengalami hal serupa pada 2022, ketika persediaan On naik ke sekitar 269 hari dan margin kotor turun ke 56,0%. [3] Bedanya, On berhasil menurunkan stok setiap tahun setelahnya tanpa kehilangan pertumbuhan. Deckers paling ramping, sekitar 77 hari pada tahun fiskal 2026. [2]'),
+      h('Ringkasan'),
+      tbl([
+        'Pertanyaan | Yang ditunjukkan angka | Seberapa yakin',
+        'Apakah Hoka dan On tumbuh lebih cepat? | Ya, sekitar tujuh kali lipat sejak 2020 | Yakin, angka resmi',
+        'Apakah mereka tumbuh lewat harga murah? | Tidak, margin kotor mereka 15 sampai 20 poin di atas Nike | Cukup yakin, margin Hoka tidak terpisah',
+        'Apakah masalah Nike soal saluran penjualan? | Ada tanda kuat: dorongan penjualan langsung, lalu mundur | Sedang, banyak faktor lain',
+        'Apakah pelari pindah dari Nike ke Hoka dan On? | Tidak bisa dijawab dari laporan keuangan | Data tidak cukup',
+      ]),
+      h('Yang saya ambil dari sini'),
+      p('Laporan keuangan tidak bisa melihat kaki pelari. Laporan keuangan juga tidak memisahkan sepatu lari dari sepatu untuk gaya. Tetapi laporan keuangan bisa menunjukkan pola yang sulit dibantah: merek yang fokus pada satu kebutuhan, dijual dengan harga premium dan lewat toko yang tepat, bisa tumbuh cepat bahkan di pasar yang dikuasai raksasa.'),
+      q('Untuk toko atau merek olahraga lokal, pelajarannya sederhana. Jangan bersaing di harga. Bersainglah di rasa nyaman yang bisa dibuktikan pelari sendiri, lalu biarkan mereka yang bercerita.'),
+      h('Metode dan batasan'),
+      b('Semua angka diambil dari rilis hasil tahunan perusahaan, bukan dari situs pengumpul data. Angka yang hanya tersedia dalam bentuk bulat di rilis (misalnya penjualan Hoka) dipakai apa adanya.'),
+      b('Tahun fiskal berbeda: Nike berakhir 31 Mei, Deckers 31 Maret, On 31 Desember. Saya tidak menggeser tahun, jadi “2024” berarti tahun fiskal masing-masing perusahaan. On belum melaporkan tahun 2026.'),
+      b('Indeks penjualan dihitung dalam mata uang laporan masing-masing (US$ untuk Nike dan Hoka, franc Swiss untuk On), sehingga perubahan kurs tidak ikut tercampur.'),
+      b('Porsi penjualan langsung Nike dihitung dari NIKE Direct dibagi jumlah NIKE Direct dan grosir untuk merek Nike saja, tanpa Converse. Angka tahun fiskal 2026 memakai angka bulat di rilis (US$ 17,7 miliar dan US$ 27,5 miliar). Porsi Deckers mencakup seluruh perusahaan.'),
+      b('Hari persediaan = persediaan akhir tahun ÷ (penjualan × (1 − margin kotor)) × 365. Ini perkiraan kasar, karena memakai saldo akhir tahun, bukan rata-rata.'),
+      b('Semua perbandingan adalah korelasi antar perusahaan dan antar tahun. Tidak ada yang membuktikan sebab, dan tidak ada data pangsa pasar sepatu lari di sini.'),
+      h('Catatan kaki'),
+      fn('Nike, Inc. dan Deckers Brands melampirkan rilis hasil tahunan di formulir 8-K yang bisa dibaca di SEC EDGAR. On Holding AG menerbitkan rilis hasil tahunan di situs investornya dan formulir 6-K di SEC EDGAR.'),
+      fn('Deckers Brands, rilis hasil tahun fiskal 2020, 2022, 2023, 2025, dan 2026 (formulir 8-K, SEC EDGAR; rilis 2026 lewat Business Wire, 21 Mei 2026). Penjualan Hoka, total penjualan, margin kotor, penjualan langsung, dan persediaan.'),
+      fn('On Holding AG, rilis hasil setahun penuh 2021, 2022, 2023, dan 2025 (formulir 6-K di SEC EDGAR dan situs investor On, 3 Maret 2026). Penjualan bersih, penjualan langsung, margin kotor, dan persediaan.'),
+      fn('NIKE, Inc., rilis hasil tahun fiskal 2020, 2022, 2023, 2025, dan 2026 (lampiran 99.1 formulir 8-K, SEC EDGAR). Pendapatan, NIKE Direct, grosir, Converse, margin kotor, dan persediaan.'),
+      fn('CNBC, “Nike CEO acknowledges it went too far in direct push”, 12 April 2024. Kutipan langsung John Donahoe dalam wawancara dengan Sara Eisen.'),
+    ],
+  },
+  // <<< catalog-five-studies
 ];
 
 // ── Earlier drafts ────────────────────────────────────────────────────────
