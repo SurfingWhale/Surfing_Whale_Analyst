@@ -32,19 +32,19 @@ type Lang = "en" | "id";
 const TOPICS: { key: string; en: string; id: string; test: (c: ShelfCard) => boolean }[] = [
   {
     key: "sport", en: "Sport", id: "Olahraga",
-    test: (c) => /padel|marathon|olymp|runn|sport|court/i.test(text(c)),
+    test: (c) => /padel|marathon|olymp|runn|sport|court|lari|sepatu|hoka|olahraga/i.test(text(c)),
   },
   {
     key: "life", en: "Life & wellness", id: "Hidup & wellness",
-    test: (c) => /life|healthy|happiness|achievement|waiting|wellness|burnout|titanic|lifeboat/i.test(text(c)),
+    test: (c) => /life|healthy|happiness|achievement|waiting|wellness|burnout|titanic|lifeboat|babies|wedding|commute|hidup/i.test(text(c)),
   },
   {
     key: "city", en: "Cities & maps", id: "Kota & peta",
-    test: (c) => /\bmap|peta|isochrone|kelurahan|coffee|city|kota|leaflet|folium|los angeles|jabodetabek|bintaro/i.test(text(c)),
+    test: (c) => /\bmap|peta|isochrone|kelurahan|coffee|city|kota|leaflet|folium|los angeles|jabodetabek|bintaro|commute|konbini|indomaret|motorbike/i.test(text(c)),
   },
   {
     key: "money", en: "Money", id: "Uang",
-    test: (c) => /rupiah|price|wage|ledger|money|harga|buying|\bgdp|economy|finance/i.test(text(c)),
+    test: (c) => /rupiah|price|wage|ledger|money|harga|buying|\bgdp|economy|finance|keuangan|buku besar|revenue|laporan/i.test(text(c)),
   },
   {
     key: "energy", en: "Energy & climate", id: "Energi & iklim",
