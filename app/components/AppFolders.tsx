@@ -83,16 +83,23 @@ function tags(c: ShelfCard, kind: string) {
   return out.slice(0, 4);
 }
 
+// Real pictures only: the app's own screens and the diagrams from its write-up.
+// No drawn stand-ins and no coloured placeholder sheets: an app with two real
+// pictures shows two, one with none shows an empty folder.
 function screens(c: ShelfCard, builtIn?: Pic[]): Pic[] {
-  // A drawn set (the finance app's) wins over a gallery that only found the
-  // backdrop: three screens beat one.
-  if (!c.sheets.length && builtIn?.length) return builtIn.slice(0, 3);
-  const own = (c.gallery?.length ? c.gallery : c.sheets).filter((s) => !!s.src);
-  if (own.length) {
-    // Paint order: the first picture is the face, so it goes last.
-    return own.slice(0, 3).map((s) => ({ src: s.src, alt: s.alt })).reverse();
-  }
-  return builtIn?.slice(0, 3) ?? [];
+  const seen = new Set<string>();
+  const out: Pic[] = [];
+  const add = (src?: string, alt?: string) => {
+    if (!src || seen.has(src) || out.length >= 3) return;
+    seen.add(src);
+    out.push({ src, alt });
+  };
+  // A picture set by hand for this app (the finance home screen) comes first.
+  for (const p of [...(builtIn ?? [])].reverse()) add(p.src, p.alt);
+  for (const p of c.gallery ?? []) add(p.src, p.alt);
+  for (const p of c.sheets) add(p.src, p.alt);
+  // Paint order: the first picture is the face, so it goes last.
+  return out.reverse();
 }
 
 function Folder({ card, builtIn, lang }: { card: ShelfCard; builtIn?: Pic[]; lang: Lang }) {
@@ -144,7 +151,7 @@ function Folder({ card, builtIn, lang }: { card: ShelfCard; builtIn?: Pic[]; lan
 
         {/* The screens inside. */}
         <div className="absolute inset-0">
-          {(pics.length ? pics : [{}, {}, {}]).map((p, i, all) => {
+          {pics.map((p, i, all) => {
             const fan = FAN[i + (3 - all.length)] ?? FAN[2];
             const face = i === all.length - 1;
             return (
@@ -153,32 +160,22 @@ function Folder({ card, builtIn, lang }: { card: ShelfCard; builtIn?: Pic[]; lan
                 style={{
                   transform: open ? fan.open : fan.closed,
                   transitionDelay: face ? "0ms" : "40ms",
-                  background: p.src || p.art ? "#fff" : face ? color : `${color}${i === 0 ? "55" : "88"}`,
+                  background: "#fff",
                 }}
                 className="absolute left-1/2 bottom-[30%] w-[30%] aspect-[4/5] m-0 overflow-hidden rounded-[8px] origin-bottom
                   shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_6px_14px_rgba(0,0,0,0.14)]
                   transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
               >
-                {p.art ? (
-                  <div className="w-full h-full [&_svg]:!w-full [&_svg]:!h-full">{p.art}</div>
-                ) : p.src ? (
-                  near && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={thumb(p.src, 384)}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover object-top"
-                    />
-                  )
-                ) : face ? (
-                  // No screens yet: the app's name on its own colour, so the
-                  // folder still has something to show.
-                  <div className="w-full h-full flex items-end p-2.5">
-                    <span className="font-display text-[17px] leading-[0.95] uppercase text-white break-words">{name}</span>
-                  </div>
-                ) : null}
+                {near && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={thumb(p.src!, 384)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-left-top"
+                  />
+                )}
               </figure>
             );
           })}

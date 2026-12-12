@@ -329,11 +329,42 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
           </div>
         )}
 
+        {/* THE STUDY'S OWN PICTURE. Layer order, back to front: the blurred
+            backdrop and its scrims, this picture, the rail, the list. Only the
+            live row's picture (and the one fading out) is mounted, so a phone
+            fetches one image per row you actually stop on. It is the study's
+            real chart or screen from its gallery, never a stand-in; a row with
+            none shows nothing here. Dimmed and faded toward the text side so
+            the white titles over it keep their contrast. */}
+        <div aria-hidden="true" className="pointer-events-none sticky top-[24vh] h-0 z-0">
+          {rows.map((row, i) => {
+            if (!row.visual || (i !== active && i !== prev)) return null;
+            const on = i === active;
+            return (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={`v${i}`}
+                data-stage-visual={on ? "" : undefined}
+                src={thumb(row.visual, 640)}
+                alt=""
+                decoding="async"
+                className="absolute right-[-0.5rem] top-0 w-[72%] sm:w-[46%] max-h-[46vh] object-contain object-right-top rounded-md
+                           transition-[opacity,transform] duration-500 ease-out
+                           [mask-image:linear-gradient(to_right,transparent_0%,#000_38%)]"
+                style={{
+                  opacity: on ? 0.62 : 0,
+                  transform: `translateY(${on ? 0 : 10}px)`,
+                  filter: "brightness(.5) saturate(.9)",
+                }}
+              />
+            );
+          })}
+        </div>
         <div className="flex gap-2.5 sm:block">
         {/* The rail, phone only: a stop per five rows. Sticky, so it stays
             beside whichever part of the list is on screen. */}
         {stops > 1 && (
-          <div className="sm:hidden w-6 shrink-0">
+          <div className="relative z-[1] sm:hidden w-6 shrink-0">
             <div
               ref={railRef}
               data-stage-rail
@@ -390,7 +421,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
             </div>
           </div>
         )}
-        <div className="min-w-0 flex-1">
+        <div className="relative z-[2] min-w-0 flex-1">
         <ul ref={listRef} className="min-[66rem]:max-w-[56rem]">
           {rows.map((row, i) => {
             const live = i === active;

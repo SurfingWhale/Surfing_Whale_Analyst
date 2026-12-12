@@ -25,6 +25,20 @@ for (const dir of readdirSync(root).sort()) {
     .sort();
   if (files.length) out[dir] = files;
 }
+// The app write-ups keep their own pictures one level down, in
+// public/work/studies/<app>/. Listed as "studies/<app>". Their screens and
+// diagrams come first, the home screen first of all; the typeset sheet-N
+// cards (a number and a line) last.
+const studies = join(root, "studies");
+const rank = (f) => (/^home\./.test(f) ? 0 : /^sheet-/.test(f) ? 2 : 1);
+for (const dir of readdirSync(studies).sort()) {
+  const full = join(studies, dir);
+  if (!statSync(full).isDirectory()) continue;
+  const files = readdirSync(full)
+    .filter((f) => PICTURE.test(f) && !SKIP.test(f))
+    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  if (files.length) out[`studies/${dir}`] = files;
+}
 writeFileSync(
   join(process.cwd(), "app", "lib", "gallery.json"),
   JSON.stringify(out, null, 1) + "\n",

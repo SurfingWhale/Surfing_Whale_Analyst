@@ -222,5 +222,55 @@
   "daftar-tertua.png",
   "menyusul.png",
   "pendapatan.png"
+ ],
+ "studies/beuntamed": [
+  "home.webp",
+  "audit.webp",
+  "dead-ends.webp",
+  "food-lane.webp",
+  "rhythm.webp",
+  "sheet-1.jpg",
+  "sheet-2.jpg",
+  "sheet-3.jpg"
+ ],
+ "studies/craftleadtree": [
+  "audit.webp",
+  "modules.webp",
+  "paste-to-fill.webp",
+  "work-inbox.webp",
+  "sheet-1.jpg",
+  "sheet-2.jpg",
+  "sheet-3.jpg"
+ ],
+ "studies/excelsio": [
+  "home.webp",
+  "banner.webp",
+  "courses.webp",
+  "roadmap.webp",
+  "sheet-1.jpg",
+  "sheet-2.jpg",
+  "sheet-3.jpg"
+ ],
+ "studies/untmd": [
+  "home.webp",
+  "leads.webp",
+  "photo-selection.webp",
+  "rhythm.webp",
+  "sheet-1.jpg",
+  "sheet-2.jpg",
+  "sheet-3.jpg"
+ ],
+ "studies/vibing-director": [
+  "memory-loop.webp",
+  "sheet-1.jpg",
+  "sheet-2.jpg"
+ ],
+ "studies/visufavor": [
+  "home.webp",
+  "data-flow.webp",
+  "hero-left.webp",
+  "sheet-1.jpg",
+  "sheet-2.jpg",
+  "sheet-3.jpg"
  ]
 }

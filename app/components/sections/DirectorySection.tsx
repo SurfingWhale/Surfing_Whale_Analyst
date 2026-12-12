@@ -29,6 +29,9 @@ function toRow(c: ShelfCard, group: string): WorkRow {
     image: picture ?? c.backdrop,
     backdrop: c.backdrop ?? picture,
     alt: picture ? c.sheets[0]?.alt || c.title : undefined,
+    // The study's own first picture (a chart, a map, an app screen), shown
+    // sharp behind the list while its row is live. Never a stand-in.
+    visual: c.gallery?.[0]?.src ?? picture,
   };
 }
 

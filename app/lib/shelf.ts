@@ -34,6 +34,22 @@ export interface ShelfCard {
 
 const GALLERY_MAX = 5;
 
+/** An app whose write-up has no sheets keeps its pictures in
+ *  public/work/studies/<name>/; find that folder by the app's own name. */
+function squash(t: string) {
+  return t.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+function studiesFolder(c: ShelfCard): string | undefined {
+  const names = [c.short, c.title.split(/[:—–]/)[0], c.href.split("/").pop()]
+    .filter(Boolean)
+    .map((t) => squash(t as string));
+  const keys = Object.keys(FOLDERS).filter((k) => k.startsWith("studies/"));
+  return keys.find((k) => {
+    const f = squash(k.slice(8));
+    return names.some((n) => n === f || (f.length > 4 && n.includes(f)));
+  });
+}
+
 /** A study's pictures, in the order a reader should meet them. The folder
  *  list (gallery.json) is written by scripts/build-gallery.mjs at build time,
  *  so a study whose charts are committed shows them all with no new column. */
@@ -45,10 +61,13 @@ export function withGallery(c: ShelfCard): ShelfCard {
     seen.add(src);
     out.push({ src, alt });
   };
-  for (const sh of c.sheets) add(sh.src, sh.alt || c.title);
-  const folder = c.sheets[0]?.src.match(/^\/work\/([^/]+)\/[^/]+$/)?.[1];
+  const folder = c.sheets[0]?.src.match(/^\/work\/([^/]+)\/[^/]+$/)?.[1] ?? studiesFolder(c);
   const files = folder ? (FOLDERS as Record<string, string[]>)[folder] : undefined;
+  // An app's own screens beat its typeset sheet cards, so they go first.
+  const app = folder?.startsWith("studies/");
+  if (!app) for (const sh of c.sheets) add(sh.src, sh.alt || c.title);
   for (const f of files ?? []) add(`/work/${folder}/${f}`, c.title);
+  if (app) for (const sh of c.sheets) add(sh.src, sh.alt || c.title);
   add(c.backdrop, c.title);
   return { ...c, gallery: out };
 }
