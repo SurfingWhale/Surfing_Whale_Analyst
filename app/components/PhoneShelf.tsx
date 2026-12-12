@@ -32,7 +32,7 @@ type Lang = "en" | "id";
 const TOPICS: { key: string; en: string; id: string; test: (c: ShelfCard) => boolean }[] = [
   {
     key: "sport", en: "Sport", id: "Olahraga",
-    test: (c) => /padel|marathon|olymp|runn|sport|court|lari|sepatu|hoka|olahraga/i.test(text(c)),
+    test: (c) => /padel|marathon|olymp|runn|sport|court|lari|sepatu|hoka|olahraga|timnas|penalti|stadion|kandang|liga|\bf1\b|formula|sepak ?bola|piala|football|soccer/i.test(text(c)),
   },
   {
     key: "life", en: "Life & wellness", id: "Hidup & wellness",
