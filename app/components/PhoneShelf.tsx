@@ -22,6 +22,7 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import type { ShelfCard } from "@/app/lib/shelf";
 import { useLang } from "./useLang";
+import { thumb } from "@/app/lib/thumb";
 
 type Lang = "en" | "id";
 
@@ -84,10 +85,12 @@ function Picture({
   card,
   builtIn,
   className,
+  width = 640,
 }: {
   card: ShelfCard;
   builtIn?: { art?: ReactNode; src?: string }[];
   className: string;
+  width?: 640 | 828;
 }) {
   const pic = cover(card, builtIn);
   return (
@@ -97,7 +100,7 @@ function Picture({
       ) : pic?.src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={pic.src}
+          src={thumb(pic.src, width)}
           alt={pic.alt}
           loading="lazy"
           decoding="async"
@@ -119,7 +122,7 @@ function Picture({
 function Featured({ card, builtIn, lang }: { card: ShelfCard; builtIn?: { art?: ReactNode; src?: string }[]; lang: Lang }) {
   return (
     <Link href={card.href} data-shelf-featured className="group block">
-      <Picture card={card} builtIn={builtIn} className="aspect-[16/11]" />
+      <Picture card={card} builtIn={builtIn} className="aspect-[16/11]" width={828} />
       <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.14em] text-fg-label">
         {lang === "id" ? "Studi pilihan" : "Featured study"}
         {card.year ? <span className="text-fg-muted"> · ’{card.year}</span> : null}

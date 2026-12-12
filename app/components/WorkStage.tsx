@@ -29,9 +29,16 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { WorkRow } from "./WorkIndex";
+import { thumb } from "@/app/lib/thumb";
 
 export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
   const [active, setActive] = useState(0);
+  // The row that was live before this one, kept mounted so it can fade out.
+  const [prev, setPrev] = useState(-1);
+  const last = useRef(0);
+  useEffect(() => {
+    if (last.current !== active) { setPrev(last.current); last.current = active; }
+  }, [active]);
   // The track a phone is showing. Wider screens show every track and ignore
   // it; the rows outside it are hidden by a max-sm class, not removed, so the
   // server's HTML and a wide screen hold the whole index.
@@ -145,11 +152,16 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
       {rows.map((row, i) => {
         const src = row.backdrop ?? row.image;
         if (!src) return null;
+        // Only the live row, its neighbours and the one being faded out are
+        // mounted. With three rows every backdrop could be up at once; with
+        // thirty-odd studies that was thirty full-screen blurred layers, and
+        // Safari on an iPhone ran out of memory and killed the page.
+        if (Math.abs(i - active) > 1 && i !== prev) return null;
         return (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            key={src}
-            src={src}
+            key={i}
+            src={thumb(src, 640)}
             alt=""
             aria-hidden="true"
             className="stage-bg absolute inset-0 w-full h-full object-cover blur-[12px] min-[66rem]:blur-[2vw]"
