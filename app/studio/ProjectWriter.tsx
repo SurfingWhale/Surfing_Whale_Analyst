@@ -32,6 +32,7 @@ import {
   type Message,
 } from "@/app/studio/ui";
 import { DraftImport } from "./DraftImport";
+import { rewriteFor } from "@/app/lib/projectRewrites";
 
 // Kept here rather than imported from app/lib/projects, which is server code.
 const TRACK_OPTIONS: { value: Track; label: string }[] = [
@@ -209,6 +210,31 @@ export function ProjectWriter() {
     setBusy(null);
   };
 
+  // A prepared second version of this study, if there is one. Loading it only
+  // fills the editor; nothing reaches the site until Save or Update.
+  const rewrite = id ? rewriteFor(head.short) : undefined;
+  const loadRewrite = () => {
+    if (!rewrite) return;
+    if (!window.confirm(
+      "Replace what is in the editor with the prepared rewrite? Nothing is saved until you press " +
+      (published ? "Update" : "Save") + ". To go back, leave without saving."
+    )) return;
+    setHead((h) => ({
+      ...h,
+      title: rewrite.title, kicker: rewrite.kicker, claim: rewrite.claim, method: rewrite.method,
+      facts: rewrite.facts.join("\n"), made: rewrite.made, sheets: rewrite.sheets,
+      mark: h.mark || rewrite.mark || "",
+    }));
+    setBlocks(rewrite.blocks);
+    setEditorKey((k) => k + 1);
+    setMessage({
+      tone: "done",
+      text: published
+        ? "Rewrite loaded into the editor. The site still shows the old version until you press Update."
+        : "Rewrite loaded into the editor. Nothing is saved yet.",
+    });
+  };
+
   const setMade = (i: number, p: Partial<MadeRow>) =>
     set("made", head.made.map((m, k) => (k === i ? { ...m, ...p } : m)));
 
@@ -230,6 +256,15 @@ export function ProjectWriter() {
         }
       >
         <div className="space-y-4">
+          {rewrite && (
+            <div className="rounded-lg border border-border bg-bg-subtle p-4 flex flex-wrap items-center gap-3 justify-between">
+              <p className="text-[13px] text-fg-secondary max-w-prose">
+                A prepared rewrite of this study is ready: a warmer voice, screenshots and diagrams.
+                Loading it fills the editor only.
+              </p>
+              <Button onClick={loadRewrite}>Load the rewrite</Button>
+            </div>
+          )}
           <Field label="Kicker" hint="The small line above the title — “Spatial analysis · Bintaro”">
             <input value={head.kicker} onChange={(e) => set("kicker", e.target.value)} className={inputClass} />
           </Field>
