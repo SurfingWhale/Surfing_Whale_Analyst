@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Café break-even calculator</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;font:13px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#191919;background:#fff}
+.wrap{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:14px;padding:12px;min-height:100vh}
+@media (max-width:620px){.wrap{grid-template-columns:1fr}.out{order:-1}}
+h1{font-size:14px;margin:0 0 2px}
+.hint{color:#666;font-size:11.5px;margin:0 0 8px}
+.row{margin:0 0 7px}
+.row label{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.row label b{font-weight:600;white-space:nowrap}
+.row small{display:block;color:#888;font-size:10.5px;margin-top:-1px}
+input[type=range]{width:100%;margin:3px 0 0;accent-color:#257de0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.card{border:1px solid #e6e6e6;border-radius:8px;padding:7px 9px}
+.card span{display:block;color:#666;font-size:11px}
+.card strong{font-size:17px;line-height:1.2}
+.bad{color:#c4501b}.good{color:#00866b}
+#verdict{font-size:13px;margin:0 0 6px}
+svg{width:100%;height:auto;display:block}
+.note{color:#888;font-size:10.5px;margin-top:6px}
+button{font:inherit;font-size:11.5px;border:1px solid #d9d9d9;background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer}
+</style></head><body>
+<div class="wrap">
+  <div class="in">
+    <h1 id="t-title"></h1>
+    <p class="hint" id="t-hint"></p>
+    <div id="inputs"></div>
+    <button id="reset"></button>
+  </div>
+  <div class="out">
+    <div class="cards">
+      <div class="card"><span id="t-month"></span><strong id="o-month"></strong></div>
+      <div class="card"><span id="t-be"></span><strong id="o-be"></strong></div>
+      <div class="card"><span id="t-pay"></span><strong id="o-pay"></strong></div>
+    </div>
+    <p id="verdict"></p>
+    <svg id="chart" viewBox="0 0 520 250" role="img"></svg>
+    <p class="note" id="t-note"></p>
+  </div>
+</div>
+<script>
+const ID = new URLSearchParams(location.search).get('lang') === 'id';
+const T = ID ? {
+  title:'Kalkulator balik modal kafe',
+  hint:'Geser angkanya. Isian awal adalah contoh, bukan data satu kafe tertentu.',
+  month:'Untung per bulan (setelah ramai)', be:'Cangkir per hari agar impas', pay:'Modal kembali dalam',
+  reset:'Kembalikan contoh awal',
+  note:'Model sederhana: 30 hari buka per bulan, tanpa pajak, cicilan, atau kenaikan harga. Garis biru = uang yang sudah kembali dibanding modal bangun. Area oranye = kas cadangan habis.',
+  never:'tidak pernah', years:n=>fmtN(n,1)+' tahun', cups:'cangkir',
+  axisY:'Juta rupiah', axisX:'Bulan sejak buka',
+  vGood:(m)=>`Dengan angka ini, modal kembali di bulan ke-${m}.`,
+  vSlow:'Kafe ini untung tiap bulan, tetapi modal belum kembali dalam 5 tahun.',
+  vLoss:'Dengan angka ini, kafe rugi setiap bulan bahkan saat sudah ramai.',
+  vCash:(m)=>` Kas cadangan habis di bulan ke-${m}: di sinilah usaha kecil biasanya tutup.`,
+  f:[['build','Modal bangun','Contoh. Satu gerai Fore: sekitar 2 miliar rupiah',' juta'],
+     ['cups','Cangkir terjual per hari','Asumsi TOFFIN 2019: 200',''],
+     ['price','Harga rata-rata per cangkir','Asumsi TOFFIN 2019: 22.500 rupiah',' rupiah'],
+     ['ingr','Biaya bahan dan kemasan','Fore 2023 sampai 2024: sekitar 38% dari penjualan','%'],
+     ['rent','Sewa per bulan','Contoh',' juta'],
+     ['staff','Gaji staf per bulan','Contoh',' juta'],
+     ['other','Listrik, aplikasi, lain-lain per bulan','Contoh',' juta'],
+     ['ramp','Penjualan di bulan pertama','Naik bertahap sampai penuh di bulan ke-12','%'],
+     ['reserve','Kas cadangan saat buka','Contoh',' juta']]
+} : {
+  title:'Café break-even calculator',
+  hint:'Move the sliders. The starting values are examples, not one real café.',
+  month:'Profit per month (once busy)', be:'Cups a day to break even', pay:'Money back in',
+  reset:'Reset the example',
+  note:'Simple model: open 30 days a month, no tax, loan payments or price rises. Blue line = money earned back against the build cost. Orange area = the cash reserve has run out.',
+  never:'never', years:n=>fmtN(n,1)+' years', cups:'cups',
+  axisY:'Million rupiah', axisX:'Months since opening',
+  vGood:(m)=>`With these numbers, the café earns back what it cost in month ${m}.`,
+  vSlow:'This café makes money every month, but not enough to earn back its build cost within five years.',
+  vLoss:'With these numbers, the café loses money every month, even once it is busy.',
+  vCash:(m)=>` The cash reserve runs out in month ${m}: this is where small businesses usually close.`,
+  f:[['build','Cost to build and fit out','Example. One Fore outlet: about 2 billion rupiah',' million'],
+     ['cups','Cups sold per day','TOFFIN’s 2019 assumption: 200',''],
+     ['price','Average price per cup','TOFFIN’s 2019 assumption: 22,500 rupiah',' rupiah'],
+     ['ingr','Ingredients and cups','Fore, 2023 to 2024: about 38% of sales','%'],
+     ['rent','Rent per month','Example',' million'],
+     ['staff','Staff pay per month','Example',' million'],
+     ['other','Power, apps, everything else per month','Example',' million'],
+     ['ramp','Sales in the first month','Rising steadily to full by month 12','%'],
+     ['reserve','Cash reserve on opening day','Example',' million']]
+};
+const RANGE={build:[50,3000,25,500],cups:[20,800,5,200],price:[8000,60000,500,22500],ingr:[20,60,1,38],
+  rent:[0,80,1,15],staff:[0,120,1,25],other:[0,60,1,10],ramp:[20,100,5,50],reserve:[0,1000,10,150]};
+const loc=ID?'id-ID':'en-GB';
+function fmtN(v,d=0){return v.toLocaleString(loc,{minimumFractionDigits:d,maximumFractionDigits:d})}
+const S={};
+const box=document.getElementById('inputs');
+T.f.forEach(([k,label,src,unit])=>{
+  const [mn,mx,st,df]=RANGE[k]; S[k]=df;
+  const d=document.createElement('div'); d.className='row';
+  d.innerHTML=`<label for="i-${k}">${label}<b id="v-${k}"></b></label><input id="i-${k}" type="range" min="${mn}" max="${mx}" step="${st}" value="${df}"><small>${src}</small>`;
+  box.appendChild(d);
+  const inp=d.querySelector('input');
+  const show=()=>{document.getElementById('v-'+k).textContent=fmtN(S[k])+unit};
+  inp.addEventListener('input',()=>{S[k]=+inp.value;show();run()});
+  show();
+});
+['title','hint','month','be','pay','note'].forEach(k=>{const e=document.getElementById('t-'+k);if(e)e.textContent=T[k]});
+document.getElementById('reset').textContent=T.reset;
+document.getElementById('reset').onclick=()=>{T.f.forEach(([k,,,unit])=>{S[k]=RANGE[k][3];document.getElementById('i-'+k).value=S[k];document.getElementById('v-'+k).textContent=fmtN(S[k])+unit});run()};
+function money(m){return (ID?'':'')+fmtN(m,1)+(ID?' juta':' million')}
+function run(){
+  const fixed=S.rent+S.staff+S.other;
+  const fullRev=S.cups*S.price*30/1e6;
+  const margin=1-S.ingr/100;
+  const steady=fullRev*margin-fixed;
+  const beCups=fixed/(30*S.price*margin/1e6);
+  let back=-S.build, cash=S.reserve, pay=null, out=null; const pts=[[0,back]], cashPts=[[0,cash]];
+  for(let m=1;m<=60;m++){
+    const f=m>=12?1:(S.ramp/100)+(1-S.ramp/100)*(m-1)/11;
+    const p=fullRev*f*margin-fixed;
+    back+=p; cash+=p; pts.push([m,back]); cashPts.push([m,cash]);
+    if(pay===null&&back>=0)pay=m;
+    if(out===null&&cash<0)out=m;
+  }
+  const mo=document.getElementById('o-month');
+  mo.textContent=money(steady); mo.className=steady<0?'bad':'good';
+  document.getElementById('o-be').textContent=fmtN(Math.ceil(beCups))+' '+T.cups;
+  const py=document.getElementById('o-pay');
+  py.textContent=pay?T.years(pay/12):(steady>0?T.years(S.build/steady+0.5):T.never);
+  py.className=pay?'good':'bad';
+  let v=steady<=0?T.vLoss:(pay?T.vGood(pay):T.vSlow);
+  if(out)v+=T.vCash(out);
+  document.getElementById('verdict').textContent=v;
+  draw(pts,out);
+}
+function draw(pts,out){
+  const W=520,H=250,L=52,R=10,Tp=10,B=34;
+  const ys=pts.map(p=>p[1]); let lo=Math.min(0,...ys), hi=Math.max(0,...ys);
+  const pad=(hi-lo)*0.08||10; lo-=pad; hi+=pad;
+  const x=m=>L+(W-L-R)*m/60, y=v=>Tp+(H-Tp-B)*(hi-v)/(hi-lo);
+  const step=niceStep((hi-lo)/5);
+  let g='';
+  if(out)g+=`<rect x="${x(out-1)}" y="${Tp}" width="${x(60)-x(out-1)}" height="${H-Tp-B}" fill="#f47230" opacity=".12"/>`;
+  for(let t=Math.ceil(lo/step)*step;t<=hi;t+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="${t===0?'#191919':'#ececec'}" stroke-width="${t===0?1:1}"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="10.5" fill="#666">${fmtN(t)}</text>`}
+  for(let m=0;m<=60;m+=12)g+=`<text x="${x(m)}" y="${H-B+15}" text-anchor="middle" font-size="10.5" fill="#666">${m}</text>`;
+  g+=`<text x="${(L+W-R)/2}" y="${H-3}" text-anchor="middle" font-size="10.5" fill="#666">${T.axisX}</text>`;
+  g+=`<text x="12" y="${(Tp+H-B)/2}" text-anchor="middle" font-size="10.5" fill="#666" transform="rotate(-90 12 ${(Tp+H-B)/2})">${T.axisY}</text>`;
+  g+=`<polyline fill="none" stroke="#257de0" stroke-width="2.5" points="${pts.map(p=>x(p[0])+','+y(p[1])).join(' ')}"/>`;
+  document.getElementById('chart').innerHTML=g;
+}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const n=r/p;return (n<1.5?1:n<3?2:n<7?5:10)*p}
+run();
+</script></body></html>
