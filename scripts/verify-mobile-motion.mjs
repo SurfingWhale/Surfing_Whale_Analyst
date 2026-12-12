@@ -13,12 +13,12 @@
 //   E  the plate moves with the scroll (where scroll timelines exist)
 //   F  with reduced motion, the plate is still
 //   G  the work stage's live row follows the scroll and steps forward
-//   H  on a phone the folders are a deck, not a column: the section is under
-//      2,000px — three shelves, each a deck (stacked, it was 2,740 for two
-//      groups and 2,868+ for three) — and the deck scrolls sideways
-//   I  swiping brings the next folder to the front, opens it, and the
-//      counter says where you are
-//   J  the → button does the same without a swipe
+//   H  on a phone the folders sit two to a row, four to a track at first,
+//      and the section stays under 2,000px (stacked, it was 2,740 for two
+//      groups and 2,868+ for three)
+//   I  the shelf on screen has its folders open, so the maps show
+//   J  "show all" brings the rest of a long track in
+//   N  on a phone the index shows one track at a time, picked from tabs
 //   K  on a desktop the folders are still a grid, side by side
 //   L  prose inks in as it rises: the words of a paragraph low on the screen
 //      are faint, the same words higher up are full ink, and the sentence
@@ -28,7 +28,7 @@
 // Proved against the bug: with CaseFolder no longer observing the folder
 // (io.observe removed), A fails; with the plate's height back at 46svh, D fails; with
 // the scroll-driven animation removed, E fails; with the rail's phone
-// classes taken out (folders stacked again), H, I and J fail; with the ink
+// classes taken out (folders stacked again), H fails; with the ink
 // animation removed, L fails.
 import { chromium } from 'playwright';
 
@@ -114,41 +114,48 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   check('   nothing scrolls sideways', over <= 0, `${over}px`);
 
-  console.log('-- H, I, J. the folder deck --');
+  console.log('-- H, I, J. the folder shelf --');
   const sec = await p.evaluate(() => Math.round(document.querySelector('#project').closest('section').getBoundingClientRect().height));
   check('H  the folders section is under 2,000px', sec < 2000, `${sec}px`);
-  const deck = await p.evaluate(() => {
-    const r = document.querySelectorAll('[data-folder-rail]')[1];
-    return r ? { wide: r.scrollWidth > r.clientWidth + 50, n: r.children.length } : null;
+  const shelf = () => p.evaluate(() => {
+    const r = document.querySelectorAll('[data-folder-rail]')[0];
+    const cards = [...r.children].filter((c) => c.getClientRects().length > 0);
+    const rs = cards.map((c) => c.getBoundingClientRect());
+    return {
+      total: r.children.length,
+      shown: cards.length,
+      twoUp: rs.length >= 2 && Math.abs(rs[0].top - rs[1].top) < 2 && rs[1].left > rs[0].right,
+      open: cards.filter((c) => c.querySelector('[data-folder-open]')).length,
+    };
   });
-  check('H  the deck scrolls sideways', !!deck && deck.wide, JSON.stringify(deck));
-  await centre(p, '[data-folder-rail]', 1);
-  await p.waitForTimeout(800);
-  const state = () => p.evaluate(() => {
-    const r = document.querySelectorAll('[data-folder-rail]')[1];
-    const cards = [...r.children];
-    const front = cards.findIndex((c) => c.hasAttribute('data-front'));
-    const open = front >= 0 && cards[front].querySelector('[data-folder-open]') !== null;
-    const count = r.parentElement.querySelector('.font-mono')?.textContent.trim();
-    return { front, open, count };
-  });
-  const s0 = await state();
-  check('I  the first folder is in front, and open', s0.front === 0 && s0.open, JSON.stringify(s0));
-  await p.evaluate(() => {
-    const r = document.querySelectorAll('[data-folder-rail]')[1];
-    r.scrollTo({ left: r.children[1].offsetLeft - (r.clientWidth - r.children[1].clientWidth) / 2 });
-  });
+  await centre(p, '[data-folder-rail]', 0);
   await p.waitForTimeout(900);
-  const s1 = await state();
-  check('I  a swipe brings the second to the front, open', s1.front === 1 && s1.open, JSON.stringify(s1));
-  check('I  the counter says 02', /^02 \//.test(s1.count ?? ''), String(s1.count));
-  const next = p.getByRole('button', { name: 'Next case study' }).nth(1);
-  await next.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await p.waitForTimeout(300);
-  await next.click();
-  await p.waitForTimeout(1200);
-  const s2 = await state();
-  check('J  → brings the third to the front', s2.front === 2 && /^03 \//.test(s2.count ?? ''), JSON.stringify(s2));
+  const h0 = await shelf();
+  check('H  two folders to a row', h0.twoUp, JSON.stringify(h0));
+  check('H  at most four shown at first', h0.shown === Math.min(4, h0.total), JSON.stringify(h0));
+  check('I  the shelf on screen has its folders open', h0.open === h0.shown, JSON.stringify(h0));
+  if (h0.total > 4) {
+    await p.locator('[data-folder-more]').first().click();
+    await p.waitForTimeout(600);
+    const h1 = await shelf();
+    check('J  show all brings in the rest', h1.shown === h1.total, JSON.stringify(h1));
+  }
+
+  console.log('-- N. the index, one track at a time --');
+  const tabs = await p.locator('[data-stage-tab]').count();
+  if (tabs > 1) {
+    const visible = () => p.evaluate(() =>
+      [...document.querySelectorAll('[data-stage-row]')].filter((r) => r.getClientRects().length > 0).length);
+    const before = await visible();
+    const all = await p.locator('[data-stage-row]').count();
+    check('N  fewer rows than the whole index', before < all, `${before} of ${all}`);
+    await p.locator('[data-stage-tab]').nth(1).click();
+    await p.waitForTimeout(400);
+    const after = await visible();
+    const sel = await p.locator('[data-stage-tab]').nth(1).getAttribute('aria-selected');
+    check('N  a tab switches the track', sel === 'true' && after > 0, `${sel} ${after}`);
+  }
+
   console.log('-- L. ink --');
   const ink = async (offset) => {
     await p.evaluate((o) => {
@@ -177,7 +184,7 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
     high.text);
 
   const over2 = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  check('   the deck does not make the page scroll sideways', over2 <= 0, `${over2}px`);
+  check('   the shelf does not make the page scroll sideways', over2 <= 0, `${over2}px`);
   await ctx.close();
 }
 

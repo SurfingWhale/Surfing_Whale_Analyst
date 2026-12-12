@@ -34,6 +34,7 @@ export function CaseFolder({
   sheets = DEFAULT_SHEETS,
   forceOpen,
   mark,
+  compact = false,
 }: {
   /** Where the folder leads. Omit when `onActivate` opens something in place. */
   href?: string;
@@ -49,6 +50,9 @@ export function CaseFolder({
   forceOpen?: boolean;
   /** The project's own icon, beside its title on the flap. */
   mark?: string;
+  /** Set by a FolderRail on a phone, where folders sit two to a row at about
+   *  165px wide: the label tightens so the title still gets two lines. */
+  compact?: boolean;
 }) {
   // Hover drives this on desktop, where a click can go straight through to
   // the case study because the folder has already been seen open.
@@ -200,25 +204,38 @@ export function CaseFolder({
             transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)]
             dark:from-[#2d2d2d]/90 dark:to-[#1d1d1d]/84"
         >
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4">
-            {mark && (
-              // Decorative: the title beside it says the name.
+          <div
+            className={`absolute inset-x-0 bottom-0 flex items-end justify-between ${
+              compact ? "gap-2 p-3" : "gap-4 p-4"
+            }`}
+          >
+            {mark && !compact && (
+              // Decorative: the title beside it says the name. Left off a
+              // compact folder, where 28px of icon is a fifth of the width.
               // eslint-disable-next-line @next/next/no-img-element
               <img src={mark} alt="" aria-hidden="true" width={28} height={28}
                 className="flex-none self-start w-7 h-7 rounded-[7px] object-cover shadow-[0_0_0_1px_rgba(0,0,0,0.06)]" />
             )}
             <div className="min-w-0 flex-1">
-              <strong className="block line-clamp-2 text-[13px] font-medium leading-[1.6] tracking-[-0.02em] text-fg">
+              <strong
+                className={`block line-clamp-2 font-medium tracking-[-0.02em] text-fg ${
+                  compact ? "text-[12px] leading-[1.4]" : "text-[13px] leading-[1.6]"
+                }`}
+              >
                 {title}
               </strong>
-              <span className="block line-clamp-2 text-[11px] leading-[1.6] text-fg-body">
+              <span
+                className={`block text-fg-body ${
+                  compact ? "line-clamp-1 mt-0.5 text-[10.5px] leading-[1.5]" : "line-clamp-2 text-[11px] leading-[1.6]"
+                }`}
+              >
                 {subtitle}
               </span>
             </div>
             <svg
               viewBox="0 0 16 16"
               aria-hidden="true"
-              className={`flex-none w-4 h-4 fill-none stroke-current stroke-[1.5] [stroke-linecap:round] [stroke-linejoin:round]
+              className={`flex-none ${compact ? "w-3.5 h-3.5" : "w-4 h-4"} fill-none stroke-current stroke-[1.5] [stroke-linecap:round] [stroke-linejoin:round]
                 transition-[transform,color] duration-300 motion-reduce:transition-none
                 group-hover:translate-x-px group-hover:-translate-y-px group-hover:text-fg
                 ${peeking ? "text-fg translate-x-0.5" : "text-fg-muted"}`}
