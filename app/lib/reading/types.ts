@@ -119,6 +119,8 @@ export interface ReadingExtras {
   title?: Record<string, string>;
   /** Keyed by picture URL: a scrolling story told right after the picture. */
   story?: Record<string, Story>;
+  /** Keyed by picture URL: an interactive view after the picture (viz.ts). */
+  viz?: Record<string, Viz>;
   /** How sure the study is of its findings, in three tiers, and the cheapest
    *  test that would prove it wrong (after the padel study). Shown after the
    *  study's stance, before its limits. */
@@ -189,3 +191,21 @@ export interface Story {
   views: StoryView[];
   steps: StoryStep[];
 }
+
+// ── Viz: a heavier interactive view hung after a picture. Its data lives in
+// app/lib/reading/viz/, and anything big (a WebGL map) loads only when the
+// reader asks for it, so the page itself stays light on a phone.
+
+/** Power plants as columns on Indonesia: a light 2.5D drawing first, a 3D
+ *  map (MapLibre) on request. */
+export interface PlantsViz {
+  kind: "plants";
+  /** The point of the view, said as a sentence. */
+  title: string;
+  /** What it shows and where the data came from. */
+  caption: string;
+  /** Read by a screen reader in place of the drawing. */
+  alt: string;
+}
+
+export type Viz = PlantsViz;

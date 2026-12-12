@@ -11,6 +11,7 @@ import type { ReadingConfig, ReadingExtras } from "./types";
 import { KOREA_TFR, NYC_MARATHON, RUPIAH_2000 } from "./data";
 import { INK } from "./format";
 import { GUESSES } from "./guesses";
+import { VIZ } from "./viz";
 import { STORIES_1 } from "./stories/batch1";
 import { STORIES_2 } from "./stories/batch2";
 import { STORIES_3 } from "./stories/batch3";
@@ -343,6 +344,8 @@ export const READING: Record<string, ReadingConfig> = (() => {
 
 /** The extras for one copy of a study. None for a language not written. */
 export function readingFor(slug: string, lang: Lang): ReadingExtras | undefined {
-  return READING[slug]?.[lang];
+  const base = READING[slug]?.[lang];
+  const viz = VIZ[slug]?.[lang]?.viz;
+  return viz ? { ...base, viz } : base;
 }
 

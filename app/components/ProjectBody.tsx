@@ -19,6 +19,11 @@ import { LineChart } from "@/app/components/reading/LineChart";
 import { Scrolly } from "@/app/components/reading/Scrolly";
 import { Story } from "@/app/components/reading/Story";
 import { HowSure } from "@/app/components/reading/HowSure";
+import dynamic from "next/dynamic";
+
+// Heavier interactive views are their own chunks, loaded only by the
+// studies that use them.
+const PlantsViz = dynamic(() => import("@/app/components/reading/PlantsViz").then((m) => m.PlantsViz));
 
 type Run = Block | { list: "bullet" | "number"; items: Block[] };
 
@@ -103,6 +108,7 @@ function Picture({ block, lang, extras }: { block: Block; lang?: Lang; extras?: 
   const stat = extras?.stat?.[url];
   const pull = extras?.pull?.[url];
   const story = extras?.story?.[url];
+  const viz = extras?.viz?.[url];
   let figure: React.ReactNode = scrolly ? (
     <Scrolly spec={scrolly} lang={l} />
   ) : chart ? (
@@ -125,6 +131,7 @@ function Picture({ block, lang, extras }: { block: Block; lang?: Lang; extras?: 
       {stat && <BigStat stat={stat} />}
       {pull && <PullQuote text={pull} />}
       {story && <Story spec={story} lang={l} />}
+      {viz?.kind === "plants" && <PlantsViz spec={viz} lang={l} />}
     </>
   );
 }
