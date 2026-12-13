@@ -182,7 +182,7 @@ export function ArticleOpener({ scene, credit }: { scene: OpenerScene; credit: R
           </motion.div>
         )}
 
-        <motion.div className={`${s.cut} ${s[side]}`} style={{ y: cutY, rotate: cutRot, aspectRatio: `${scene.cut.w} / ${scene.cut.h}`, transformOrigin: "50% 100%" }}>
+        <motion.div className={`${s.cut} ${s[side]}`} style={{ y: cutY, rotate: cutRot, aspectRatio: `${scene.cut.w} / ${scene.cut.h}`, transformOrigin: "50% 100%", ...(scene.cut.w / scene.cut.h < 0.4 ? { [side]: "14%" } : {}) }}>
           <motion.div style={{ x: cutX, y: cutLy, height: "100%" }}>
           <div className={moving ? s.arrive : ""} style={{ height: "100%" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
