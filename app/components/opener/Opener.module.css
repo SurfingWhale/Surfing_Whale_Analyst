@@ -1,0 +1,217 @@
+/* app/components/opener/Opener.module.css
+   The opening picture of a study. Every moving layer moves by transform only,
+   so a phone composites it and never repaints the photo while scrolling. */
+
+.wrap {
+  margin: 0 0 2.5rem;
+}
+
+@media (min-width: 66rem) {
+  .wrap {
+    padding-inline: 1.5rem;
+  }
+}
+
+.stage {
+  position: relative;
+  height: min(112vw, 440px);
+  overflow: hidden;
+  contain: paint;
+  isolation: isolate;
+  background: var(--o-paper);
+}
+
+@media (min-width: 40rem) {
+  .stage {
+    height: clamp(420px, 62vh, 560px);
+  }
+}
+
+@media (min-width: 66rem) {
+  .stage {
+    height: clamp(460px, 70vh, 720px);
+    border-radius: 4px;
+  }
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* The photo prints in two inks: grey multiplied on the paper gives the dark
+   ink as black, and the screen layer above lifts that black to the ink. */
+.photo {
+  position: absolute;
+  inset: -14% -4%;
+  width: 108%;
+  height: 128%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+  opacity: 0.92;
+}
+
+.inkLift {
+  position: absolute;
+  inset: 0;
+  background: var(--o-ink);
+  mix-blend-mode: screen;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Halftone dots, like a newspaper print. Static. */
+.dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.55) 0.9px, transparent 1.3px);
+  background-size: 5px 5px;
+  mix-blend-mode: multiply;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+/* The paper fades into the photo toward the clipping's side. */
+.fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.shape {
+  position: absolute;
+  pointer-events: none;
+}
+
+.cut {
+  position: absolute;
+  bottom: 0;
+  height: 86%;
+  max-width: 78%;
+  display: flex;
+  align-items: flex-end;
+}
+
+@media (min-width: 40rem) {
+  .cut {
+    height: 92%;
+    max-width: 58%;
+  }
+}
+
+.cut img,
+.cut2 img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.left { left: 3%; }
+.right { right: 3%; }
+.center { left: 50%; translate: -50% 0; }
+
+.cut2 {
+  position: absolute;
+  bottom: 6%;
+  height: 46%;
+  max-width: 40%;
+  display: flex;
+  align-items: flex-end;
+}
+
+@media (max-width: 39.99rem) {
+  .cut2 {
+    height: 36%;
+  }
+}
+
+.tag {
+  position: absolute;
+  top: 9%;
+  padding: 0.35rem 0.8rem 0.3rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--o-ink);
+  background: rgba(255, 252, 244, 0.82);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 6px 14px -8px rgba(0, 0, 0, 0.45);
+  rotate: -3deg;
+  pointer-events: none;
+}
+
+@media (min-width: 40rem) {
+  .tag { font-size: 14px; }
+}
+
+/* A torn bottom edge in the page's own colour, so the picture ends like
+   paper and not like a box. */
+.tear {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 18px;
+  color: var(--bg);
+  pointer-events: none;
+}
+
+@media (min-width: 66rem) {
+  .tear { display: none; }
+}
+
+.credit {
+  margin-top: 0.6rem;
+  padding-inline: 1.5rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+@media (min-width: 66rem) {
+  .credit { padding-inline: 0; }
+}
+
+.credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 2px;
+}
+
+/* The clippings arrive once, with no JavaScript needed: pasted down from a
+   little above and turned, then still. Skipped for reduced motion. */
+@keyframes settle {
+  from { opacity: 0; transform: translate3d(0, 9%, 0) rotate(-3deg) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes settle2 {
+  from { opacity: 0; transform: translate3d(0, 14%, 0) rotate(4deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes grow {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes drift {
+  from { transform: scale(1.1); }
+  to { transform: none; }
+}
+
+.arrive { animation: settle 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both; }
+.arrive2 { animation: settle2 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both; }
+.arriveShape { animation: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.arrivePhoto { animation: drift 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .arrive, .arrive2, .arriveShape, .arrivePhoto { animation: none; }
+  .layer { will-change: auto; }
+}

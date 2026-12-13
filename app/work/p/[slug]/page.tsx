@@ -29,6 +29,7 @@ import { Only } from "@/app/components/Lang";
 import type { Lang } from "@/app/lib/ui-text";
 import { guessWrittenLang } from "@/app/lib/projects";
 import { WritingLangNote } from "@/app/components/WritingLangNote";
+import { StudyOpener } from "@/app/components/opener/StudyOpener";
 import { preparedTranslationFor, preparedVersionFor } from "@/app/lib/projectTranslations";
 
 // Rendered per request. With the access gate on, what a visitor sees depends
@@ -229,6 +230,7 @@ export default async function ProjectPage({ params }: Params) {
       <WritingLangNote written={versions.map((v) => v.lang)} />
 
       <article className="py-16">
+        <StudyOpener slug={slug} />
         {versions.length === 1
           ? study(versions[0])
           : versions.map((v) => <Only key={v.lang} lang={v.lang}>{study(v)}</Only>)}
