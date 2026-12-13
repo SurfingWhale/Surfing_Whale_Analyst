@@ -60,6 +60,7 @@ import { SITE } from "@/app/lib/site";
 import { ShareRow } from "@/app/components/ShareRow";
 import { ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
 import { Only } from "@/app/components/Lang";
+import { SalesPalGeoDemo } from "@/app/components/salespal/SalesPalGeoDemo";
 
 const TITLE = "The CRM opens with a form. This one opens with today.";
 const DESCRIPTION =
@@ -397,6 +398,7 @@ export default function SalesPalPage() {
             alt="The lead map: twelve leads plotted as dots, potential score along the bottom from 60 to 100 and deal value up the side from Rp 10 jt to Rp 25 jt, with the four quadrants labelled and counted. One dot is selected and shows a card reading 'Kedai Senja, 83 skor, Rp 12,5 jt' with buttons to open the lead or to chat. Beside it, a 'Kejar sekarang' list of the three leads in that quadrant."
             caption="The table above, drawn. Both axes are labelled with their real units, the quadrants carry their counts, and selecting a point gives the lead rather than a tooltip — the chart is a way into the record, not a picture of one."
           />
+          <SalesPalGeoDemo lang="en" />
         </ReadSection>
 
         <ReadSection number="03" title="A score that can be argued with">
@@ -898,6 +900,7 @@ export default function SalesPalPage() {
             alt="Peta lead: dua belas lead sebagai titik, skor potensi di sumbu bawah dari 60 sampai 100 dan nilai deal di sumbu samping dari Rp 10 jt sampai Rp 25 jt, dengan empat kuadran berlabel dan jumlahnya. Satu titik dipilih dan menampilkan kartu 'Kedai Senja, 83 skor, Rp 12,5 jt' dengan tombol untuk membuka lead atau chat. Di sampingnya, daftar 'Kejar sekarang' berisi tiga lead di kuadran itu."
             caption="Tabel di atas, dalam bentuk gambar. Kedua sumbu diberi label dengan satuan aslinya, kuadrannya memuat jumlahnya, dan memilih sebuah titik membuka lead-nya, bukan tooltip. Grafiknya adalah pintu masuk ke catatan, bukan sekadar gambar dari catatan."
           />
+          <SalesPalGeoDemo lang="id" />
         </ReadSection>
 
         <ReadSection number="03" title="Skor yang bisa dibantah">

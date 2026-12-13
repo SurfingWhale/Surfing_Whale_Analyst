@@ -272,7 +272,23 @@ export interface FadeViz {
   steps: FadeStep[];
 }
 
-export type Viz = PlantsViz | BomberViz | FadeViz;
+/** A map that carries a study's point by place: a light flat drawing with a
+ *  small illustration first, a tilted 3D map (MapLibre) only on a tap. Its
+ *  data lives in app/lib/reading/viz/storymaps/, one file per map, loaded
+ *  only by the study that shows it. */
+export type StoryMapId = "hospital" | "green" | "bluezone" | "cappuccino" | "measles";
+export interface StoryMapViz {
+  kind: "map";
+  map: StoryMapId;
+  /** The point of the map, said as a sentence. */
+  title: string;
+  /** What it shows, where the data came from and what is left out. */
+  caption: string;
+  /** Read by a screen reader in place of the map, with its numbers. */
+  alt: string;
+}
+
+export type Viz = PlantsViz | BomberViz | FadeViz | StoryMapViz;
 
 // ── Scene: a small illustration the reader plays with, drawn before a
 // picture to carry the study's central idea (after the "bomber with bullet

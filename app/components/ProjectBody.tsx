@@ -28,6 +28,7 @@ const PlantsViz = dynamic(() => import("@/app/components/reading/PlantsViz").the
 const BomberViz = dynamic(() => import("@/app/components/reading/SurvivorViz").then((m) => m.BomberViz));
 const FadeViz = dynamic(() => import("@/app/components/reading/SurvivorViz").then((m) => m.FadeViz));
 const Scene = dynamic(() => import("@/app/components/reading/Scene").then((m) => m.Scene));
+const StoryMap = dynamic(() => import("@/app/components/reading/StoryMap").then((m) => m.StoryMap));
 
 type Run = Block | { list: "bullet" | "number"; items: Block[] };
 
@@ -144,6 +145,7 @@ function Picture({ block, lang, extras }: { block: Block; lang?: Lang; extras?: 
       {pull && <Rise><PullQuote text={pull} /></Rise>}
       {story && <Story spec={story} lang={l} />}
       {viz?.kind === "plants" && <PlantsViz spec={viz} lang={l} />}
+      {viz?.kind === "map" && <StoryMap spec={viz} lang={l} />}
     </>
   );
 }
@@ -221,6 +223,7 @@ function afterFor(text: string | undefined, extras?: ReadingExtras) {
 function ViewOf({ viz, lang }: { viz: Viz; lang: Lang }) {
   if (viz.kind === "bomber") return <BomberViz spec={viz} lang={lang} />;
   if (viz.kind === "fade") return <FadeViz spec={viz} lang={lang} />;
+  if (viz.kind === "map") return <StoryMap spec={viz} lang={lang} />;
   return <PlantsViz spec={viz} lang={lang} />;
 }
 
