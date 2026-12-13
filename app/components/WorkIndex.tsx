@@ -43,6 +43,8 @@ export interface WorkRow {
   short?: string;
   /** Which cluster this belongs to. Rows keep their order inside it. */
   group: string;
+  /** True for an app rather than a data study; the search's Apps chip. */
+  app?: boolean;
   /** The study's own picture for the stage's visual layer, if it has one. */
   visual?: string;
   image?: string;

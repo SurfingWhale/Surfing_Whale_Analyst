@@ -42,6 +42,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { WorkRow } from "./WorkIndex";
 import { thumb } from "@/app/lib/thumb";
 import { useLang } from "./useLang";
+import { TOPICS, inTopic } from "@/app/lib/topics";
+
+/** Lower case, accents off, so "Peta" finds "peta" and "Café" finds "cafe". */
+const fold = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 const BATCH = 5;
 // Long enough to read as "loading the next five", short enough not to be a wait.
@@ -78,6 +82,57 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
     return !!el && el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== "visible";
   };
   const shown = rows[active] ?? rows[0];
+
+  // SEARCH. With fifty-odd studies, five at a time and a rail still leave a
+  // reader hunting for the one they remember. The box sits above the list
+  // (always in view: on a phone only the list scrolls, on a wide screen it is
+  // sticky), filters as you type across every track, and matches the full
+  // title, the short name, the method line and the topic names in both
+  // languages, every word required. The topic chips stand in for the track
+  // tabs while it is open, so it costs the half-screen block no height.
+  const [q, setQ] = useState("");
+  const [topic, setTopic] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const hay = useMemo(
+    () =>
+      rows.map((r) => {
+        const text = `${r.title} ${r.short ?? ""} ${r.method}`;
+        const names = TOPICS.filter((t) => inTopic(t, text, !!r.app)).map((t) => `${t.en} ${t.id}`);
+        return fold(`${text} ${r.group} ${names.join(" ")}`);
+      }),
+    [rows]
+  );
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  const searching = words.length > 0 || topic !== null;
+  const hits = useMemo(() => {
+    const out = new Set<number>();
+    if (!searching) return out;
+    const t = TOPICS.find((x) => x.key === topic);
+    rows.forEach((r, i) => {
+      if (t && !inTopic(t, `${r.title} ${r.short ?? ""} ${r.method}`, !!r.app)) return;
+      if (words.every((w) => hay[i].includes(w))) out.add(i);
+    });
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, topic, hay, rows]);
+  const firstHit = searching ? Array.from(hits)[0] : undefined;
+  useEffect(() => {
+    if (firstHit !== undefined) setActive(firstHit);
+    paneRef.current?.scrollTo({ top: 0 });
+  }, [q, topic, firstHit]);
+  const clear = () => {
+    setQ("");
+    setTopic(null);
+    // Back to the top of the track the reader had picked.
+    const first = groups.find((g) => g.name === tab)?.items[0]?.i;
+    if (first !== undefined) setActive(first);
+  };
+  // Only the topics some study actually sits under.
+  const topics = useMemo(
+    () => TOPICS.filter((t) => rows.some((r) => inTopic(t, `${r.title} ${r.short ?? ""} ${r.method}`, !!r.app))),
+    [rows]
+  );
 
   // WHAT HOVER DOES ON A PHONE: nothing. `active` moves on mouseenter and on
   // focus, and a tap on a <Link> navigates rather than focusing it, so on a
@@ -143,8 +198,9 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
       window.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
     };
-    // Again on a new tab or a new batch: the rows laid out are different ones.
-  }, [tab, limit]);
+    // Again on a new tab, a new batch or a new search: the rows laid out are
+    // different ones.
+  }, [tab, limit, q, topic]);
 
   const groups = useMemo(() => {
     const out: { name: string; items: { row: WorkRow; i: number }[] }[] = [];
@@ -352,9 +408,94 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
           </p>
         </div>
 
+        {/* The search box: above the list on every screen, sticky on a wide
+            one. 16px type, because iOS zooms into any field smaller than
+            that the moment it is tapped. */}
+        <div
+          role="search"
+          className="relative z-[3] mb-2.5 shrink-0 sm:sticky sm:top-16 sm:mb-4 min-[66rem]:max-w-[56rem]"
+        >
+          <label className="flex items-center gap-2 h-10 px-3.5 rounded-full bg-white/10 border border-white/15
+                            backdrop-blur-md focus-within:border-[var(--stage-accent)] focus-within:bg-white/[.14]
+                            transition-colors duration-200">
+            <svg aria-hidden="true" viewBox="0 0 20 20" className="w-4 h-4 shrink-0 text-white/60" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="8.5" cy="8.5" r="5.5" />
+              <path d="M13 13l4 4" strokeLinecap="round" />
+            </svg>
+            <input
+              ref={inputRef}
+              data-stage-search
+              type="search"
+              inputMode="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              spellCheck={false}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onFocus={() => setOpen(true)}
+              onBlur={() => setOpen(false)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") { clear(); inputRef.current?.blur(); }
+                if (e.key === "Enter") inputRef.current?.blur();
+              }}
+              aria-label={id ? "Cari studi" : "Search studies"}
+              placeholder={id ? `Cari ${rows.length} studi: judul, topik…` : `Search ${rows.length} studies: title, topic…`}
+              className="min-w-0 flex-1 bg-transparent text-[16px] sm:text-[15px] text-white placeholder:text-white/45
+                         outline-none [&::-webkit-search-cancel-button]:hidden"
+            />
+            {searching && (
+              <span className="shrink-0 font-mono tabular-nums text-[11px] text-white/55" aria-live="polite">
+                {hits.size}
+              </span>
+            )}
+            {searching && (
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={clear}
+                aria-label={id ? "Hapus pencarian" : "Clear search"}
+                className="shrink-0 -mr-1.5 grid place-items-center w-7 h-7 rounded-full text-white/70 active:bg-white/15 hover:bg-white/10"
+              >
+                ×
+              </button>
+            )}
+          </label>
+        </div>
+
+        {/* The topic chips, while the search is open or a topic is picked.
+            They take the tabs' place on a phone, so the block keeps its
+            height. */}
+        {(open || searching) && (
+          <div
+            data-stage-topics
+            className="-mx-6 px-6 mb-3 shrink-0 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
+                       sm:mb-5 sm:flex-wrap sm:mx-0 sm:px-0"
+          >
+            {topics.map((t) => {
+              const on = t.key === topic;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  aria-pressed={on}
+                  // Keep the field focused through a tap on a chip.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => setTopic(on ? null : t.key)}
+                  className={`shrink-0 h-9 px-3.5 rounded-full text-[12px] font-medium whitespace-nowrap transition-colors duration-200
+                              ${on
+                                ? "bg-[var(--stage-accent)] text-[#101418]"
+                                : "border border-white/20 text-white/75 active:bg-white/10 hover:bg-white/10"}`}
+                >
+                  {id ? t.id : t.en}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* The tracks, phone only. Each says how many it holds, so the
             reader knows the shape of the work before picking one. */}
-        {groups.length > 1 && (
+        {groups.length > 1 && !(open || searching) && (
           <div
             role="tablist"
             aria-label={label}
@@ -390,7 +531,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
         <div className="flex gap-2.5 sm:block max-sm:flex-1 max-sm:min-h-0">
         {/* The rail, phone only: a stop per five rows. Sticky, so it stays
             beside whichever part of the list is on screen. */}
-        {stops > 1 && (
+        {stops > 1 && !searching && (
           <div className="relative z-[1] sm:hidden w-6 shrink-0">
             <div
               ref={railRef}
@@ -463,7 +604,9 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
               <li
                 key={row.href}
                 className={
-                  row.group !== tab || (rank.get(i) ?? 0) >= limit ? "max-sm:hidden" : undefined
+                  searching
+                    ? hits.has(i) ? undefined : "hidden"
+                    : row.group !== tab || (rank.get(i) ?? 0) >= limit ? "max-sm:hidden" : undefined
                 }
               >
                 <Link
@@ -503,6 +646,11 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
                     <span className="text-[11px] sm:text-[13px] font-mono tabular-nums text-white/55 shrink-0">
                       &apos;{row.year}
                     </span>
+                    {searching && groups.length > 1 && (
+                      <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-white/45 shrink-0">
+                        {row.group}
+                      </span>
+                    )}
                     <span
                       aria-hidden="true"
                       className={`shrink-0 grid place-items-center w-5 h-5 sm:w-6 sm:h-6 rounded
@@ -529,7 +677,15 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
 
         {/* Phone only: skeleton rows while the next five arrive, then a
             plain line once the track has run out. */}
-        {left > 0 && (
+        {searching && hits.size === 0 && (
+          <div className="py-4 text-[13px] text-white/70">
+            <p>{id ? "Belum ada studi yang cocok." : "No study matches that yet."}</p>
+            <button type="button" onClick={clear} className="mt-2 underline underline-offset-2 text-white">
+              {id ? "Hapus pencarian" : "Clear the search"}
+            </button>
+          </div>
+        )}
+        {left > 0 && !searching && (
           <div ref={skelRef} data-stage-more aria-hidden="true" className="sm:hidden">
             {Array.from({ length: nextCount }).map((_, k) => (
               <div key={k} className="py-2">
@@ -548,7 +704,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
             </p>
           </div>
         )}
-        {left <= 0 && total > BATCH && (
+        {left <= 0 && total > BATCH && !searching && (
           <div className="sm:hidden mt-5 text-[12px] text-white/55">
             <p className="font-mono text-[11px] tabular-nums text-white/60">
               {id ? `Semua ${total} sudah tampil` : `All ${total} shown`}

@@ -26,6 +26,7 @@ function toRow(c: ShelfCard, group: string): WorkRow {
     year: c.year,
     method: c.method,
     group,
+    app: c.track === "apps",
     image: picture ?? c.backdrop,
     backdrop: c.backdrop ?? picture,
     alt: picture ? c.sheets[0]?.alt || c.title : undefined,

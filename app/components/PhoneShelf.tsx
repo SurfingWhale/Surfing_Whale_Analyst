@@ -24,39 +24,16 @@ import type { ShelfCard } from "@/app/lib/shelf";
 import { useLang } from "./useLang";
 import { thumb } from "@/app/lib/thumb";
 import { AppFolders } from "./AppFolders";
+import { TOPICS as TOPIC_LIST, inTopic } from "@/app/lib/topics";
 
 type Lang = "en" | "id";
 
-/** A topic is a set of words in a study's title or method. Kept here, in one
- *  list, so a new study lands under the right chip without a database
- *  column. A study can sit under several topics, or none (it still shows
- *  under "All"). */
-const TOPICS: { key: string; en: string; id: string; test: (c: ShelfCard) => boolean }[] = [
-  {
-    key: "sport", en: "Sport", id: "Olahraga",
-    test: (c) => /padel|marathon|olymp|runn|sport|court|lari|sepatu|hoka|olahraga|timnas|penalti|stadion|kandang|liga|\bf1\b|formula|sepak ?bola|piala|football|soccer/i.test(text(c)),
-  },
-  {
-    key: "life", en: "Life & wellness", id: "Hidup & wellness",
-    test: (c) => /life|healthy|happiness|achievement|waiting|wellness|burnout|titanic|lifeboat|babies|wedding|commute|hidup/i.test(text(c)),
-  },
-  {
-    key: "city", en: "Cities & maps", id: "Kota & peta",
-    test: (c) => /\bmap|peta|isochrone|kelurahan|coffee|city|kota|leaflet|folium|los angeles|jabodetabek|bintaro|commute|konbini|indomaret|motorbike/i.test(text(c)),
-  },
-  {
-    key: "money", en: "Money", id: "Uang",
-    test: (c) => /rupiah|price|wage|ledger|money|harga|buying|\bgdp|economy|finance|keuangan|buku besar|revenue|laporan/i.test(text(c)),
-  },
-  {
-    key: "energy", en: "Energy & climate", id: "Energi & iklim",
-    test: (c) => /electric|emission|power plant|energy|carbon|climate/i.test(text(c)),
-  },
-  {
-    key: "apps", en: "Apps", id: "Aplikasi",
-    test: (c) => c.track === "apps",
-  },
-];
+/** The topic chips come from app/lib/topics.ts, shared with the index
+ *  search, so a new study lands under the same chip in both places. */
+const TOPICS = TOPIC_LIST.map((t) => ({
+  key: t.key, en: t.en, id: t.id,
+  test: (c: ShelfCard) => inTopic(t, text(c), c.track === "apps"),
+}));
 
 function text(c: ShelfCard) {
   return `${c.title} ${c.method} ${c.short ?? ""}`;
