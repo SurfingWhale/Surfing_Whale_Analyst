@@ -35,6 +35,7 @@ const ufc = (l: L): Scene => ({
 // 41 ── Words of chance
 const words = (l: L): Scene => ({
   kind: "icons",
+  world: "town",
   icon: "person",
   title: t(l, "Seratus orang diminta mengubah kata peluang menjadi angka", "A hundred people are asked to turn a word of chance into a number"),
   alt: t(l,
@@ -73,6 +74,7 @@ const chess = (l: L): Scene => ({
 // 43 ── Repair cafés
 const repair = (l: L): Scene => ({
   kind: "icons",
+  world: "street",
   icon: "wrench",
   title: t(l, "Seratus barang rusak dibawa ke Repair Café. Berapa yang hidup lagi?", "A hundred broken things go to a Repair Café. How many live again?"),
   alt: t(l,
@@ -91,6 +93,7 @@ const repair = (l: L): Scene => ({
 // 44 ── Baby names
 const names = (l: L): Scene => ({
   kind: "icons",
+  world: "town",
   icon: "baby",
   title: t(l, "Dari setiap 100 bayi di Inggris dan Wales, berapa yang memakai nama 100 besar?", "Of every 100 babies in England and Wales, how many get a top-100 name?"),
   alt: t(l,
@@ -131,6 +134,7 @@ const stars = (l: L): Scene => ({
 // 46 ── Enough food, not enough growth
 const growth = (l: L): Scene => ({
   kind: "icons",
+  world: "town",
   icon: "person",
   title: t(l, "Makanannya sudah cukup. Kenapa anaknya belum cukup tumbuh?", "There is enough food now. Why are the children not growing enough?"),
   alt: t(l,
@@ -171,6 +175,7 @@ const hdl = (l: L): Scene => ({
 // 48 ── Game films: audiences break the curse
 const games = (l: L): Scene => ({
   kind: "icons",
+  world: "cinema",
   icon: "coin",
   title: t(l, "Untuk setiap 10 koin anggaran film game, berapa yang kembali dari bioskop?", "For every 10 coins a game film costs, how many come back from cinemas?"),
   alt: t(l,
@@ -193,6 +198,7 @@ const games = (l: L): Scene => ({
 // 50 ── IKEA: days of income for one sofa
 const ikea = (l: L): Scene => ({
   kind: "icons",
+  world: "street",
   icon: "sun",
   cols: 10,
   title: t(l, "Berapa hari kerja untuk membeli sofa KLIPPAN yang sama?", "How many days of income for the same KLIPPAN sofa?"),
@@ -214,6 +220,7 @@ const ikea = (l: L): Scene => ({
 // 51 ── Hospitals: close, but shared
 const hospital = (l: L): Scene => ({
   kind: "icons",
+  world: "town",
   icon: "person",
   cols: 10,
   title: t(l, "Satu rumah sakit, dan semua orang yang tinggal paling jauh 1 km darinya", "One hospital, and everyone living within 1 km of it"),
@@ -237,6 +244,7 @@ const hospital = (l: L): Scene => ({
 // 52 ── Paternity leave
 const leave = (l: L): Scene => ({
   kind: "icons",
+  world: "town",
   icon: "clock",
   cols: 10,
   title: t(l, "Minggu cuti ibu dan minggu yang hanya bisa dipakai ayah", "Weeks of leave for mothers, and weeks only fathers can use"),

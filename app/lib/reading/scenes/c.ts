@@ -13,6 +13,7 @@ const both = (url: string, make: (l: L) => Scene) => ({ id: { [url]: make("id") 
 // 27 ── Blue zones: the verified oldest
 const blue = (l: L): Scene => ({
   kind: "icons",
+  world: "town",
   icon: "person",
   cols: 20,
   title: t(l, "Daftar 200 manusia tertua yang umurnya terverifikasi. Cari orang dari zona biru", "The list of the 200 oldest people with verified ages. Look for anyone from a blue zone"),
@@ -34,6 +35,7 @@ const blue = (l: L): Scene => ({
 // 28 ── Cappuccino: minutes of a barista's work
 const cappuccino = (l: L): Scene => ({
   kind: "icons",
+  world: "street",
   icon: "clock",
   cols: 10,
   title: t(l, "Berapa lama barista harus bekerja untuk membeli satu cappuccino yang ia buat?", "How long must a barista work to buy one cappuccino they make?"),
@@ -55,6 +57,7 @@ const cappuccino = (l: L): Scene => ({
 // 29 ── London Marathon: forms, not feet
 const london = (l: L): Scene => ({
   kind: "icons",
+  world: "track",
   icon: "person",
   title: t(l, "Dari setiap 100 pendaftar undian London Marathon, berapa yang sampai garis finis?", "Of every 100 London Marathon ballot entrants, how many reach the finish?"),
   alt: t(l,
@@ -75,6 +78,7 @@ const london = (l: L): Scene => ({
 // 30 ── Passport: where the gap is
 const passport = (l: L): Scene => ({
   kind: "icons",
+  world: "street",
   icon: "flag",
   cols: 14,
   title: t(l, "Paspor Indonesia tertinggal di mana? Hitung benderanya", "Where does Indonesia's passport fall behind? Count the flags"),
@@ -94,6 +98,7 @@ const passport = (l: L): Scene => ({
 // 31 ── Measles: the children who were missed
 const measles = (l: L): Scene => ({
   kind: "icons",
+  world: "town",
   icon: "baby",
   title: t(l, "Dari setiap 100 anak, berapa yang mendapat dosis kedua vaksin campak?", "Of every 100 children, how many got the second measles dose?"),
   alt: t(l,
@@ -112,6 +117,7 @@ const measles = (l: L): Scene => ({
 // 32 ── Fruity coffee: experts and beginners
 const coffee = (l: L): Scene => ({
   kind: "icons",
+  world: "street",
   icon: "cup",
   title: t(l, "Seratus peminum kopi mencicipi empat kopi tanpa tahu mereknya. Siapa memilih kopi yang fruity?", "A hundred coffee drinkers taste four coffees blind. Who picks the fruity one?"),
   alt: t(l,
@@ -130,6 +136,7 @@ const coffee = (l: L): Scene => ({
 // 33 ── Hockey: birth month
 const hockey = (l: L): Scene => ({
   kind: "icons",
+  world: "stadium",
   icon: "puck",
   title: t(l, "Seratus pemain NHL kelahiran Kanada. Kapan mereka lahir?", "A hundred Canadian-born NHL players. When were they born?"),
   alt: t(l,
@@ -148,6 +155,7 @@ const hockey = (l: L): Scene => ({
 // 34 ── Netflix: catalogue versus viewing
 const netflix = (l: L): Scene => ({
   kind: "icons",
+  world: "cinema",
   icon: "tv",
   title: t(l, "Seratus layar untuk katalog Netflix, lalu seratus layar untuk jam tontonannya", "A hundred screens for Netflix's catalogue, then a hundred for its viewing hours"),
   alt: t(l,
@@ -166,6 +174,7 @@ const netflix = (l: L): Scene => ({
 // 35 ── Dark chocolate
 const chocolate = (l: L): Scene => ({
   kind: "icons",
+  world: "street",
   icon: "star",
   title: t(l, "Dari setiap 100 batang cokelat, berapa yang dinilai bagus?", "Of every 100 chocolate bars, how many are rated good?"),
   alt: t(l,
@@ -208,6 +217,7 @@ const songs = (l: L): Scene => ({
 // 37 ── Women's Super League: the quiet matches disappeared
 const wsl = (l: L): Scene => ({
   kind: "icons",
+  world: "stadium",
   icon: "ball",
   title: t(l, "Dari setiap 100 laga liga perempuan Inggris, berapa yang ditonton kurang dari 1.000 orang?", "Of every 100 Women's Super League matches, how many drew fewer than 1,000 fans?"),
   alt: t(l,
@@ -228,6 +238,7 @@ const wsl = (l: L): Scene => ({
 // 38 ── Green cities
 const green = (l: L): Scene => ({
   kind: "icons",
+  world: "town",
   icon: "tree",
   title: t(l, "Seratus petak lahan kota. Lihat berapa yang masih hijau", "A hundred plots of city land. See how many are still green"),
   alt: t(l,
@@ -250,6 +261,7 @@ const green = (l: L): Scene => ({
 // 39 ── IELTS: rank among 40 countries
 const ielts = (l: L): Scene => ({
   kind: "icons",
+  world: "town",
   icon: "flag",
   cols: 10,
   title: t(l, "Empat puluh negara diurutkan dari skor IELTS tertinggi. Temukan Indonesia", "Forty countries ranked by IELTS score. Find Indonesia"),

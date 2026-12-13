@@ -76,26 +76,40 @@ const elecGrid = (l: L): Scene => {
   };
 };
 
-// 2 ── Power plants: thirteen at one wrong point
-const plants = (l: L): Scene => ({
-  kind: "icons",
-  icon: "factory",
-  cols: 18,
-  title: t(l, "178 pembangkit di daftar. Tiga belas di antaranya tercatat di satu titik yang sama, dan titik itu salah", "178 plants on the list. Thirteen of them sit at one point, and that point is wrong"),
-  alt: t(l,
-    "178 pabrik kecil, satu per pembangkit. Tiga belas berwarna oranye: semuanya tercatat di koordinat PLTA Balambano di Sulawesi Selatan, dengan total 451 MW. Lima kemudian ditempatkan menurut namanya, delapan dengan 122 MW tetap tanpa tempat.",
-    "178 small factories, one per plant. Thirteen are orange: all listed at the coordinates of the Balambano hydro plant in South Sulawesi, 451 MW together. Five are later placed by their names; eight, with 122 MW, stay without a place."),
-  source: t(l, "Sumber: WRI Global Power Plant Database v1.3.0 (2021); pemeriksaan lokasi sendiri.", "Source: WRI Global Power Plant Database v1.3.0 (2021); my own location check."),
-  unit: t(l, "Satu pabrik = satu pembangkit", "One factory = one plant"),
-  steps: [
-    { text: t(l, "Daftar publik WRI mencatat 178 pembangkit listrik di Indonesia, lengkap dengan koordinatnya.", "The WRI public list has 178 Indonesian power plants, each with coordinates."),
-      groups: [{ n: 178, tone: "point", label: t(l, "178 pembangkit", "178 plants") }] },
-    { text: t(l, "Tiga belas pembangkit berbagi koordinat yang persis sama dengan PLTA Balambano. Tidak satu pun dari mereka adalah Balambano.", "Thirteen plants share the exact coordinates of the Balambano hydro plant. None of them is Balambano."),
-      groups: [{ n: 165, tone: "point", label: t(l, "Lokasi masuk akal", "Location makes sense") }, { n: 13, tone: "second", label: t(l, "Satu titik yang salah, 451 MW", "One wrong point, 451 MW") }] },
-    { text: t(l, "Lima bisa saya tempatkan menurut nama tempatnya. Delapan, 122 MW, tetap tanpa tempat, karena saya tidak mau menebak.", "Five I could place by their names. Eight, 122 MW, stay without a place, because I would not guess."),
-      groups: [{ n: 165, tone: "point", label: t(l, "Lokasi masuk akal", "Location makes sense") }, { n: 5, tone: "green", label: t(l, "Ditempatkan menurut nama", "Placed by name") }, { n: 8, tone: "ghost", label: t(l, "Tanpa tempat, 122 MW", "No place, 122 MW") }] },
-  ],
-});
+// 2 ── Power plants: thirteen at one wrong point. The plants stand on the
+// islands; thirteen pile up on one spot in Sulawesi, then five walk to the
+// islands their names point to (the study names them: Kaur and Keramasan in
+// Sumatra, Tabalong and Sanggau in Kalimantan, Kupang in East Nusa Tenggara).
+const plants = (l: L): Scene => {
+  const java = { n: 81, tone: "point" as const, zone: "java", label: t(l, "Jawa: 81 pembangkit, 75,0% kapasitas", "Java: 81 plants, 75.0% of capacity") };
+  const others = { n: 84, tone: "point" as const, zone: "others", pin: false, label: t(l, "Pulau lain", "Other islands") };
+  return {
+    kind: "icons",
+    icon: "factory",
+    world: "islands",
+    title: t(l, "178 pembangkit di daftar. Tiga belas di antaranya tercatat di satu titik yang sama, dan titik itu salah", "178 plants on the list. Thirteen of them sit at one point, and that point is wrong"),
+    alt: t(l,
+      "Peta kepulauan Indonesia dengan 178 pabrik kecil, satu per pembangkit. 81 berdiri di Jawa. Tiga belas menumpuk di satu titik di Sulawesi Selatan, koordinat PLTA Balambano, dengan total 451 MW. Lima kemudian pindah ke pulau yang ditunjuk namanya: dua ke Sumatra, dua ke Kalimantan, satu ke Nusa Tenggara Timur. Delapan dengan 122 MW tetap menumpuk tanpa tempat.",
+      "A map of the Indonesian islands with 178 small factories, one per plant. 81 stand on Java. Thirteen pile up on one spot in South Sulawesi, the coordinates of the Balambano hydro plant, 451 MW together. Five then move to the islands their names point to: two to Sumatra, two to Kalimantan, one to East Nusa Tenggara. Eight, with 122 MW, stay piled up with no place."),
+    source: t(l, "Sumber: WRI Global Power Plant Database v1.3.0 (2021); pemeriksaan lokasi sendiri. Letak di gambar hanya kira-kira.", "Source: WRI Global Power Plant Database v1.3.0 (2021); my own location check. Positions in the picture are rough."),
+    unit: t(l, "Satu pabrik = satu pembangkit", "One factory = one plant"),
+    steps: [
+      { text: t(l, "Daftar publik WRI mencatat 178 pembangkit listrik di Indonesia, lengkap dengan koordinatnya. Jawa memegang 81 pembangkit dan 75,0% kapasitas. Coba lihat Sulawesi: ada yang aneh di sana.", "The WRI public list has 178 Indonesian power plants, each with coordinates. Java holds 81 plants and 75.0% of capacity. Look at Sulawesi: something there is odd."),
+        groups: [java, others, { n: 13, tone: "point", zone: "balambano", stack: true, pin: false, label: "" }] },
+      { text: t(l, "Tiga belas pembangkit berbagi koordinat yang persis sama dengan PLTA Balambano. Di peta mereka tampak seperti satu pabrik. Tidak satu pun dari mereka adalah Balambano.", "Thirteen plants share the exact coordinates of the Balambano hydro plant. On a map they look like one factory. None of them is Balambano."),
+        groups: [java, others, { n: 13, tone: "second", zone: "balambano", stack: true, label: t(l, "13 di satu titik yang salah, 451 MW", "13 at one wrong point, 451 MW") }] },
+      { text: t(l, "Lima bisa saya tempatkan menurut nama tempatnya: dua ke Sumatra, dua ke Kalimantan, satu ke Kupang. Delapan, 122 MW, tetap menumpuk, karena saya tidak mau menebak.", "Five I could place by their names: two to Sumatra, two to Kalimantan, one to Kupang. Eight, 122 MW, stay piled up, because I would not guess."),
+        groups: [
+          java,
+          others,
+          { n: 2, tone: "green", zone: "sumatra", pin: false, label: t(l, "5 ditempatkan menurut nama", "5 placed by name") },
+          { n: 2, tone: "green", zone: "kalimantan", pin: false, label: "" },
+          { n: 1, tone: "green", zone: "nusa", pin: false, label: "" },
+          { n: 8, tone: "ghost", zone: "balambano", stack: true, label: t(l, "8 tanpa tempat, 122 MW", "8 with no place, 122 MW") },
+        ] },
+    ],
+  };
+};
 
 // 3 ── A million rupiah, year by year
 const rupiah = (l: L): Scene => ({
@@ -123,6 +137,7 @@ const rupiah = (l: L): Scene => ({
 // 4 ── Emissions: the fire year and after
 const co2 = (l: L): Scene => ({
   kind: "icons",
+  world: "town",
   icon: "cloud",
   title: t(l, "Total CO₂ Indonesia turun hampir separuh sejak 2015, padahal asap dari bahan bakar fosil terus naik", "Indonesia's total CO₂ fell by almost half after 2015, while fossil smoke kept rising"),
   alt: t(l,
@@ -143,6 +158,7 @@ const co2 = (l: L): Scene => ({
 // 5 ── Titanic: the empty seats
 const titanic = (l: L): Scene => ({
   kind: "icons",
+  world: "ship",
   icon: "seat",
   cols: 12,
   title: t(l, "Kursi sekoci yang tidak diduduki siapa pun", "The lifeboat seats nobody sat in"),
@@ -190,6 +206,7 @@ const waiting = (l: L): Scene => ({
 // 7 ── The achievement society: who goes home with a medal
 const medals = (l: L): Scene => ({
   kind: "icons",
+  world: "track",
   icon: "runner",
   title: t(l, "Kebanyakan atlet Olimpiade pulang tanpa medali, dan mereka yang menang biasanya datang berkali-kali", "Most Olympians go home with nothing, and the winners mostly came back again and again"),
   alt: t(l,
@@ -212,6 +229,7 @@ const medals = (l: L): Scene => ({
 // 8 ── Cafés: where Fore's 100 rupiah went
 const cafe = (l: L): Scene => ({
   kind: "icons",
+  world: "street",
   icon: "coin",
   title: t(l, "Kopinya tidak berubah harganya. Yang menyusut adalah biaya menjalankan kedai", "The coffee did not get cheaper. Running the shop did"),
   alt: t(l,
@@ -234,6 +252,7 @@ const cafe = (l: L): Scene => ({
 // 9 ── Marathon: the crowd grew
 const marathon = (l: L): Scene => ({
   kind: "icons",
+  world: "track",
   icon: "runner",
   title: t(l, "Pelarinya tidak makin lambat. Barisannya yang berubah", "The runners did not get slower. The crowd changed"),
   alt: t(l,
@@ -254,6 +273,7 @@ const marathon = (l: L): Scene => ({
 // 10 ── Minimarkets: how many people share one shop
 const shops = (l: L): Scene => ({
   kind: "icons",
+  world: "street",
   icon: "person",
   cols: 10,
   title: t(l, "Berapa orang berbagi satu toko di dekat rumah?", "How many people share one corner shop?"),
@@ -296,6 +316,7 @@ const commute = (l: L): Scene => ({
 // 12 ── Motorbikes: one rule
 const helmets = (l: L): Scene => ({
   kind: "icons",
+  world: "road",
   icon: "person",
   title: t(l, "Satu aturan mengubah kepala hampir semua pengendara dalam semalam", "One rule changed almost every rider's head overnight"),
   alt: t(l,
@@ -314,6 +335,7 @@ const helmets = (l: L): Scene => ({
 // 13 ── Korea: babies per ten women
 const korea = (l: L): Scene => ({
   kind: "icons",
+  world: "town",
   icon: "baby",
   title: t(l, "Sepuluh perempuan Korea, dulu dan sekarang", "Ten Korean women, then and now"),
   alt: t(l,

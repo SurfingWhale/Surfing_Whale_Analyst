@@ -314,7 +314,17 @@ export interface SceneGroup {
   tone: SceneTone;
   label: string;
   icon?: SceneIcon;
+  /** In an isometric scene: the area of the place where this group stands
+   *  (default "main"). */
+  zone?: string;
+  /** In an isometric scene: pile the group up on one spot. */
+  stack?: boolean;
+  /** In an isometric scene: false hides the count over the group. */
+  pin?: boolean;
 }
+
+/** The place an isometric scene is set in (IsoCrowd.tsx). */
+export type IsoWorld = "stadium" | "track" | "circuit" | "street" | "town" | "road" | "ship" | "mountain" | "cinema" | "islands";
 
 /** Little pictures in a grid; each tap shows the next split of them. */
 export interface IconsScene {
@@ -327,6 +337,9 @@ export interface IconsScene {
   cols?: number;
   /** What one picture stands for, shown under the grid. */
   unit?: string;
+  /** When set, the pictures stand as little figures in this living
+   *  isometric place instead of a flat grid. */
+  world?: IsoWorld;
   steps: { text: string; groups: SceneGroup[] }[];
 }
 

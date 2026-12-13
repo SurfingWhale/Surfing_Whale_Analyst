@@ -19,6 +19,8 @@ import dynamic from "next/dynamic";
 
 // The isometric power-system picture is bigger, so it loads only where used.
 const GridScene = dynamic(() => import("./GridScene").then((m) => m.GridScene), { ssr: false });
+// The same for the little figures standing in a living isometric place.
+const IsoCrowd = dynamic(() => import("./IsoCrowd").then((m) => m.IsoCrowd), { ssr: false });
 
 // ── Pictures, on a 24 × 24 grid. Stroked ones are drawn as lines.
 const ICON: Record<SceneIcon, { d: string; line?: boolean }> = {
@@ -345,6 +347,7 @@ function Sample({ spec, lang }: { spec: SampleScene; lang: Lang }) {
 }
 
 export function Scene({ spec, lang }: { spec: SceneSpec; lang: Lang }) {
+  if (spec.kind === "icons" && spec.world) return <IsoCrowd spec={spec} lang={lang} />;
   if (spec.kind === "icons") return <Icons spec={spec} lang={lang} />;
   if (spec.kind === "whatif") return <WhatIf spec={spec} lang={lang} />;
   if (spec.kind === "grid") return <GridScene spec={spec} lang={lang} />;

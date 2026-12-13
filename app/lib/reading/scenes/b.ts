@@ -13,6 +13,7 @@ const both = (url: string, make: (l: L) => Scene) => ({ id: { [url]: make("id") 
 // 14 ── Running shoes: what is left of each sale
 const shoes = (l: L): Scene => ({
   kind: "icons",
+  world: "track",
   icon: "coin",
   title: t(l, "Dari setiap 100 rupiah sepatu yang terjual, berapa yang tersisa setelah biaya membuatnya?", "Of every 100 rupiah of shoes sold, how much is left after making them?"),
   alt: t(l,
@@ -33,6 +34,7 @@ const shoes = (l: L): Scene => ({
 // 15 ── The ledger: same money, a different story
 const ledger = (l: L): Scene => ({
   kind: "icons",
+  world: "street",
   icon: "coin",
   title: t(l, "Uang yang sama, dua cerita: daftar pengeluaran dan buku besar", "The same money, two stories: a spending list and a ledger"),
   alt: t(l,
@@ -53,6 +55,7 @@ const ledger = (l: L): Scene => ({
 // 16 ── Citi Bike: rain, not heat
 const citibike = (l: L): Scene => ({
   kind: "icons",
+  world: "road",
   icon: "bike",
   title: t(l, "Seratus perjalanan sepeda anggota Citi Bike. Lihat mana yang hilang saat hujan, dan mana yang hilang saat panas", "A hundred Citi Bike member rides. Watch which go missing in rain, and which in heat"),
   alt: t(l,
@@ -95,6 +98,7 @@ const ultra = (l: L): Scene => ({
 // 18 ── Olympic hosts: more athletes, same rate
 const hosts = (l: L): Scene => ({
   kind: "icons",
+  world: "stadium",
   icon: "person",
   cols: 12,
   title: t(l, "Tuan rumah menang lebih banyak karena mengirim lebih banyak atlet, bukan karena atletnya lebih sering naik podium", "Hosts win more because they send more athletes, not because those athletes win more often"),
@@ -114,6 +118,7 @@ const hosts = (l: L): Scene => ({
 // 19 ── The national team: one rung
 const timnas = (l: L): Scene => ({
   kind: "icons",
+  world: "stadium",
   icon: "ball",
   cols: 12,
   title: t(l, "Satu anak tangga per era: siapa yang bisa dikalahkan timnas", "One rung per era: who the national team can beat"),
@@ -156,6 +161,7 @@ const penalty = (l: L): Scene => ({
 // 21 ── Empty stadiums
 const empty = (l: L): Scene => ({
   kind: "icons",
+  world: "stadium",
   icon: "ball",
   title: t(l, "Seratus laga sebelum pandemi, seratus laga di stadion kosong", "A hundred matches before the pandemic, a hundred in empty stadiums"),
   alt: t(l,
@@ -174,6 +180,7 @@ const empty = (l: L): Scene => ({
 // 22 ── Premier League: the biggest spenders
 const spend = (l: L): Scene => ({
   kind: "icons",
+  world: "stadium",
   icon: "coin",
   cols: 12,
   title: t(l, "36 kali sebuah klub menjadi pembelanja terbesar. Berapa yang benar-benar naik?", "36 times a club was among the biggest spenders. How many actually went up?"),
@@ -193,6 +200,7 @@ const spend = (l: L): Scene => ({
 // 23 ── F1: Saturday decides Sunday
 const f1 = (l: L): Scene => ({
   kind: "icons",
+  world: "circuit",
   icon: "flag",
   title: t(l, "Start dari pole position: dulu satu dari empat menang, sekarang lebih dari separuh", "Starting on pole: once one in four won, now more than half"),
   alt: t(l,
@@ -211,6 +219,7 @@ const f1 = (l: L): Scene => ({
 // 24 ── Indonesia's medals: the pool is small
 const pool = (l: L): Scene => ({
   kind: "icons",
+  world: "stadium",
   icon: "medal",
   cols: 10,
   title: t(l, "Indonesia memancing di dua kolam kecil, padahal ikannya ada di kolam lain", "Indonesia fishes in two small ponds while the fish are elsewhere"),
@@ -229,6 +238,7 @@ const pool = (l: L): Scene => ({
 // 25 ── Everest: busier and safer
 const everest = (l: L): Scene => ({
   kind: "icons",
+  world: "mountain",
   icon: "person",
   title: t(l, "Dari setiap 100 pendaki Everest, dulu dan sekarang", "Of every 100 Everest climbers, then and now"),
   alt: t(l,
@@ -251,6 +261,7 @@ const everest = (l: L): Scene => ({
 // 26 ── BPJS: who pays
 const bpjs = (l: L): Scene => ({
   kind: "icons",
+  world: "town",
   icon: "coin",
   cols: 10,
   title: t(l, "Uang kesehatan setiap orang Indonesia, sebelum dan sesudah JKN", "Health money per Indonesian, before and after JKN"),

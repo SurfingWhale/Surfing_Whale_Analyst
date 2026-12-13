@@ -2249,3 +2249,53 @@ font[style] { background-color: transparent !important; box-shadow: none !import
   .gs .gs-smoke, .gs .gs-steam { opacity: 0.6; transform: translate(4px, -12px) scale(1.4); }
   .gs .gs-glint { opacity: 0; }
 }
+
+/* ── Living isometric places (IsoCrowd.tsx). Little figures bob where they
+   stand, flags wave, smoke rises, waves roll, the screen flickers. Paused
+   while off screen (.ic-paused); still under reduced motion. */
+@keyframes ic-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.9px); } }
+@keyframes ic-step { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.1px); } }
+@keyframes ic-flap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(-0.6); } }
+@keyframes ic-flag { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(-8deg) scaleX(0.88); } }
+@keyframes ic-cheer { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-2px); } }
+@keyframes ic-glow { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.6; } }
+@keyframes ic-window { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes ic-wave { to { stroke-dashoffset: -24; } }
+@keyframes ic-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(1.2px) rotate(-0.25deg); } }
+@keyframes ic-snow { from { transform: translate(0, -10px); opacity: 0; } 20% { opacity: 1; } to { transform: translate(-6px, 40px); opacity: 0; } }
+@keyframes ic-screen { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+@keyframes ic-screen2 { 0%, 100% { opacity: 0; } 45%, 60% { opacity: 0.55; } }
+@keyframes ic-beam { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.18; } }
+@keyframes ic-road { to { stroke-dashoffset: -16; } }
+@keyframes ic-light { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.2; } }
+@keyframes ic-pin { from { transform: translateY(6px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ic-smoke { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 15% { opacity: 0.8; } 100% { transform: translate(10px, -26px) scale(2.2); opacity: 0; } }
+@keyframes ic-drift { from { transform: translateX(-24px); } to { transform: translateX(24px); } }
+@keyframes ic-glint { 0%, 70%, 100% { opacity: 0; } 80% { opacity: 0.7; } }
+.ic .ic-idle { animation: ic-idle 2.6s ease-in-out infinite; }
+.ic .ic-walk { animation: ic-step 0.55s ease-in-out infinite; }
+.ic .ic-run { animation: ic-step 0.32s ease-in-out infinite; }
+.ic .ic-flap { animation: ic-flap 0.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ic .ic-flag { animation: ic-flag 1.6s ease-in-out infinite; }
+.ic .ic-cheer { animation: ic-cheer 2.2s ease-in-out infinite; }
+.ic .ic-glow { animation: ic-glow 3s ease-in-out infinite; }
+.ic .ic-window { animation: ic-window 4.2s ease-in-out infinite; }
+.ic .ic-wave { animation: ic-wave 2.4s linear infinite; }
+.ic .ic-bob { animation: ic-bob 4s ease-in-out infinite; }
+.ic .ic-snow { animation: ic-snow 5.6s linear infinite; }
+.ic .ic-screen { animation: ic-screen 3.2s ease-in-out infinite; }
+.ic .ic-screen2 { animation: ic-screen2 5.4s ease-in-out infinite; }
+.ic .ic-beam { animation: ic-beam 3.2s ease-in-out infinite; }
+.ic .ic-road { animation: ic-road 1.4s linear infinite; }
+.ic .ic-light-r { animation: ic-light 6s steps(1) infinite; }
+.ic .ic-light-g { animation: ic-light 6s steps(1) -3s infinite; }
+.ic .ic-pin { animation: ic-pin 0.5s cubic-bezier(.22,.8,.2,1) both; transform-box: fill-box; transform-origin: center bottom; }
+.ic .ic-smoke { animation: ic-smoke 3.4s linear infinite; }
+.ic .ic-clouds { animation: ic-drift 28s ease-in-out infinite alternate; }
+.ic .ic-glint { animation: ic-glint 4s ease-in-out infinite; }
+.ic.ic-paused * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ic * { animation: none !important; }
+  .ic .ic-smoke { opacity: 0.55; transform: translate(4px, -10px) scale(1.3); }
+  .ic .ic-screen2, .ic .ic-glint { opacity: 0; }
+}
