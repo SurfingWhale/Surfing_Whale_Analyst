@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   // A superseded address has no project of its own any more, so this would
   // otherwise title the redirect "Not found".
-  const project = await getProject(slug);
+  const project = await getProject(slug, { published: true });
   const away = elsewhere(slug, project);
   if (away) return { alternates: { canonical: away } };
   if (!project || !project.published) return { title: "Not found — Surfing Whale" };
@@ -82,7 +82,7 @@ export default async function ProjectPage({ params }: Params) {
   const { slug } = await params;
   // These addresses belonged to Notion rows that have written-up pages now.
   // Links to them are in other people's chats; send them on, not to a 404.
-  const project = await getProject(slug);
+  const project = await getProject(slug, { published: true });
   const away = elsewhere(slug, project);
   if (away) permanentRedirect(away);
   // A draft has an address but no business being readable by it.

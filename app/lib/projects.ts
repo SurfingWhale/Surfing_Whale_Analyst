@@ -261,13 +261,56 @@ export function byShelf(a: ProjectMeta, b: ProjectMeta): number {
   return (b.date || "").localeCompare(a.date || "");
 }
 
+// ── A study saved over another ──────────────────────────────────────────────
+// On 13 Dec 2026 the published row for the probability-words study
+// ("kata-mungkin-…") held the chess study's whole text, so the shelf showed
+// "Catur perempuan" twice and the probability study was gone. The public
+// pages read such a row as its own prepared study: a row whose slug belongs
+// to one prepared draft but whose title is another prepared draft's title is
+// a copy, not an edit. The table is left as it is, and the Studio still shows
+// the row as stored, so it can be put right there; once the row carries its
+// own title again, this no longer applies.
+
+const DRAFT_BY_SLUG = new Map(PROJECT_DRAFTS.map((d) => [d.slug, d]));
+const DRAFT_BY_TITLE = new Map(PROJECT_DRAFTS.map((d) => [d.title, d]));
+
+/** The prepared draft a row should be read as, when it holds another draft's study. */
+function savedOver(row: Row): ProjectDraft | undefined {
+  const own = DRAFT_BY_SLUG.get(row.slug);
+  const other = row.title ? DRAFT_BY_TITLE.get(row.title) : undefined;
+  return own && other && other.slug !== own.slug ? own : undefined;
+}
+
+/** A row as the public pages show it: its own study, if another was saved over it. */
+function asPublished(row: Row): Row {
+  const own = savedOver(row);
+  if (!own) return row;
+  return {
+    ...row,
+    title: own.title,
+    short: own.short,
+    kicker: own.kicker,
+    claim: own.claim,
+    method: own.method,
+    facts: own.facts,
+    made: own.made,
+    link: own.link,
+    sheets: [],
+    backdrop: "",
+    cover: "",
+    words: countWords(own.blocks),
+    blocks: own.blocks,
+  };
+}
+
 /** Published projects, newest first — or all, drafts too, for the studio. */
 export async function listProjects({ includeDrafts = false }: { includeDrafts?: boolean } = {}): Promise<ProjectMeta[]> {
   if (!configured()) return [];
   try {
     let query = table("surfingwhale_projects").select(META).order("date", { ascending: false }).limit(200);
     if (!includeDrafts) query = query.eq("published", true);
-    return (unwrap(await query, "List projects") as Row[]).map(toMeta).sort(byShelf);
+    const found = unwrap(await query, "List projects") as Row[];
+    return (includeDrafts ? found : found.map(asPublished)).map(toMeta).sort(byShelf);
   } catch (err) {
     // Fail closed: a database that is down or paused shows no projects, and
     // the hand-written case studies carry the page alone.
@@ -276,18 +319,21 @@ export async function listProjects({ includeDrafts = false }: { includeDrafts?: 
   }
 }
 
-export async function getProject(slug: string): Promise<Project | null> {
+/** One project. `published` reads it as the public pages show it (asPublished). */
+export async function getProject(slug: string, { published = false }: { published?: boolean } = {}): Promise<Project | null> {
   if (!configured() || !slug) return null;
   try {
-    const row = unwrap(
+    const stored = unwrap(
       await table("surfingwhale_projects").select(`${META}, blocks`).eq("slug", slug).maybeSingle(),
       "Read project"
     ) as Row | null;
-    if (!row) return null;
+    if (!stored) return null;
+    const row = published ? asPublished(stored) : stored;
     return {
       ...toMeta(row),
       blocks: Array.isArray(row.blocks) ? (row.blocks as Block[]) : [],
-      translations: await readTranslations(slug),
+      // A row read as another study keeps none of the copied study's translations.
+      translations: row !== stored ? {} : await readTranslations(slug),
     };
   } catch (err) {
     console.error("Project read failed:", err instanceof Error ? err.message : err);
