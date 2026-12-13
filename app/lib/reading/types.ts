@@ -15,7 +15,9 @@ export type Unit =
   /** Whole percent, years with one decimal, "4.0×", US dollars, million tonnes, a plain one-decimal number. */
   | "pct0" | "years" | "times" | "usd" | "mt" | "dec1"
   /** Megawatts, kilowatt-hours, grams of CO₂ per kWh. */
-  | "mw" | "kwh" | "gkwh";
+  | "mw" | "kwh" | "gkwh"
+  /** A calendar year (2025, no separator), an age, hours, a plain whole number with separators. */
+  | "yr" | "age" | "hours" | "num0";
 
 export interface Series {
   key: string;
@@ -126,6 +128,9 @@ export interface ReadingExtras {
    *  shows on a copy imported before the view was written, with no picture
    *  to add and nothing to import again. */
   after?: Record<string, Viz>;
+  /** Keyed by picture URL: a small illustration to play with, drawn before
+   *  the picture (scenes/). */
+  scene?: Record<string, Scene>;
   /** How sure the study is of its findings, in three tiers, and the cheapest
    *  test that would prove it wrong (after the padel study). Shown after the
    *  study's stance, before its limits. */
@@ -268,3 +273,78 @@ export interface FadeViz {
 }
 
 export type Viz = PlantsViz | BomberViz | FadeViz;
+
+// ── Scene: a small illustration the reader plays with, drawn before a
+// picture to carry the study's central idea (after the "bomber with bullet
+// holes" picture that makes survivorship bias click). Three kinds, all light
+// SVG and HTML with no extra library: little pictures that change as the
+// reader taps through, a slider that answers "what if", and a simulation
+// the reader runs again and again. Every number in one must be one the
+// study states.
+
+export type SceneIcon =
+  | "person" | "seat" | "shop" | "bike" | "cup" | "baby" | "shoe" | "ball" | "medal"
+  | "moto" | "plane" | "tree" | "star" | "house" | "coin" | "clock" | "bolt" | "factory"
+  | "runner" | "heart" | "music" | "film" | "sofa" | "hospital" | "passport" | "chess"
+  | "wrench" | "drop" | "sun" | "glove" | "car" | "bowl" | "puck" | "mountain" | "tv"
+  | "flag" | "chat" | "cloud" | "check" | "cross";
+
+/** How a picture is coloured: the site's blue, orange, green, two greys, or
+ *  only an outline (something missing). */
+export type SceneTone = "point" | "second" | "green" | "grey" | "dark" | "ghost";
+
+export interface SceneGroup {
+  n: number;
+  tone: SceneTone;
+  label: string;
+  icon?: SceneIcon;
+}
+
+/** Little pictures in a grid; each tap shows the next split of them. */
+export interface IconsScene {
+  kind: "icons";
+  title: string;
+  alt: string;
+  source: string;
+  icon: SceneIcon;
+  /** Pictures per row (default 10). */
+  cols?: number;
+  /** What one picture stands for, shown under the grid. */
+  unit?: string;
+  steps: { text: string; groups: SceneGroup[] }[];
+}
+
+/** A slider the reader drags; each output is read off a table by straight
+ *  lines between its points. */
+export interface WhatIfScene {
+  kind: "whatif";
+  title: string;
+  alt: string;
+  source: string;
+  input: { label: string; min: number; max: number; step: number; start: number; unit: Unit };
+  outputs: { label: string; unit: Unit; table: [number, number][]; tone?: SceneTone; max?: number }[];
+  /** Said under the slider: the first line whose `upTo` is at or above the
+   *  slider. {x} is the slider, {0}, {1}… the outputs, all formatted. */
+  say: { upTo: number; text: string }[];
+}
+
+/** Run a chance process the reader can repeat, at a few sizes. Without
+ *  values it counts the share of the first outcome; with values it averages
+ *  them (star ratings). Each run is kept as a dot, so the spread shows. */
+export interface SampleScene {
+  kind: "sample";
+  title: string;
+  alt: string;
+  source: string;
+  icon: SceneIcon;
+  outcomes: { label: string; p: number; tone: SceneTone; value?: number }[];
+  sizes: number[];
+  /** The long-run answer, marked on the strip of results. */
+  truth: { value: number; label: string };
+  /** Said after the first few runs. */
+  explain: string;
+  /** For averages: the ends of the strip. Shares run 0–100. */
+  range?: [number, number];
+}
+
+export type Scene = IconsScene | WhatIfScene | SampleScene;

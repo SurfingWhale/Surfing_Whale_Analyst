@@ -2174,3 +2174,41 @@ font[style] { background-color: transparent !important; box-shadow: none !import
 @keyframes sw-story-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .sw-story-in { animation: sw-story-in 300ms ease both; }
 @media (prefers-reduced-motion: reduce) { .sw-story-in { animation: none; } }
+
+/* A study's charts and pictures rising into place (reading/Rise.tsx). Only
+   blocks the script armed while still below the screen are ever hidden, so
+   nothing waits on code to be seen. Line charts draw their lines in. */
+[data-rise] {
+  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+}
+[data-rise="out"] {
+  opacity: 0;
+  transform: translateY(22px) scale(0.985);
+}
+[data-rise="out"] .sw-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+[data-rise="in"] .sw-draw {
+  stroke-dasharray: 1;
+  animation: draw-reveal 1.6s var(--ease-out) 200ms both;
+}
+/* Little pictures in an illustration popping in (reading/Scene.tsx). */
+@keyframes sw-pop {
+  from { opacity: 0; transform: scale(0.3); }
+  70% { opacity: 1; transform: scale(1.12); }
+  to { opacity: 1; transform: none; }
+}
+.sw-pop { animation: sw-pop 420ms var(--ease-out) both; }
+@keyframes sw-dot { from { opacity: 0; scale: 0.3; } to { opacity: 0.85; scale: 1; } }
+.sw-dot { animation: sw-dot 380ms var(--ease-out) both; }
+@keyframes sw-grow { from { transform: scaleX(0); } to { transform: none; } }
+[data-rise="out"] .sw-pop,
+[data-rise="out"] .sw-grow { animation: none; opacity: 0; }
+[data-rise="in"] .sw-grow { transform-origin: left center; animation: sw-grow 1s var(--ease-out) 150ms both; }
+@media (prefers-reduced-motion: reduce) {
+  [data-rise] { transition: none; }
+  [data-rise="out"] { opacity: 1; transform: none; }
+  [data-rise] .sw-draw { animation: none; stroke-dashoffset: 0; }
+  .sw-pop, .sw-dot, [data-rise] .sw-grow { animation: none; opacity: 1; }
+}

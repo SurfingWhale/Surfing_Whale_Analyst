@@ -12,6 +12,7 @@ import { KOREA_TFR, NYC_MARATHON, RUPIAH_2000 } from "./data";
 import { INK } from "./format";
 import { GUESSES } from "./guesses";
 import { VIZ } from "./viz";
+import { SCENES } from "./scenes";
 import { STORIES_1 } from "./stories/batch1";
 import { STORIES_2 } from "./stories/batch2";
 import { STORIES_3 } from "./stories/batch3";
@@ -352,6 +353,8 @@ export const READING: Record<string, ReadingConfig> = (() => {
 export function readingFor(slug: string, lang: Lang): ReadingExtras | undefined {
   const base = READING[slug]?.[lang];
   const viz = VIZ[slug]?.[lang]?.viz;
-  return viz ? { ...base, viz } : base;
+  const scene = SCENES[slug]?.[lang];
+  if (!viz && !scene) return base;
+  return { ...base, ...(viz && { viz }), ...(scene && { scene }) };
 }
 

@@ -81,7 +81,7 @@ export function LineChart({ spec, lang }: { spec: LineChartSpec; lang: Lang }) {
           )}
           {spec.series.map((s) => (
             <g key={s.key}>
-              <path d={linePath(s.points, x, y)} fill="none" stroke={s.color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+              <path d={linePath(s.points, x, y)} pathLength={1} className="sw-draw" fill="none" stroke={s.color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
               {spec.dots && s.points.map(([px, py]) => (
                 <circle key={px} cx={x(px)} cy={y(py)} r={3.5} fill={s.color} />
               ))}

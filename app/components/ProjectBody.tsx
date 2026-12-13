@@ -14,6 +14,7 @@ import { ProjectGallery } from "@/app/components/ProjectGallery";
 import { ChartFigure } from "@/app/components/ChartFigure";
 import type { ReadingExtras, Viz } from "@/app/lib/reading/types";
 import { BigStat, PullQuote } from "@/app/components/reading/Callouts";
+import { Rise } from "@/app/components/reading/Rise";
 import { GuessBlock } from "@/app/components/reading/Guess";
 import { LineChart } from "@/app/components/reading/LineChart";
 import { Scrolly } from "@/app/components/reading/Scrolly";
@@ -26,6 +27,7 @@ import dynamic from "next/dynamic";
 const PlantsViz = dynamic(() => import("@/app/components/reading/PlantsViz").then((m) => m.PlantsViz));
 const BomberViz = dynamic(() => import("@/app/components/reading/SurvivorViz").then((m) => m.BomberViz));
 const FadeViz = dynamic(() => import("@/app/components/reading/SurvivorViz").then((m) => m.FadeViz));
+const Scene = dynamic(() => import("@/app/components/reading/Scene").then((m) => m.Scene));
 
 type Run = Block | { list: "bullet" | "number"; items: Block[] };
 
@@ -111,6 +113,7 @@ function Picture({ block, lang, extras }: { block: Block; lang?: Lang; extras?: 
   const pull = extras?.pull?.[url];
   const story = extras?.story?.[url];
   const viz = extras?.viz?.[url];
+  const scene = extras?.scene?.[url];
   let figure: React.ReactNode = scrolly ? (
     <Scrolly spec={scrolly} lang={l} />
   ) : chart ? (
@@ -135,9 +138,10 @@ function Picture({ block, lang, extras }: { block: Block; lang?: Lang; extras?: 
   if (guess) figure = <GuessBlock guess={guess} lang={l}>{figure}</GuessBlock>;
   return (
     <>
-      {figure}
+      {scene && <Rise><Scene spec={scene} lang={l} /></Rise>}
+      <Rise>{figure}</Rise>
       {stat && <BigStat stat={stat} />}
-      {pull && <PullQuote text={pull} />}
+      {pull && <Rise><PullQuote text={pull} /></Rise>}
       {story && <Story spec={story} lang={l} />}
       {viz?.kind === "plants" && <PlantsViz spec={viz} lang={l} />}
     </>

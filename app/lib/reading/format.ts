@@ -44,6 +44,14 @@ export function fmt(v: number, unit: Unit, lang: Lang): string {
       return `${num(v, lang)} kWh`;
     case "gkwh":
       return `${num(v, lang)} g/kWh`;
+    case "yr":
+      return String(Math.round(v));
+    case "age":
+      return lang === "id" ? `${Math.round(v)} tahun` : `${Math.round(v)} years old`;
+    case "hours":
+      return `${num(v, lang)} ${lang === "id" ? "jam" : "hours"}`;
+    case "num0":
+      return num(v, lang);
     default:
       return num(v, lang);
   }
