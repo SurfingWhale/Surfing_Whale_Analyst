@@ -3,13 +3,14 @@
 // (Dec 2026): a guess before the key picture and a scrolling story after it.
 // Every number was computed from the public dataset named in `source` and is
 // also stated in the study's own text.
-import type { ReadingConfig, Story, StoryItem } from "../types";
+import type { BomberViz, FadeViz, ReadingConfig, Story, StoryItem } from "../types";
 import { INK } from "../format";
 
 type L = "id" | "en";
 
 // ── Lagu jadul: survivorship bias ───────────────────────────────────────
 const SONG_1965 = "/work/lagu-jadul/1965.png";
+const PLANE = "/work/lagu-jadul/pesawat-wald.png";
 const LIGHT = "#9db9e8";
 
 const shares = (l: L, v: [number, number, number, number]): StoryItem[] => [
@@ -79,6 +80,72 @@ const songsStory = (l: L): Story => {
   };
 };
 
+// The bomber of the Wald story, tapped by the reader, and the class of 1965
+// fading to its 29 survivors: the same picture twice.
+const bomber = (l: L): BomberViz => {
+  const id = l === "id";
+  return {
+    kind: "bomber",
+    title: id ? "Kamu ahli statistik tahun 1943. Bagian mana yang kamu beri pelindung?" : "You are a statistician in 1943. Which part would you armour?",
+    ask: id
+      ? "Titik oranye adalah lubang peluru di pesawat yang berhasil pulang. Pelindungnya hanya cukup untuk satu bagian. Ketuk bagian yang menurutmu paling perlu dilindungi."
+      : "The orange dots are bullet holes in the planes that made it home. There is only enough armour for one part. Tap the part you think needs it most.",
+    zones: id
+      ? { wing: "Sayap", body: "Badan", tail: "Ekor", engine: "Mesin", cockpit: "Kokpit" }
+      : { wing: "Wings", body: "Fuselage", tail: "Tail", engine: "Engines", cockpit: "Cockpit" },
+    pickedHoled: id
+      ? "Kamu memilih {zone}, salah satu bagian dengan lubang paling banyak. Masuk akal, dan begitulah kebanyakan orang membaca gambar ini. Sekarang lihat pesawat yang tidak pulang."
+      : "You chose the {zone}, one of the parts with the most holes. It makes sense, and it is how most people read this picture. Now look at the planes that never came back.",
+    pickedClean: id
+      ? "Kamu memilih {zone}, bagian yang bersih dari lubang. Itu cara berpikir Wald. Alasannya ada di pesawat yang tidak pulang."
+      : "You chose the {zone}, a part with no holes at all. That is how Wald thought. The reason is in the planes that never came back.",
+    revealButton: id ? "Tunjukkan pesawat yang tidak pulang" : "Show the planes that never came back",
+    reveal: id
+      ? "Lingkaran hitam menandai tempat pesawat yang tidak pulang tertembak: mesin dan kokpit. Pesawat yang kena di sana jatuh, jadi lubangnya tidak pernah ikut dihitung. Lubang di sayap justru bukti bahwa pesawat masih bisa pulang walau kena di situ."
+      : "The black rings mark where the planes that never came back were hit: the engines and the cockpit. Planes hit there went down, so their holes were never counted. Holes in the wings are proof that a plane can be hit there and still come home.",
+    legendBack: id ? "Lubang di pesawat yang pulang" : "Holes in the planes that came back",
+    legendLost: id ? "Pesawat yang tidak pulang" : "The planes that never came back",
+    again: id ? "Ulangi" : "Try again",
+    caption: id
+      ? "Ilustrasi saya sendiri, bukan data asli. Letak lubangnya mengikuti kisah Wald yang biasa diceritakan. Memo Wald tahun 1943 berisi cara menghitung peluang pesawat jatuh dari kerusakan pesawat yang pulang, bukan gambar seperti ini, dan sebagian detail kisahnya sudah menjadi legenda [2][3]."
+      : "My own illustration, not real data. The holes are placed the way the Wald story is usually told. Wald's 1943 memo set out how to estimate the chance of a plane going down from the damage on the ones that returned, not a picture like this, and some details of the story have become legend [2][3].",
+    alt: id
+      ? "Ilustrasi pesawat pengebom dilihat dari atas, dengan titik oranye untuk lubang peluru di sayap, badan dan ekor. Mesin dan kokpit bersih. Setelah pembaca memilih, lingkaran hitam muncul di mesin dan kokpit untuk pesawat yang tidak pulang."
+      : "An illustration of a bomber seen from above, with orange dots for bullet holes on the wings, fuselage and tail. The engines and cockpit are clean. Once the reader chooses, black rings appear on the engines and cockpit for the planes that never came back.",
+  };
+};
+
+const fade1965 = (l: L): FadeViz => {
+  const id = l === "id";
+  return {
+    kind: "fade",
+    title: id ? "Satu kotak satu lagu: nasib lagu hit tahun 1965" : "One square, one song: what became of the hits of 1965",
+    groups: [
+      { label: id ? "Masih sering diputar" : "Still played often", count: 29, color: INK.second, fade: 1 },
+      { label: id ? "Kadang diputar" : "Played now and then", count: 181, color: INK.point, fade: 0.55 },
+      { label: id ? "Hampir senyap" : "Almost silent", count: 360, color: LIGHT, fade: 0.3 },
+      { label: id ? "Tidak ketemu di Spotify" : "Not found on Spotify", count: 136, color: INK.greyDark, fade: 0.08 },
+    ],
+    steps: id
+      ? [
+          { chip: "1965: di radio", show: "all", text: "Ini 706 lagu yang masuk Billboard Hot 100 pada 1965, satu kotak satu lagu. Waktu itu semuanya diputar di radio, dan semuanya terdengar seperti lagu hit." },
+          { chip: "Sekarang: di Spotify", show: "fate", text: "Sekarang warnanya menunjukkan nasib tiap lagu di Spotify. Sebanyak 29 masih sering diputar, 181 kadang diputar, 360 hampir senyap dan 136 tidak ketemu sama sekali." },
+          { chip: "Yang kita dengar", show: "keep", text: "Inilah musik 1965 yang sampai ke telinga kita: 29 lagu. Sama seperti pesawat Wald, kita hanya melihat yang pulang, lalu mengira semuanya dulu sebagus itu." },
+        ]
+      : [
+          { chip: "1965: on the radio", show: "all", text: "These are the 706 songs that entered the Billboard Hot 100 in 1965, one square each. At the time they were all on the radio, and they all sounded like hits." },
+          { chip: "Now: on Spotify", show: "fate", text: "Now the colour shows what became of each song on Spotify. 29 are still played often, 181 now and then, 360 are almost silent and 136 cannot be found at all." },
+          { chip: "What we hear", show: "keep", text: "This is the music of 1965 that reaches our ears: 29 songs. Just like Wald's planes, we only see the ones that came home, and assume they were all that good." },
+        ],
+    caption: id
+      ? "Sumber: Billboard Hot 100 dan skor popularitas Spotify sekitar 2021, lewat TidyTuesday [1]. Masih sering diputar berarti skor 60 ke atas. Urutan kotaknya diacak."
+      : "Source: Billboard Hot 100 and Spotify popularity scores from about 2021, via TidyTuesday [1]. Still played often means a score of 60 or more. The squares are in random order.",
+    alt: id
+      ? "706 kotak, satu untuk setiap lagu yang pertama masuk Billboard Hot 100 pada 1965. Sebanyak 29 masih sering diputar di Spotify, 181 kadang diputar, 360 hampir senyap dan 136 tidak ketemu di Spotify."
+      : "706 squares, one for each song that first entered the Billboard Hot 100 in 1965. 29 are still played often on Spotify, 181 now and then, 360 are almost silent and 136 cannot be found on Spotify.",
+  };
+};
+
 const lagu: ReadingConfig = {
   id: {
     summary: {
@@ -104,6 +171,7 @@ const lagu: ReadingConfig = {
       },
     },
     story: { [SONG_1965]: songsStory("id") },
+    viz: { [PLANE]: bomber("id"), [SONG_1965]: fade1965("id") },
   },
   en: {
     summary: {
@@ -129,6 +197,7 @@ const lagu: ReadingConfig = {
       },
     },
     story: { [SONG_1965]: songsStory("en") },
+    viz: { [PLANE]: bomber("en"), [SONG_1965]: fade1965("en") },
   },
 };
 

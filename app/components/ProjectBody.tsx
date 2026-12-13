@@ -24,6 +24,8 @@ import dynamic from "next/dynamic";
 // Heavier interactive views are their own chunks, loaded only by the
 // studies that use them.
 const PlantsViz = dynamic(() => import("@/app/components/reading/PlantsViz").then((m) => m.PlantsViz));
+const BomberViz = dynamic(() => import("@/app/components/reading/SurvivorViz").then((m) => m.BomberViz));
+const FadeViz = dynamic(() => import("@/app/components/reading/SurvivorViz").then((m) => m.FadeViz));
 
 type Run = Block | { list: "bullet" | "number"; items: Block[] };
 
@@ -113,6 +115,12 @@ function Picture({ block, lang, extras }: { block: Block; lang?: Lang; extras?: 
     <Scrolly spec={scrolly} lang={l} />
   ) : chart ? (
     <LineChart spec={chart} lang={l} />
+  ) : viz?.kind === "bomber" ? (
+    // A hand-drawn view that takes the picture's place; the picture stays
+    // as the study's own record and as the fallback in Studio.
+    <BomberViz spec={viz} lang={l} />
+  ) : viz?.kind === "fade" ? (
+    <FadeViz spec={viz} lang={l} />
   ) : (
     <ChartFigure
       src={block.url}

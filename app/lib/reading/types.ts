@@ -208,4 +208,58 @@ export interface PlantsViz {
   alt: string;
 }
 
-export type Viz = PlantsViz;
+/** The bomber of the Abraham Wald story, drawn by hand: the reader taps the
+ *  part they would armour, then the hits of the planes that never came
+ *  back appear. An illustration, not data; the caption must say so. */
+export type BomberZone = "wing" | "body" | "tail" | "engine" | "cockpit";
+export interface BomberViz {
+  kind: "bomber";
+  title: string;
+  caption: string;
+  alt: string;
+  /** The question put to the reader before they tap. */
+  ask: string;
+  /** What each part is called. */
+  zones: Record<BomberZone, string>;
+  /** Said after a tap on a part full of holes; {zone} is the part's name. */
+  pickedHoled: string;
+  /** Said after a tap on a part with no holes; {zone} is the part's name. */
+  pickedClean: string;
+  /** The button that shows the planes that never came back. */
+  revealButton: string;
+  /** The point, said once the lost planes are shown. */
+  reveal: string;
+  /** Legend: holes on the planes that came back, and on the ones that did not. */
+  legendBack: string;
+  legendLost: string;
+  again: string;
+}
+
+/** A whole cohort as one square each, seen at different moments: all alike
+ *  at first, then by what became of them, then only the survivors. */
+export interface FadeGroup {
+  label: string;
+  count: number;
+  color: string;
+  /** How visible the group stays once time has passed, 0 to 1. */
+  fade: number;
+}
+export interface FadeStep {
+  /** The chip's words. */
+  chip: string;
+  /** What this moment shows, said as a sentence or two. */
+  text: string;
+  /** all: every square alike; fate: coloured and faded by group; keep: only the first group. */
+  show: "all" | "fate" | "keep";
+}
+export interface FadeViz {
+  kind: "fade";
+  title: string;
+  caption: string;
+  alt: string;
+  /** The first group is the survivors. */
+  groups: FadeGroup[];
+  steps: FadeStep[];
+}
+
+export type Viz = PlantsViz | BomberViz | FadeViz;
