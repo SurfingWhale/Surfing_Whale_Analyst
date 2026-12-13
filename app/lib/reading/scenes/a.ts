@@ -30,6 +30,52 @@ const elec = (l: L): Scene => ({
   ],
 });
 
+// 1b ── Electricity: the whole system, moving. Plants on the left, SUTET
+// towers across the middle, a city on the right; pulses of current run
+// along the lines, one colour per source, in proportion to the study's
+// shares, and there are more pulses as generation grows (about 36 for
+// 371.5 TWh).
+const elecGrid = (l: L): Scene => {
+  const coal = t(l, "Batu bara", "Coal");
+  const fossil = t(l, "Gas dan minyak", "Gas and oil");
+  const renew = t(l, "Terbarukan", "Renewables");
+  return {
+    kind: "grid",
+    title: t(l, "Listrik Indonesia hampir empat kali lipat sejak 2000, dan makin banyak yang lewat kabel datang dari batu bara", "Indonesia's electricity nearly quadrupled since 2000, and more and more of what runs down the wires comes from coal"),
+    alt: t(l,
+      "Gambar isometrik: pembangkit di kiri, menara SUTET di tengah, kota di kanan. Titik cahaya mengalir di kabel, warnanya menurut sumber. Tahun 2000 98 TWh dengan batu bara 34,7%, 2015 243,3 TWh dengan batu bara 51,2%, 2024 371,5 TWh dengan batu bara 61,5%. Dari 128,3 TWh yang bertambah sejak 2015, 80,9% dari batu bara.",
+      "Isometric picture: power plants on the left, SUTET high-voltage towers in the middle, a city on the right. Dots of light run along the cables, coloured by source. In 2000, 98 TWh with coal at 34.7%; in 2015, 243.3 TWh with coal at 51.2%; in 2024, 371.5 TWh with coal at 61.5%. Of the 128.3 TWh added since 2015, 80.9% came from coal."),
+    source: t(l, "Sumber: Ember dan Energy Institute, seperti di studi ini. Jumlah titik mengikuti TWh, warnanya mengikuti bagian tiap sumber. Ilustrasi digambar sendiri.", "Source: Ember and the Energy Institute, as in this study. The number of dots follows TWh and their colours follow each source's share. Illustration drawn for this site."),
+    labels: {
+      coal: t(l, "PLTU batu bara", "Coal plant"),
+      fossil: t(l, "Gas & minyak", "Gas & oil"),
+      renew: t(l, "PLTA & panas bumi", "Hydro & geothermal"),
+      solar: t(l, "Surya", "Solar"),
+      line: "SUTET",
+      city: t(l, "Kota", "City"),
+    },
+    steps: [
+      { year: "2000", total: "98 TWh",
+        text: t(l, "Tahun 2000 Indonesia membangkitkan 98 TWh. Batu bara baru sepertiganya (34,7%). Energi terbarukan memberi 20,0%, dan sisanya gas dan minyak.", "In 2000 Indonesia generated 98 TWh. Coal was only a third of it (34.7%). Renewables gave 20.0%, and the rest was gas and oil."),
+        flows: { coal: 34.7, fossil: 45.3, renew: 20.0 }, pulses: 10, coalUnits: 1, smoke: 2, cityStep: 0, lit: 0.26,
+        legend: [{ label: t(l, `${coal} 34,7%`, `${coal} 34.7%`), src: "coal" }, { label: fossil, src: "fossil" }, { label: t(l, `${renew} 20,0%`, `${renew} 20.0%`), src: "renew" }] },
+      { year: "2015", total: t(l, "243,3 TWh", "243.3 TWh"),
+        text: t(l, "Lima belas tahun kemudian listriknya sudah 243,3 TWh. Lampu kota makin banyak yang menyala, dan separuh arusnya kini dari batu bara (51,2%).", "Fifteen years later it was 243.3 TWh. More of the city is lit, and half the current now comes from coal (51.2%)."),
+        flows: { coal: 51.2, fossil: 35.0, renew: 13.8 }, pulses: 24, coalUnits: 2, smoke: 4, cityStep: 1, lit: 0.65,
+        legend: [{ label: t(l, `${coal} 51,2%`, `${coal} 51.2%`), src: "coal" }, { label: fossil, src: "fossil" }, { label: t(l, `${renew} 13,8%`, `${renew} 13.8%`), src: "renew" }] },
+      { year: "2024", total: t(l, "371,5 TWh", "371.5 TWh"), camera: "city", dimFossil: true,
+        text: t(l, "Tahun 2024: 371,5 TWh, hampir empat kali tahun 2000. Batu bara memberi 61,5%. Surya dan angin baru 0,5%, terlalu kecil untuk satu titik pun di gambar ini.", "In 2024: 371.5 TWh, almost four times 2000. Coal gave 61.5%. Solar and wind were just 0.5%, too small for even one dot in this picture."),
+        flows: { coal: 61.5, fossil: 20.4, renew: 17.6, solar: 0.5 }, pulses: 36, coalUnits: 3, smoke: 5, cityStep: 2, lit: 1,
+        legend: [{ label: t(l, `${coal} 61,5%`, `${coal} 61.5%`), src: "coal" }, { label: fossil, src: "fossil" }, { label: t(l, `${renew} 18,1%`, `${renew} 18.1%`), src: "renew" }] },
+      { year: "2015 → 2024", total: t(l, "+128,3 TWh", "+128.3 TWh"), camera: "coal", dimFossil: true,
+        text: t(l, "Sekarang lihat hanya yang baru. Titik abu-abu adalah listrik yang sudah ada di 2015. Dari 128,3 TWh tambahan, 103,8 TWh (80,9%) dari batu bara. Minyak turun 23,8 TWh, surya dan angin cuma naik 1,8 TWh.", "Now look only at what's new. Grey dots are the power that already existed in 2015. Of the 128.3 TWh added, 103.8 TWh (80.9%) came from coal. Oil fell by 23.8 TWh; solar and wind rose by just 1.8 TWh."),
+        flows: { coal: 80.9, renew: 19.1 }, pulses: 12, base: { coal: 51.2, fossil: 35.0, renew: 13.8 }, basePulses: 24,
+        coalUnits: 3, smoke: 6, cityStep: 2, lit: 1,
+        legend: [{ label: t(l, "Sudah ada di 2015", "Already there in 2015"), src: "ghost" }, { label: t(l, "Tambahan dari batu bara 80,9%", "Added from coal 80.9%"), src: "coal" }, { label: t(l, "Tambahan dari sumber lain", "Added from other sources"), src: "renew" }] },
+    ],
+  };
+};
+
 // 2 ── Power plants: thirteen at one wrong point
 const plants = (l: L): Scene => ({
   kind: "icons",
@@ -286,7 +332,10 @@ const korea = (l: L): Scene => ({
 });
 
 export const SCENES_A: SceneSet = {
-  "where-indonesia-s-new-electricity-came-from": both("/work/electricity/mix-2000-2024.png", elec),
+  "where-indonesia-s-new-electricity-came-from": {
+    id: { "/work/electricity/mix-2000-2024.png": elecGrid("id"), "/work/electricity/where-growth-came-from.png": elec("id") },
+    en: { "/work/electricity/mix-2000-2024.png": elecGrid("en"), "/work/electricity/where-growth-came-from.png": elec("en") },
+  },
   "mapping-indonesia-s-power-plants-and-where-the-map-goes-wrong": both("/work/power-plants/capacity-by-fuel.png", plants),
   "what-a-million-rupiah-from-2000-buys-today": both("/work/purchasing-power/rp1-million-since-2000.png", rupiah),
   "indonesia-s-economy-and-its-emissions-grew-in-step": both("/work/emissions/fossil-vs-land-use.png", co2),

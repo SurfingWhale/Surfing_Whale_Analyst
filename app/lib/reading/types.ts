@@ -347,4 +347,51 @@ export interface SampleScene {
   range?: [number, number];
 }
 
-export type Scene = IconsScene | WhatIfScene | SampleScene;
+/** Shares of power by kind of source, in any unit (they are normalised). */
+export interface GridFlows {
+  coal?: number;
+  /** Gas and oil. */
+  fossil?: number;
+  /** Hydro, geothermal and bioenergy. */
+  renew?: number;
+  /** Solar and wind. */
+  solar?: number;
+}
+
+/** One state of the power-system picture. */
+export interface GridStep {
+  year: string;
+  /** Size of the system as shown in the corner, e.g. "98 TWh". */
+  total: string;
+  text: string;
+  flows: GridFlows;
+  /** How many pulses run along the lines (more power, more pulses). */
+  pulses: number;
+  /** Older power drawn as grey pulses under the new ones. */
+  base?: GridFlows;
+  basePulses?: number;
+  /** 1–3 coal units standing. */
+  coalUnits: number;
+  /** Smoke puffs per stack. */
+  smoke: number;
+  /** 0–2: which city blocks stand. */
+  cityStep: number;
+  /** Share of windows lit, 0–1. */
+  lit: number;
+  dimFossil?: boolean;
+  camera?: "wide" | "city" | "coal" | "line";
+  legend: { label: string; src: "coal" | "fossil" | "renew" | "solar" | "ghost" }[];
+}
+
+/** An isometric, moving picture of a power system: plants, high-voltage
+ *  towers, a city, with current flowing along the lines. */
+export interface GridScene {
+  kind: "grid";
+  title: string;
+  alt: string;
+  source: string;
+  labels: { coal: string; fossil: string; renew: string; solar: string; line: string; city: string };
+  steps: GridStep[];
+}
+
+export type Scene = IconsScene | WhatIfScene | SampleScene | GridScene;
