@@ -109,9 +109,12 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
     const out = new Set<number>();
     if (!searching) return out;
     const t = TOPICS.find((x) => x.key === topic);
+    const starts = words.map((w) => new RegExp("(^|[^a-z0-9])" + w.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&")));
     rows.forEach((r, i) => {
       if (t && !inTopic(t, `${r.title} ${r.short ?? ""} ${r.method}`, !!r.app)) return;
-      if (words.every((w) => hay[i].includes(w))) out.add(i);
+      // A word must start a word in the text, so "lari" finds "sepatu lari"
+      // and not "popularitas".
+      if (starts.every((re) => re.test(hay[i]))) out.add(i);
     });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -440,8 +443,8 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
               }}
               aria-label={id ? "Cari studi" : "Search studies"}
               placeholder={id ? `Cari ${rows.length} studi: judul, topik…` : `Search ${rows.length} studies: title, topic…`}
-              className="min-w-0 flex-1 bg-transparent text-[16px] sm:text-[15px] text-white placeholder:text-white/45
-                         outline-none [&::-webkit-search-cancel-button]:hidden"
+              className="min-w-0 flex-1 appearance-none border-0 bg-transparent text-[16px] sm:text-[15px] text-white
+                         placeholder:text-white/45 !outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {searching && (
               <span className="shrink-0 font-mono tabular-nums text-[11px] text-white/55" aria-live="polite">
