@@ -15,7 +15,8 @@
 // only the setting. One SVG, no library: figures move with CSS transitions,
 // passers-by with SMIL animateMotion. Everything pauses off screen, and
 // reduced motion gets a still picture.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { SceneZoom } from "./SceneZoom";
 import type { Lang } from "@/app/lib/ui-text";
 import type { IconsScene, IsoWorld, SceneTone } from "@/app/lib/reading/types";
 
@@ -805,6 +806,8 @@ export function IsoCrowd({ spec, lang, preview }: { spec: IconsScene; lang: Lang
   const [still, setStill] = useState(false);
   const [play, setPlay] = useState(true);
   const [seen, setSeen] = useState(preview !== undefined);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const gid = `ic-sky-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -828,9 +831,9 @@ export function IsoCrowd({ spec, lang, preview }: { spec: IconsScene; lang: Lang
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg || typeof svg.pauseAnimations !== "function") return;
-    if (play && !still) svg.unpauseAnimations();
+    if (play && !still && !zoomOpen) svg.unpauseAnimations();
     else svg.pauseAnimations();
-  }, [play, still]);
+  }, [play, still, zoomOpen]);
 
   const place = useMemo(() => placeFor(spec.world!, lang), [spec.world, lang]);
   const kind: TokenKind = place.token?.kind ?? tokenKindFor(spec.icon);
@@ -839,64 +842,66 @@ export function IsoCrowd({ spec, lang, preview }: { spec: IconsScene; lang: Lang
   const lay = useMemo(() => layout(spec, i, place.zones, total), [spec, i, place, total]);
   const k = Math.max(0.42, Math.min(1, lay.d / 0.62));
 
-  return (
-    <figure ref={wrapRef} className="my-10 rounded-2xl border border-border bg-[var(--bg-subtle)] px-4 py-5 sm:px-6 sm:py-6">
-      <h3 className="text-[17px] sm:text-[19px] leading-[1.3] font-medium tracking-[-0.015em] text-fg text-balance mb-4">{spec.title}</h3>
-      <div className={`ic relative overflow-hidden rounded-xl ${play && !still ? "" : "ic-paused"}`} role="img" aria-label={spec.alt}>
-        <svg ref={svgRef} viewBox="0 0 340 236" className="block w-full h-auto" aria-hidden="true">
-          <defs>
-            <linearGradient id="ic-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={place.dark ? "#2a2330" : "#dfeaf3"} />
-              <stop offset="1" stopColor={place.dark ? "#3a3140" : "#f6f3ea"} />
-            </linearGradient>
-          </defs>
-          <rect width="340" height="236" fill="url(#ic-sky)" />
-          {!place.dark && (
-            <g className="ic-clouds" opacity="0.9">
-              <ellipse cx="56" cy="26" rx="20" ry="6" fill="#fff" />
-              <ellipse cx="70" cy="22" rx="11" ry="6" fill="#fff" />
-              <ellipse cx="272" cy="34" rx="22" ry="6" fill="#fff" />
+  const draw = (where: "page" | "dialog") => (
+    <div className={`ic relative overflow-hidden ${where === "dialog" ? "" : "rounded-xl"} ${(where === "dialog" ? !still : play && !still && !zoomOpen) ? "" : "ic-paused"}`}>
+      <svg ref={where === "page" ? svgRef : undefined} viewBox="0 0 340 236" className="block w-full h-auto" aria-hidden="true">
+        <defs>
+          <linearGradient id={`${gid}-${where}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={place.dark ? "#2a2330" : "#dfeaf3"} />
+            <stop offset="1" stopColor={place.dark ? "#3a3140" : "#f6f3ea"} />
+          </linearGradient>
+        </defs>
+        <rect width="340" height="236" fill={`url(#${gid}-${where})`} />
+        {!place.dark && (
+          <g className="ic-clouds" opacity="0.9">
+            <ellipse cx="56" cy="26" rx="20" ry="6" fill="#fff" />
+            <ellipse cx="70" cy="22" rx="11" ry="6" fill="#fff" />
+            <ellipse cx="272" cy="34" rx="22" ry="6" fill="#fff" />
+          </g>
+        )}
+        {/* Ground slab */}
+        <polygon points={pts([P(0, 12), P(12, 12), P(12, 12, -0.5), P(0, 12, -0.5)])} fill={place.ground[1]} />
+        <polygon points={pts([P(12, 0), P(12, 12), P(12, 12, -0.5), P(12, 0, -0.5)])} fill={place.ground[2]} />
+        <polygon points={pts([P(0, 0), P(12, 0), P(12, 12), P(0, 12)])} fill={place.ground[0]} />
+        {place.back}
+        <Walkers list={place.walkers} still={still} />
+        {/* The figures */}
+        {lay.slots.map((s, j) => {
+          const [sx, sy] = P(s.x, s.y, s.z + lift);
+          const shown = s.on && seen;
+          return (
+            <g
+              key={j}
+              style={{
+                transform: `translate(${sx}px, ${shown ? sy : sy + 10}px)`,
+                opacity: shown ? 1 : 0,
+                transition: still ? "none" : `transform .9s cubic-bezier(.22,.8,.2,1) ${Math.min(j * 5, 700)}ms, opacity .5s ease ${Math.min(j * 5, 700)}ms`,
+              }}
+            >
+              <g className={kind === "person" && s.z === 0 ? "ic-idle" : undefined} style={{ animationDelay: `${-(j % 11) * 0.27}s` }}>
+                <Figure kind={kind} tone={s.tone} k={k} />
+              </g>
             </g>
-          )}
-          {/* Ground slab */}
-          <polygon points={pts([P(0, 12), P(12, 12), P(12, 12, -0.5), P(0, 12, -0.5)])} fill={place.ground[1]} />
-          <polygon points={pts([P(12, 0), P(12, 12), P(12, 12, -0.5), P(12, 0, -0.5)])} fill={place.ground[2]} />
-          <polygon points={pts([P(0, 0), P(12, 0), P(12, 12), P(0, 12)])} fill={place.ground[0]} />
-          {place.back}
-          <Walkers list={place.walkers} still={still} />
-          {/* The figures */}
-          {lay.slots.map((s, j) => {
-            const [sx, sy] = P(s.x, s.y, s.z + lift);
-            const shown = s.on && seen;
-            return (
-              <g
-                key={j}
-                style={{
-                  transform: `translate(${sx}px, ${shown ? sy : sy + 10}px)`,
-                  opacity: shown ? 1 : 0,
-                  transition: still ? "none" : `transform .9s cubic-bezier(.22,.8,.2,1) ${Math.min(j * 5, 700)}ms, opacity .5s ease ${Math.min(j * 5, 700)}ms`,
-                }}
-              >
-                <g className={kind === "person" && s.z === 0 ? "ic-idle" : undefined} style={{ animationDelay: `${-(j % 11) * 0.27}s` }}>
-                  <Figure kind={kind} tone={s.tone} k={k} />
-                </g>
-              </g>
-            );
-          })}
-          {place.front}
-          {/* Count pins over each group */}
-          {seen && placePins(lay.pins, lift, lang).map((p, j) => {
-            const { px, py, foot, label, w } = p;
-            return (
-              <g key={`${i}-${j}`} className="ic-pin" style={{ animationDelay: `${300 + j * 120}ms` }}>
-                <line x1={px} y1={py} x2={px} y2={foot} stroke={p.tone === "ghost" ? "#8d8a83" : TONE[p.tone]} strokeWidth="1" />
-                <rect x={px - w / 2} y={py - 11} width={w} height={12} rx={6} fill={p.tone === "ghost" ? "#fbfaf6" : TONE[p.tone]} stroke={p.tone === "ghost" ? "#8d8a83" : "#fff"} strokeWidth="0.8" strokeDasharray={p.tone === "ghost" ? "1.5 1" : undefined} />
-                <text x={px} y={py - 2.4} textAnchor="middle" fontSize="8.5" fontWeight={600} fill={p.tone === "ghost" || p.tone === "grey" ? "#3b3833" : "#fff"} style={{ fontVariantNumeric: "tabular-nums" }}>{label}</text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
+          );
+        })}
+        {place.front}
+        {/* Count pins over each group */}
+        {seen && placePins(lay.pins, lift, lang).map((p, j) => {
+          const { px, py, foot, label, w } = p;
+          return (
+            <g key={`${i}-${j}`} className="ic-pin" style={{ animationDelay: `${300 + j * 120}ms` }}>
+              <line x1={px} y1={py} x2={px} y2={foot} stroke={p.tone === "ghost" ? "#8d8a83" : TONE[p.tone]} strokeWidth="1" />
+              <rect x={px - w / 2} y={py - 11} width={w} height={12} rx={6} fill={p.tone === "ghost" ? "#fbfaf6" : TONE[p.tone]} stroke={p.tone === "ghost" ? "#8d8a83" : "#fff"} strokeWidth="0.8" strokeDasharray={p.tone === "ghost" ? "1.5 1" : undefined} />
+              <text x={px} y={py - 2.4} textAnchor="middle" fontSize="8.5" fontWeight={600} fill={p.tone === "ghost" || p.tone === "grey" ? "#3b3833" : "#fff"} style={{ fontVariantNumeric: "tabular-nums" }}>{label}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+
+  const controls = (
+    <>
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-fg">
         {step.groups.filter((g) => g.label).map((g, j) => (
           <li key={j} className="flex items-center gap-1.5">
@@ -918,6 +923,14 @@ export function IsoCrowd({ spec, lang, preview }: { spec: IconsScene; lang: Lang
           {t.step} {i + 1}/{spec.steps.length}
         </span>
       </div>
+    </>
+  );
+
+  return (
+    <figure ref={wrapRef} className="my-10 rounded-2xl border border-border bg-[var(--bg-subtle)] px-4 py-5 sm:px-6 sm:py-6">
+      <h3 className="text-[17px] sm:text-[19px] leading-[1.3] font-medium tracking-[-0.015em] text-fg text-balance mb-4">{spec.title}</h3>
+      <SceneZoom title={spec.title} alt={spec.alt} lang={lang} aspect={340 / 236} still={still} scene={draw} controls={controls} onOpenChange={setZoomOpen} />
+      {controls}
       <figcaption className="text-[13px] sm:text-[12px] leading-[1.6] text-fg-muted mt-4">{spec.source}</figcaption>
     </figure>
   );

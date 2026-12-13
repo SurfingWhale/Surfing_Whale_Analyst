@@ -14,7 +14,8 @@
 // animateMotion (cheap, works in Safari), everything else is CSS. All of it
 // pauses while the scene is off screen, and reduced motion gets a still
 // picture with the pulses parked along the lines.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { SceneZoom } from "./SceneZoom";
 import type { Lang } from "@/app/lib/ui-text";
 import type { GridScene as GridSpec, GridFlows } from "@/app/lib/reading/types";
 
@@ -463,6 +464,8 @@ export function GridScene({ spec, lang }: { spec: GridSpec; lang: Lang }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [still, setStill] = useState(false);
   const [play, setPlay] = useState(true);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const gid = `gs-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -482,9 +485,9 @@ export function GridScene({ spec, lang }: { spec: GridSpec; lang: Lang }) {
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg || typeof svg.pauseAnimations !== "function") return;
-    if (play && !still) svg.unpauseAnimations();
+    if (play && !still && !zoomOpen) svg.unpauseAnimations();
     else svg.pauseAnimations();
-  }, [play, still]);
+  }, [play, still, zoomOpen]);
 
   const n = useMemo(() => counts(step.flows, step.pulses), [step]);
   const pulses = useMemo(() => {
@@ -525,96 +528,98 @@ export function GridScene({ spec, lang }: { spec: GridSpec; lang: Lang }) {
     );
   };
 
-  return (
-    <figure ref={wrapRef} className="my-10 rounded-2xl border border-border bg-[var(--bg-subtle)] px-4 py-5 sm:px-6 sm:py-6">
-      <h3 className="text-[17px] sm:text-[19px] leading-[1.3] font-medium tracking-[-0.015em] text-fg text-balance mb-4">{spec.title}</h3>
-      <div className={`gs relative overflow-hidden rounded-xl ${play && !still ? "" : "gs-paused"}`} role="img" aria-label={spec.alt}>
-        <svg ref={svgRef} viewBox="0 0 340 250" className="block w-full h-auto" aria-hidden="true">
-          <defs>
-            <linearGradient id="gs-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#dfeaf3" />
-              <stop offset="1" stopColor="#f6f3ea" />
-            </linearGradient>
-            <radialGradient id="gs-glow">
-              <stop offset="0" stopColor="#fff7c2" stopOpacity="0.9" />
-              <stop offset="1" stopColor="#fff7c2" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <rect width="340" height="250" fill="url(#gs-sky)" />
-          <g className="gs-clouds" opacity="0.9">
-            <ellipse cx="60" cy="28" rx="20" ry="6" fill="#fff" />
-            <ellipse cx="74" cy="24" rx="12" ry="6" fill="#fff" />
-            <ellipse cx="250" cy="40" rx="24" ry="6" fill="#fff" />
-            <ellipse cx="236" cy="36" rx="11" ry="5" fill="#fff" />
-          </g>
-          <g style={camStyle}>
-            <Ground />
-            <CoalPlant units={step.coalUnits} smoke={step.smoke} />
-            <GasPlant dim={step.dimFossil ?? false} />
-            <HydroGeo />
-            <Solar on={(step.flows.solar ?? 0) > 0} />
-            <Trees list={TREES_BACK} />
-            <Substation />
-            {/* Short feeder lines from each plant into the substation */}
-            {(Object.keys(PLANT_OUT) as Src[]).map((s) => {
-              const a = PLANT_OUT[s];
-              const b = P(SUB.x, SUB.y, 1.0);
-              return <line key={s} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#8d96a1" strokeWidth="0.6" opacity="0.8" />;
-            })}
-            <Cars still={still} />
-            {TOWERS.map((x) => <Tower key={x} x={x} />)}
-            <Trees list={TREES_FRONT} />
-            {WIRES.map((_, k) => (
-              <g key={k}>
-                <path d={wirePath(k)} fill="none" stroke="#5b6573" strokeWidth="0.7" />
-                {!still && <path className="gs-current" d={wirePath(k)} fill="none" stroke="#ffe27a" strokeWidth="1.1" strokeDasharray="1.5 9" strokeLinecap="round" opacity={0.55 + 0.4 * Math.min(1, step.pulses / 36)} />}
-              </g>
-            ))}
-            {/* Earth wire over the peaks */}
-            <polyline points={pts(TOWERS.map((x) => P(x, 3.0, 3.25)))} fill="none" stroke="#8d96a1" strokeWidth="0.5" />
-            <City step={step.cityStep} lit={step.lit} />
-            {/* City glow grows with the power it gets */}
-            <ellipse cx={P(11.4, 3.0, 1.2)[0]} cy={P(11.4, 3.0, 1.2)[1]} rx={60} ry={34} fill="url(#gs-glow)" opacity={0.2 + 0.6 * step.lit} style={{ transition: "opacity 1s" }} />
-            {/* Pulses of current */}
-            {ghostPulses.map((g, j) => {
-              const d = route("coal", g.wire);
-              return (
-                <circle key={`g${i}-${j}`} r={1.6} fill="#b9b5ad" opacity={0.6}>
-                  {!still && <animateMotion dur={`${DUR}s`} repeatCount="indefinite" begin={`${-g.phase * DUR}s`} path={d} />}
-                  {still && <animateMotion dur="1s" fill="freeze" keyPoints={`${g.phase};${g.phase}`} keyTimes="0;1" calcMode="linear" path={d} />}
+  const draw = (where: "page" | "dialog") => (
+    <div className={`gs relative overflow-hidden ${where === "dialog" ? "" : "rounded-xl"} ${(where === "dialog" ? !still : play && !still && !zoomOpen) ? "" : "gs-paused"}`}>
+      <svg ref={where === "page" ? svgRef : undefined} viewBox="0 0 340 250" className="block w-full h-auto" aria-hidden="true">
+        <defs>
+          <linearGradient id={`${gid}-sky-${where}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#dfeaf3" />
+            <stop offset="1" stopColor="#f6f3ea" />
+          </linearGradient>
+          <radialGradient id={`${gid}-glow-${where}`}>
+            <stop offset="0" stopColor="#fff7c2" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#fff7c2" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="340" height="250" fill={`url(#${gid}-sky-${where})`} />
+        <g className="gs-clouds" opacity="0.9">
+          <ellipse cx="60" cy="28" rx="20" ry="6" fill="#fff" />
+          <ellipse cx="74" cy="24" rx="12" ry="6" fill="#fff" />
+          <ellipse cx="250" cy="40" rx="24" ry="6" fill="#fff" />
+          <ellipse cx="236" cy="36" rx="11" ry="5" fill="#fff" />
+        </g>
+        <g style={camStyle}>
+          <Ground />
+          <CoalPlant units={step.coalUnits} smoke={step.smoke} />
+          <GasPlant dim={step.dimFossil ?? false} />
+          <HydroGeo />
+          <Solar on={(step.flows.solar ?? 0) > 0} />
+          <Trees list={TREES_BACK} />
+          <Substation />
+          {/* Short feeder lines from each plant into the substation */}
+          {(Object.keys(PLANT_OUT) as Src[]).map((s) => {
+            const a = PLANT_OUT[s];
+            const b = P(SUB.x, SUB.y, 1.0);
+            return <line key={s} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#8d96a1" strokeWidth="0.6" opacity="0.8" />;
+          })}
+          <Cars still={still} />
+          {TOWERS.map((x) => <Tower key={x} x={x} />)}
+          <Trees list={TREES_FRONT} />
+          {WIRES.map((_, k) => (
+            <g key={k}>
+              <path d={wirePath(k)} fill="none" stroke="#5b6573" strokeWidth="0.7" />
+              {!still && <path className="gs-current" d={wirePath(k)} fill="none" stroke="#ffe27a" strokeWidth="1.1" strokeDasharray="1.5 9" strokeLinecap="round" opacity={0.55 + 0.4 * Math.min(1, step.pulses / 36)} />}
+            </g>
+          ))}
+          {/* Earth wire over the peaks */}
+          <polyline points={pts(TOWERS.map((x) => P(x, 3.0, 3.25)))} fill="none" stroke="#8d96a1" strokeWidth="0.5" />
+          <City step={step.cityStep} lit={step.lit} />
+          {/* City glow grows with the power it gets */}
+          <ellipse cx={P(11.4, 3.0, 1.2)[0]} cy={P(11.4, 3.0, 1.2)[1]} rx={60} ry={34} fill={`url(#${gid}-glow-${where})`} opacity={0.2 + 0.6 * step.lit} style={{ transition: "opacity 1s" }} />
+          {/* Pulses of current */}
+          {ghostPulses.map((g, j) => {
+            const d = route("coal", g.wire);
+            return (
+              <circle key={`g${i}-${j}`} r={1.6} fill="#b9b5ad" opacity={0.6}>
+                {!still && <animateMotion dur={`${DUR}s`} repeatCount="indefinite" begin={`${-g.phase * DUR}s`} path={d} />}
+                {still && <animateMotion dur="1s" fill="freeze" keyPoints={`${g.phase};${g.phase}`} keyTimes="0;1" calcMode="linear" path={d} />}
+              </circle>
+            );
+          })}
+          {pulses.map((p, j) => {
+            const d = route(p.src, p.wire);
+            const c = SRC[p.src];
+            return (
+              <g key={`p${i}-${j}`}>
+                <circle r={4} fill={c.halo} opacity={0.45}>
+                  {!still && <animateMotion dur={`${DUR}s`} repeatCount="indefinite" begin={`${-p.phase * DUR}s`} path={d} />}
+                  {still && <animateMotion dur="1s" fill="freeze" keyPoints={`${p.phase};${p.phase}`} keyTimes="0;1" calcMode="linear" path={d} />}
                 </circle>
-              );
-            })}
-            {pulses.map((p, j) => {
-              const d = route(p.src, p.wire);
-              const c = SRC[p.src];
-              return (
-                <g key={`p${i}-${j}`}>
-                  <circle r={4} fill={c.halo} opacity={0.45}>
-                    {!still && <animateMotion dur={`${DUR}s`} repeatCount="indefinite" begin={`${-p.phase * DUR}s`} path={d} />}
-                    {still && <animateMotion dur="1s" fill="freeze" keyPoints={`${p.phase};${p.phase}`} keyTimes="0;1" calcMode="linear" path={d} />}
-                  </circle>
-                  <circle r={2} fill={c.core} stroke="#fff" strokeWidth="0.6">
-                    {!still && <animateMotion dur={`${DUR}s`} repeatCount="indefinite" begin={`${-p.phase * DUR}s`} path={d} />}
-                    {still && <animateMotion dur="1s" fill="freeze" keyPoints={`${p.phase};${p.phase}`} keyTimes="0;1" calcMode="linear" path={d} />}
-                  </circle>
-                </g>
-              );
-            })}
-            {label(1.6, 0.6, 3.9, spec.labels.coal)}
-            {label(0.6, 2.9, 1.5, spec.labels.fossil)}
-            {label(0.6, 4.3, 1.4, spec.labels.renew)}
-            {label(1.5, 5.9, -0.1, spec.labels.solar, "end")}
-            {label(6.6, 3.0, 3.7, spec.labels.line)}
-            {label(11.6, 1.5, 4.3, spec.labels.city)}
-          </g>
-          {/* Fixed readout: year and the size of the system */}
-          <g>
-            <text x="14" y="24" fontSize="15" fontWeight={600} fill="#1f1d1a" style={{ fontVariantNumeric: "tabular-nums" }}>{step.year}</text>
-            <text x="14" y="38" fontSize="9.5" fill="#5b5750" style={{ fontVariantNumeric: "tabular-nums" }}>{step.total}</text>
-          </g>
-        </svg>
-      </div>
+                <circle r={2} fill={c.core} stroke="#fff" strokeWidth="0.6">
+                  {!still && <animateMotion dur={`${DUR}s`} repeatCount="indefinite" begin={`${-p.phase * DUR}s`} path={d} />}
+                  {still && <animateMotion dur="1s" fill="freeze" keyPoints={`${p.phase};${p.phase}`} keyTimes="0;1" calcMode="linear" path={d} />}
+                </circle>
+              </g>
+            );
+          })}
+          {label(1.6, 0.6, 3.9, spec.labels.coal)}
+          {label(0.6, 2.9, 1.5, spec.labels.fossil)}
+          {label(0.6, 4.3, 1.4, spec.labels.renew)}
+          {label(1.5, 5.9, -0.1, spec.labels.solar, "end")}
+          {label(6.6, 3.0, 3.7, spec.labels.line)}
+          {label(11.6, 1.5, 4.3, spec.labels.city)}
+        </g>
+        {/* Fixed readout: year and the size of the system */}
+        <g>
+          <text x="14" y="24" fontSize="15" fontWeight={600} fill="#1f1d1a" style={{ fontVariantNumeric: "tabular-nums" }}>{step.year}</text>
+          <text x="14" y="38" fontSize="9.5" fill="#5b5750" style={{ fontVariantNumeric: "tabular-nums" }}>{step.total}</text>
+        </g>
+      </svg>
+    </div>
+  );
+
+  const controls = (
+    <>
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-fg">
         {step.legend.map((g) => (
           <li key={g.label} className="flex items-center gap-1.5">
@@ -635,6 +640,14 @@ export function GridScene({ spec, lang }: { spec: GridSpec; lang: Lang }) {
           {t.step} {i + 1}/{spec.steps.length}
         </span>
       </div>
+    </>
+  );
+
+  return (
+    <figure ref={wrapRef} className="my-10 rounded-2xl border border-border bg-[var(--bg-subtle)] px-4 py-5 sm:px-6 sm:py-6">
+      <h3 className="text-[17px] sm:text-[19px] leading-[1.3] font-medium tracking-[-0.015em] text-fg text-balance mb-4">{spec.title}</h3>
+      <SceneZoom title={spec.title} alt={spec.alt} lang={lang} aspect={340 / 250} still={still} scene={draw} controls={controls} onOpenChange={setZoomOpen} />
+      {controls}
       <figcaption className="text-[13px] sm:text-[12px] leading-[1.6] text-fg-muted mt-4">{spec.source}</figcaption>
     </figure>
   );
