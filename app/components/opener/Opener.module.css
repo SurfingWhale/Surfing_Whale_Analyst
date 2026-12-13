@@ -47,6 +47,7 @@
   inset: -14% -4%;
   width: 108%;
   height: 128%;
+  max-width: none;
   object-fit: cover;
   mix-blend-mode: multiply;
   opacity: 0.92;
@@ -88,7 +89,7 @@
   position: absolute;
   bottom: 0;
   height: 86%;
-  max-width: 78%;
+  max-width: 72%;
   display: flex;
   align-items: flex-end;
 }
