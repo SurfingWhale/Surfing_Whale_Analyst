@@ -29,21 +29,21 @@ const PHOTOS = {
   },
   dorando: {
     bg: "dorando",
-    cut: cut("dorando", 415, 1048),
+    cut: cut("dorando", 448, 1078),
     tag: "London 1908",
     alt: { en: "Dorando Pietri running the 1908 Olympic marathon in London, cut out of an old photograph.", id: "Dorando Pietri berlari di maraton Olimpiade London 1908, dipotong dari foto lama." },
     credits: [pd(UNKNOWN, "1908", "Dorando_Pietri_1908.jpg")],
   },
   reims: {
     bg: "reims-kick",
-    cut: cut("reims-kick", 580, 550),
+    cut: cut("reims-kick", 603, 858),
     tag: "Reims 1938",
     alt: { en: "A Dutch East Indies player kicks the ball against Hungary at the 1938 World Cup in Reims.", id: "Pemain Hindia Belanda menendang bola melawan Hongaria di Piala Dunia 1938 di Reims." },
     credits: [pd(UNKNOWN, "1938", "La_Hongrie_face_aux_Indes_néerlandaises_à_Reims,_1938.jpg")],
   },
   dickkerr: {
     bg: "dickkerr",
-    cut: cut("dickkerr", 298, 781),
+    cut: cut("dickkerr", 316, 776),
     tag: "1925",
     alt: { en: "The captain of the Dick, Kerr Ladies football team holding the ball, cut out of a 1925 photograph.", id: "Kapten tim sepak bola perempuan Dick, Kerr Ladies memegang bola, dipotong dari foto tahun 1925." },
     credits: [pd(UNKNOWN, "1925", "Dick,_Kerr_Ladies.jpg")],
@@ -57,9 +57,9 @@ const PHOTOS = {
   },
   pram: {
     bg: "pram",
-    cut: cut("pram", 1154, 890),
+    cut: cut("pram", 1154, 649),
     tag: "1925",
-    alt: { en: "A long wooden pram full of small children at a London hospital in 1925.", id: "Kereta bayi kayu yang panjang, penuh anak kecil, di sebuah rumah sakit London tahun 1925." },
+    alt: { en: "A donkey pulling a long wooden cart full of small children at a London hospital in 1925.", id: "Seekor keledai menarik gerobak kayu panjang yang penuh anak kecil di sebuah rumah sakit London tahun 1925." },
     credits: [{ author: "Wellcome Collection", year: "1925", license: "CC BY 4.0", source: commons("The_18-seater_pram,_Park_Royal_Hospital,_London,_1925_Wellcome_L0002193.jpg") }],
   },
   coffee: {
@@ -78,7 +78,7 @@ const PHOTOS = {
   },
   boxers: {
     bg: "boxers",
-    cut: cut("boxers", 644, 1140),
+    cut: cut("boxers", 727, 1142),
     tag: "1924",
     alt: { en: "Members of the 1924 American Olympic boxing team posing in their kit.", id: "Anggota tim tinju Olimpiade Amerika tahun 1924 berpose dengan perlengkapan mereka." },
     credits: [pd("Bain News Service", "1924", "Olympic_boxers_LCCN2014717337.jpg")],
@@ -98,7 +98,7 @@ const PHOTOS = {
   },
   caruso: {
     bg: "caruso",
-    cut: cut("caruso", 692, 1154),
+    cut: cut("caruso", 755, 1154),
     tag: "1918",
     alt: { en: "The singer Enrico Caruso standing at his record player in 1918.", id: "Penyanyi Enrico Caruso berdiri di samping pemutar piringan hitamnya tahun 1918." },
     credits: [pd("Bain News Service", "1918", "Caruso_with_phonograph_LCCN2014709995.jpg")],
@@ -126,7 +126,7 @@ const PHOTOS = {
   },
   hine: {
     bg: "hine",
-    cut: cut("hine", 891, 1037),
+    cut: cut("hine", 959, 1039),
     tag: "1921",
     alt: { en: "A mechanic tightening a bolt on a steam pump in a power station, around 1921.", id: "Seorang mekanik mengencangkan baut pompa uap di pembangkit listrik, sekitar tahun 1921." },
     credits: [pd("Lewis Hine", "1921", "Mechanic_at_Steam_Pump_in_Electric_Power_House,_circa_1921.jpg")],
