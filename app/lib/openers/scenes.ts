@@ -21,11 +21,11 @@ interface Photo {
 
 const PHOTOS = {
   titanic: {
-    bg: "titanic-boat",
-    cut: cut("titanic-boat", 557, 880),
+    bg: "titanic-collapsible",
+    cut: cut("titanic-collapsible", 1154, 671),
     tag: "15.04.1912",
-    alt: { en: "A Titanic lifeboat, half full, rowing toward the Carpathia, cut out of a 1912 photograph.", id: "Sekoci Titanic yang setengah penuh mendayung ke arah kapal Carpathia, dipotong dari foto tahun 1912." },
-    credits: [pd("Louis M. Ogden", "1912", "Titanic_lifeboat_number_6.jpeg")],
+    alt: { en: "The last lifeboat launched from the Titanic, collapsible D, rowing toward the Carpathia, cut out of a 1912 photograph.", id: "Sekoci terakhir yang diturunkan dari Titanic, sekoci lipat D, mendayung ke arah kapal Carpathia, dipotong dari foto tahun 1912." },
+    credits: [pd("Louis M. Ogden", "1912", "Titanic_lifeboat.jpg")],
   },
   dorando: {
     bg: "dorando",
@@ -35,11 +35,11 @@ const PHOTOS = {
     credits: [pd(UNKNOWN, "1908", "Dorando_Pietri_1908.jpg")],
   },
   reims: {
-    bg: "reims-kick",
-    cut: cut("reims-kick", 603, 858),
-    tag: "Reims 1938",
-    alt: { en: "A Dutch East Indies player kicks the ball against Hungary at the 1938 World Cup in Reims.", id: "Pemain Hindia Belanda menendang bola melawan Hongaria di Piala Dunia 1938 di Reims." },
-    credits: [pd(UNKNOWN, "1938", "La_Hongrie_face_aux_Indes_néerlandaises_à_Reims,_1938.jpg")],
+    bg: "haarlem-1947",
+    cut: cut("haarlem-1947", 1074, 1154),
+    tag: "Haarlem 1947",
+    alt: { en: "A goalkeeper leaps to punch the ball clear as a forward jumps beside him, Haarlem against Ajax in 1947.", id: "Kiper melompat meninju bola menjauh saat seorang penyerang ikut melompat di sampingnya, Haarlem melawan Ajax tahun 1947." },
+    credits: [{ author: "Daan Noske / Anefo, Nationaal Archief", year: "1947", license: "CC0", source: commons("Haarlem_tegen_Ajax_1-1._Roozen_springt_op_Polharst_kopt,_Bestanddeelnr_902-5260.jpg") }],
   },
   dickkerr: {
     bg: "dickkerr",
@@ -162,7 +162,7 @@ export const SCENES: Record<string, OpenerScene> = {
   "naturalisasi-membeli-satu-anak-tangga-bukan-tiket-ke-piala-dunia": scene("reims", "green", "left", "circle", { bgPos: "50% 40%" }),
   "belanja-besar-di-liga-inggris-membeli-gengsi-bukan-lompatan": scene("reims", "purple", "right", "bars", { bgPos: "50% 40%" }),
   "stadion-kosong-membuktikan-penonton-adalah-pemain-ke-12": scene("reims", "mustard", "left", "arch", { bgPos: "50% 40%" }),
-  "untung-menendang-pertama-di-adu-penalti-sudah-hilang": scene("reims", "tomato", "right", "sun", { bgPos: "50% 40%", tag: "1938" }),
+  "untung-menendang-pertama-di-adu-penalti-sudah-hilang": scene("reims", "tomato", "right", "sun", { bgPos: "50% 40%", tag: "1947" }),
   "penonton-sepak-bola-perempuan-inggris-bukan-sekadar-euforia": scene("dickkerr", "pink", "right", "circle"),
 
   // Other sport
