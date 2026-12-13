@@ -121,6 +121,11 @@ export interface ReadingExtras {
   story?: Record<string, Story>;
   /** Keyed by picture URL: an interactive view after the picture (viz.ts). */
   viz?: Record<string, Viz>;
+  /** Keyed by the opening words of a paragraph: an interactive view drawn
+   *  right after that paragraph. Hangs on words already in the study, so it
+   *  shows on a copy imported before the view was written, with no picture
+   *  to add and nothing to import again. */
+  after?: Record<string, Viz>;
   /** How sure the study is of its findings, in three tiers, and the cheapest
    *  test that would prove it wrong (after the padel study). Shown after the
    *  study's stance, before its limits. */

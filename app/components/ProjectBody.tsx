@@ -12,7 +12,7 @@ import { ReadBlock, ReadSection } from "@/app/components/Read";
 import { InkText } from "@/app/components/InkText";
 import { ProjectGallery } from "@/app/components/ProjectGallery";
 import { ChartFigure } from "@/app/components/ChartFigure";
-import type { ReadingExtras } from "@/app/lib/reading/types";
+import type { ReadingExtras, Viz } from "@/app/lib/reading/types";
 import { BigStat, PullQuote } from "@/app/components/reading/Callouts";
 import { GuessBlock } from "@/app/components/reading/Guess";
 import { LineChart } from "@/app/components/reading/LineChart";
@@ -188,9 +188,36 @@ function Piece({ run, lang, extras }: { run: Run; lang?: Lang; extras?: ReadingE
       // Only reached for a heading inside the opening, which cannot happen —
       // split() makes every heading a section. Kept so the switch is total.
       return <h2 className="read-title mt-10 mb-3">{block.text}</h2>;
-    default:
-      return <InkText text={block.text} />;
+    default: {
+      const after = afterFor(block.text, extras);
+      if (!after) return <InkText text={block.text} />;
+      const l: Lang = extras?.lang ?? lang ?? "en";
+      return (
+        <>
+          <InkText text={block.text} />
+          <ViewOf viz={after} lang={l} />
+        </>
+      );
+    }
   }
+}
+
+/**
+ * The view hung after a paragraph, if any: matched on the paragraph's
+ * opening words, so it shows on a copy of the study imported before the view
+ * existed (app/lib/reading/types.ts, ReadingExtras.after).
+ */
+function afterFor(text: string | undefined, extras?: ReadingExtras) {
+  if (!text || !extras?.after) return undefined;
+  const t = text.trimStart();
+  for (const [opening, viz] of Object.entries(extras.after)) if (t.startsWith(opening)) return viz;
+  return undefined;
+}
+
+function ViewOf({ viz, lang }: { viz: Viz; lang: Lang }) {
+  if (viz.kind === "bomber") return <BomberViz spec={viz} lang={lang} />;
+  if (viz.kind === "fade") return <FadeViz spec={viz} lang={lang} />;
+  return <PlantsViz spec={viz} lang={lang} />;
 }
 
 /**

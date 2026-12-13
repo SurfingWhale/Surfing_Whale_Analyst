@@ -10,7 +10,9 @@ type L = "id" | "en";
 
 // ── Lagu jadul: survivorship bias ───────────────────────────────────────
 const SONG_1965 = "/work/lagu-jadul/1965.png";
-const PLANE = "/work/lagu-jadul/pesawat-wald.png";
+// The bomber hangs after the study's opening paragraph, matched on its first
+// words, so it shows on the copy already imported, with nothing to add.
+const BEFORE_WALD = "Coba buka kolom komentar video lagu lama di YouTube";
 const LIGHT = "#9db9e8";
 
 const shares = (l: L, v: [number, number, number, number]): StoryItem[] => [
@@ -88,8 +90,8 @@ const bomber = (l: L): BomberViz => {
     kind: "bomber",
     title: id ? "Kamu ahli statistik tahun 1943. Bagian mana yang kamu beri pelindung?" : "You are a statistician in 1943. Which part would you armour?",
     ask: id
-      ? "Titik oranye adalah lubang peluru di pesawat yang berhasil pulang. Pelindungnya hanya cukup untuk satu bagian. Ketuk bagian yang menurutmu paling perlu dilindungi."
-      : "The orange dots are bullet holes in the planes that made it home. There is only enough armour for one part. Tap the part you think needs it most.",
+      ? "Bayangkan ini tahun 1943, di tengah Perang Dunia Kedua. Titik oranye adalah lubang peluru di pesawat pengebom yang berhasil pulang. Pelindung tambahan membuat pesawat lebih berat, jadi pelindungnya hanya cukup untuk satu bagian. Ketuk bagian yang menurutmu paling perlu dilindungi."
+      : "Imagine it is 1943, in the middle of the Second World War. The orange dots are bullet holes in the bombers that made it home. Extra armour makes a plane heavier, so there is only enough for one part. Tap the part you think needs it most.",
     zones: id
       ? { wing: "Sayap", body: "Badan", tail: "Ekor", engine: "Mesin", cockpit: "Kokpit" }
       : { wing: "Wings", body: "Fuselage", tail: "Tail", engine: "Engines", cockpit: "Cockpit" },
@@ -107,8 +109,8 @@ const bomber = (l: L): BomberViz => {
     legendLost: id ? "Pesawat yang tidak pulang" : "The planes that never came back",
     again: id ? "Ulangi" : "Try again",
     caption: id
-      ? "Ilustrasi saya sendiri, bukan data asli. Letak lubangnya mengikuti kisah Wald yang biasa diceritakan. Memo Wald tahun 1943 berisi cara menghitung peluang pesawat jatuh dari kerusakan pesawat yang pulang, bukan gambar seperti ini, dan sebagian detail kisahnya sudah menjadi legenda [2][3]."
-      : "My own illustration, not real data. The holes are placed the way the Wald story is usually told. Wald's 1943 memo set out how to estimate the chance of a plane going down from the damage on the ones that returned, not a picture like this, and some details of the story have become legend [2][3].",
+      ? "Gambar pesawat dan titik lubangnya: Martin Grandjean (vektor) dan McGeddon (gambar), lewat Wikimedia Commons, lisensi CC BY-SA 4.0. Saya mengolahnya: bagian pesawat bisa diketuk, dan lingkaran untuk pesawat yang tidak pulang saya tambahkan. Ini ilustrasi, bukan data asli. Memo Wald tahun 1943 berisi cara menghitung peluang pesawat jatuh dari kerusakan pesawat yang pulang, bukan gambar seperti ini, dan sebagian detail kisahnya sudah menjadi legenda [2][3]."
+      : "Plane and holes: Martin Grandjean (vector) and McGeddon (picture), via Wikimedia Commons, licensed CC BY-SA 4.0. I adapted it: the parts of the plane can be tapped, and I added the rings for the planes that never came back. It is an illustration, not real data. Wald's 1943 memo set out how to estimate the chance of a plane going down from the damage on the ones that returned, not a picture like this, and some details of the story have become legend [2][3].",
     alt: id
       ? "Ilustrasi pesawat pengebom dilihat dari atas, dengan titik oranye untuk lubang peluru di sayap, badan dan ekor. Mesin dan kokpit bersih. Setelah pembaca memilih, lingkaran hitam muncul di mesin dan kokpit untuk pesawat yang tidak pulang."
       : "An illustration of a bomber seen from above, with orange dots for bullet holes on the wings, fuselage and tail. The engines and cockpit are clean. Once the reader chooses, black rings appear on the engines and cockpit for the planes that never came back.",
@@ -171,7 +173,8 @@ const lagu: ReadingConfig = {
       },
     },
     story: { [SONG_1965]: songsStory("id") },
-    viz: { [PLANE]: bomber("id"), [SONG_1965]: fade1965("id") },
+    viz: { [SONG_1965]: fade1965("id") },
+    after: { [BEFORE_WALD]: bomber("id") },
   },
   en: {
     summary: {
@@ -197,7 +200,8 @@ const lagu: ReadingConfig = {
       },
     },
     story: { [SONG_1965]: songsStory("en") },
-    viz: { [PLANE]: bomber("en"), [SONG_1965]: fade1965("en") },
+    viz: { [SONG_1965]: fade1965("en") },
+    after: { [BEFORE_WALD]: bomber("en") },
   },
 };
 
