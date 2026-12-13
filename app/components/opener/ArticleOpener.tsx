@@ -150,7 +150,7 @@ export function ArticleOpener({ scene, credit }: { scene: OpenerScene; credit: R
   return (
     <figure className={s.wrap} style={vars}>
       <div ref={ref} className={s.stage}>
-        <motion.div className={s.layer} style={{ y: photoY }}>
+        {scene.bg && (<motion.div className={s.layer} style={{ y: photoY }}>
           <motion.div className={s.layer} style={{ x: photoX, y: photoLy }}>
           <div className={`${s.layer} ${moving ? s.arrivePhoto : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -158,7 +158,7 @@ export function ArticleOpener({ scene, credit }: { scene: OpenerScene; credit: R
               style={scene.bgPos ? { objectPosition: scene.bgPos } : undefined} decoding="async" fetchPriority="high" />
           </div>
           </motion.div>
-        </motion.div>
+        </motion.div>)}
         <div className={s.inkLift} />
         <div className={s.dots} />
         <div className={s.fade} style={{ background: fadeFor(side, p.paper) }} />

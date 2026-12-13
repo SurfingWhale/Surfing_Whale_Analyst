@@ -53,8 +53,8 @@ export interface OpenerCut {
 }
 
 export interface OpenerScene {
-  /** The background photo: public/work/openers/<bg>/bg.webp. */
-  bg: string;
+  /** The background photo: public/work/openers/<bg>/bg.webp. Leave out for a plain paper stage. */
+  bg?: string;
   /** Where the background is anchored when it is cropped (CSS object-position). */
   bgPos?: string;
   /** The clipping in front. */
