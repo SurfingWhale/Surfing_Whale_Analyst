@@ -9,14 +9,18 @@
 // (./geoLeads.ts): the real ones are private and never come to this site.
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { Lang } from "@/app/lib/ui-text";
-import { FAMILY, LEADS, QUADRANT, pinSvg, quadrantOf, type DemoLead, type Quadrant } from "./geoLeads";
+import { FAMILY, LEADS, QUADRANT, TYPES, pinSvg, quadrantOf, typeSrc, type DemoLead, type Quadrant } from "./geoLeads";
 
 const Geo3D = lazy(() => import("./SalesPalGeo3D"));
 
 const W = {
   en: {
-    title: "The same leads, on a street map",
-    lede: "The quadrant view says who to chase. The map says who is on your way. Tap a pin for its card.",
+    title: "Try SalesPal's lead map",
+    lede: "Two views of the same leads, as in the app. Potential says who to chase; Location says who is on your way. Tap a lead for its card.",
+    views: { potensi: "Potential", lokasi: "Location" },
+    axisScore: "100 · score",
+    potDesc: "Further right, the higher the potential score. Higher up, the bigger the deal. One dot per lead; the shaded corner holds the leads worth chasing.",
+    type: "Customer type",
     all: "All",
     open: "Open the 3D map",
     close: "Back to the drawing",
@@ -25,12 +29,16 @@ const W = {
     hint: "Drag with two fingers to tilt and turn the city.",
     score: "Score",
     caption:
-      "Twelve sample leads on a test account. The business names, numbers and points are made up; the basemap in 3D is real (© OpenStreetMap, OpenFreeMap). Pin colours and icons are SalesPal's own: colour by kind of business, a blue ring for the leads worth chasing today. In the app, a tap also offers Open lead, Route and Chat.",
+      "Twelve sample leads on a test account. The business names, numbers and points are made up; the basemap in 3D is real (© OpenStreetMap, OpenFreeMap). Pin colours, icons and the clay characters for the four customer types are SalesPal's own: colour by kind of business, a character once the chat shows the customer's type, a blue ring for the leads worth chasing today. In the app, a tap also offers Open lead, Route and Chat.",
     jt: (v: number) => `Rp ${v.toLocaleString("en-GB", { maximumFractionDigits: 1 })}m`,
   },
   id: {
-    title: "Lead yang sama, di peta jalan",
-    lede: "Tampilan kuadran bilang siapa yang dikejar. Petanya bilang siapa yang searah jalan kamu. Ketuk pin untuk melihat kartunya.",
+    title: "Coba peta lead SalesPal",
+    lede: "Dua tampilan dari lead yang sama, seperti di aplikasinya. Potensi bilang siapa yang dikejar; Lokasi bilang siapa yang searah jalan kamu. Ketuk lead untuk melihat kartunya.",
+    views: { potensi: "Potensi", lokasi: "Lokasi" },
+    axisScore: "100 · skor",
+    potDesc: "Makin ke kanan, skor potensinya makin tinggi. Makin ke atas, nilai deal-nya makin besar. Satu titik satu lead; sudut yang diarsir berisi lead yang layak dikejar.",
+    type: "Tipe customer",
     all: "Semua",
     open: "Buka peta 3D",
     close: "Kembali ke gambar",
@@ -39,7 +47,7 @@ const W = {
     hint: "Geser dengan dua jari untuk memiringkan dan memutar kotanya.",
     score: "Skor",
     caption:
-      "Dua belas lead contoh di akun uji. Nama usaha, angka dan titiknya karangan; peta dasar 3D-nya nyata (© OpenStreetMap, OpenFreeMap). Warna dan ikon pin adalah milik SalesPal sendiri: warna menurut jenis usaha, cincin biru untuk lead yang layak dikejar hari ini. Di aplikasinya, ketukan juga memberi tombol Buka lead, Rute dan Chat.",
+      "Dua belas lead contoh di akun uji. Nama usaha, angka dan titiknya karangan; peta dasar 3D-nya nyata (© OpenStreetMap, OpenFreeMap). Warna, ikon pin dan karakter clay untuk empat tipe customer adalah milik SalesPal sendiri: warna menurut jenis usaha, karakter begitu chat-nya menunjukkan tipe customer, cincin biru untuk lead yang layak dikejar hari ini. Di aplikasinya, ketukan juga memberi tombol Buka lead, Rute dan Chat.",
     jt: (v: number) => `Rp ${v.toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`,
   },
 };
@@ -72,6 +80,7 @@ export function SalesPalGeoDemo({ lang }: { lang: Lang }) {
   const [q, setQ] = useState<Quadrant | "all">("all");
   const [sel, setSel] = useState<string | null>(null);
   const [open3d, setOpen3d] = useState(false);
+  const [view, setView] = useState<"potensi" | "lokasi">("potensi");
   const [able, setAble] = useState<boolean | null>(null);
   useEffect(() => setAble(canMap()), []);
 
@@ -103,10 +112,25 @@ export function SalesPalGeoDemo({ lang }: { lang: Lang }) {
             </button>
           ))}
         </div>
+        <div role="group" aria-label={lang === "id" ? "Mode peta" : "Map view"} className="mt-2 inline-flex rounded-full bg-[var(--bg-subtle)] p-1">
+          {(["potensi", "lokasi"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+              className={`min-h-[34px] rounded-full px-4 text-[13px] font-medium transition-colors ${view === v ? "bg-[var(--bg)] text-fg shadow-sm" : "text-fg-muted"}`}
+            >
+              {t.views[v]}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="relative mt-3 overflow-hidden border-y border-border sm:rounded-xl sm:border">
-        {open3d ? (
+        {view === "potensi" ? (
+          <Potential leads={shown} selected={sel} onPick={setSel} lang={lang} />
+        ) : open3d ? (
           <Suspense fallback={<div className="flex h-[460px] items-center justify-center text-[13px] text-fg-muted">{t.loading}</div>}>
             <Geo3D leads={shown} selected={sel} onPick={setSel} lang={lang} />
           </Suspense>
@@ -118,7 +142,7 @@ export function SalesPalGeoDemo({ lang }: { lang: Lang }) {
       <div className="px-6 sm:px-0">
         {s ? <Card lead={s} lang={lang} onClose={() => setSel(null)} /> : null}
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          {able && (
+          {able && view === "lokasi" && (
             <button
               type="button"
               onClick={() => setOpen3d((o) => !o)}
@@ -127,8 +151,8 @@ export function SalesPalGeoDemo({ lang }: { lang: Lang }) {
               {open3d ? t.close : t.open}
             </button>
           )}
-          {able === false && <p className="text-[12px] text-fg-muted">{t.light}</p>}
-          {open3d && <p className="text-[12px] text-fg-muted">{t.hint}</p>}
+          {able === false && view === "lokasi" && <p className="text-[12px] text-fg-muted">{t.light}</p>}
+          {open3d && view === "lokasi" && <p className="text-[12px] text-fg-muted">{t.hint}</p>}
         </div>
         <figcaption className="mt-3 text-[11px] leading-[1.7] text-fg-muted">{t.caption}</figcaption>
       </div>
@@ -143,12 +167,23 @@ function Card({ lead, lang, onClose }: { lead: DemoLead; lang: Lang; onClose: ()
   const hot = quad === "kejar";
   return (
     <div className="mt-3 flex items-start gap-3 rounded-2xl border border-border bg-[var(--bg-subtle)] p-3" role="region" aria-label={lead.name}>
-      <span
-        aria-hidden="true"
-        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white"
-        style={{ background: `linear-gradient(145deg, color-mix(in srgb, ${f.color} 72%, #fff), ${f.color})` }}
-        dangerouslySetInnerHTML={{ __html: pinSvg(f.icon, 24) }}
-      />
+      {lead.type ? (
+        <span
+          aria-hidden="true"
+          className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl"
+          style={{ background: `radial-gradient(circle at 50% 30%, color-mix(in srgb, ${TYPES[lead.type].color} 18%, #fff), color-mix(in srgb, ${TYPES[lead.type].color} 60%, #fff))` }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={typeSrc(lead.type)} alt="" width={48} height={48} className="absolute bottom-0 left-0 h-12 w-12 object-contain object-bottom" />
+        </span>
+      ) : (
+        <span
+          aria-hidden="true"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white"
+          style={{ background: `linear-gradient(145deg, color-mix(in srgb, ${f.color} 72%, #fff), ${f.color})` }}
+          dangerouslySetInnerHTML={{ __html: pinSvg(f.icon, 24) }}
+        />
+      )}
       <div className="min-w-0 flex-1">
         <p className="text-[12px] font-medium" style={{ color: hot ? "#005eb0" : undefined }}>
           <span className={hot ? "" : "text-fg-muted"}>{f[lang]} · {lead.status[lang]}</span>
@@ -162,6 +197,11 @@ function Card({ lead, lang, onClose }: { lead: DemoLead; lang: Lang; onClose: ()
           <b className="text-fg">{t.jt(lead.value)}</b>
         </div>
         <p className="mt-1 text-[12px]" style={{ color: QUADRANT[quad].color }}>{QUADRANT[quad][lang]}</p>
+        {lead.type && (
+          <p className="mt-1 text-[12px] leading-[1.5] text-fg-muted">
+            <span className="text-fg">{t.type}: {TYPES[lead.type][lang]}.</span> {TYPES[lead.type].tip[lang]}
+          </p>
+        )}
       </div>
       <button type="button" onClick={onClose} aria-label={lang === "id" ? "Tutup kartu" : "Close card"} className="-mr-1 -mt-1 flex h-9 w-9 items-center justify-center rounded-full text-fg-muted hover:text-fg">
         ×
@@ -196,20 +236,30 @@ function Drawing({ leads, selected, onPick, lang }: { leads: DemoLead[]; selecte
       <line x1={corner(0.5, -0.1)[0]} y1={corner(0.5, -0.1)[1]} x2={corner(0.47, 1.15)[0]} y2={corner(0.47, 1.15)[1]} stroke="#ffffff" strokeWidth="9" />
       <line x1={corner(-0.05, 0.4)[0]} y1={corner(-0.05, 0.4)[1]} x2={corner(1.05, 0.38)[0]} y2={corner(1.05, 0.38)[1]} stroke="#ffffff" strokeWidth="9" />
       <line x1={corner(0.5, -0.1)[0]} y1={corner(0.5, -0.1)[1]} x2={corner(0.47, 1.15)[0]} y2={corner(0.47, 1.15)[1]} stroke="#f1c27d" strokeWidth="2" strokeDasharray="8 8" />
-      {order.map((l) => {
+      {order.map((l, i) => {
         const [x, y] = floor(l.lng, l.lat);
         const f = FAMILY[l.family];
         const hot = quadrantOf(l) === "kejar";
         const on = selected === l.name;
         const s = on ? 1.15 : 1;
         return (
-          <g key={l.name} transform={`translate(${x} ${y})`} onClick={() => onPick(l.name)} className="cursor-pointer" role="button" aria-label={`${l.name}, ${f[lang]}, ${lang === "id" ? "skor" : "score"} ${l.score}`}>
+          <g key={l.name} transform={`translate(${x} ${y})`} onClick={() => onPick(l.name)} className="cursor-pointer" role="button" aria-label={`${l.name}, ${f[lang]}${l.type ? `, ${TYPES[l.type][lang]}` : ""}, ${lang === "id" ? "skor" : "score"} ${l.score}`}>
             <ellipse cx="0" cy="0" rx="9" ry="3.5" fill="#000" opacity=".14" />
             <g transform={`scale(${s}) translate(0 -26)`}>
               <rect x="-6" y="10" width="12" height="12" rx="2" fill="#fff" transform="rotate(45 0 16)" />
               {hot && <circle cx="0" cy="0" r="20" fill="none" stroke="#005eb0" strokeWidth="2.5" />}
-              <circle cx="0" cy="0" r="17" fill={f.color} stroke="#fff" strokeWidth="2.5" />
-              <g transform="translate(-10 -10)" color="#fff" dangerouslySetInnerHTML={{ __html: pinSvg(f.icon, 20) }} />
+              {l.type ? (
+                <>
+                  <circle cx="0" cy="0" r="17" fill={`color-mix(in srgb, ${TYPES[l.type].color} 40%, #fff)`} stroke="#fff" strokeWidth="2.5" />
+                  <clipPath id={`sp-face-${lang}-${i}`}><path d="M-15 -34H15V0A15 15 0 0 1 -15 0Z" /></clipPath>
+                  <image href={typeSrc(l.type)} x="-21" y="-27" width="42" height="42" clipPath={`url(#sp-face-${lang}-${i})`} preserveAspectRatio="xMidYMax meet" />
+                </>
+              ) : (
+                <>
+                  <circle cx="0" cy="0" r="17" fill={f.color} stroke="#fff" strokeWidth="2.5" />
+                  <g transform="translate(-10 -10)" color="#fff" dangerouslySetInnerHTML={{ __html: pinSvg(f.icon, 20) }} />
+                </>
+              )}
               <rect x="8" y="-23" width="22" height="15" rx="7.5" fill={hot ? "#005eb0" : "#fff"} />
               <text x="19" y="-12" textAnchor="middle" fontSize="10" fontWeight="700" fill={hot ? "#fff" : "#14181d"}>{l.score}</text>
             </g>
@@ -223,5 +273,69 @@ function Drawing({ leads, selected, onPick, lang }: { leads: DemoLead[]; selecte
         );
       })}
     </svg>
+  );
+}
+
+/** SalesPal's "Potensi" view: score across, deal value up, a soft glow
+ *  under every lead and a shaded corner where the ones worth chasing sit.
+ *  Lines and scale are the app's own: score 60, Rp 10 jt, axis to Rp 25 jt. */
+function Potential({ leads, selected, onPick, lang }: { leads: DemoLead[]; selected: string | null; onPick: (n: string) => void; lang: Lang }) {
+  const t = W[lang];
+  const SCORE = 60, VALUE = 10;
+  const top = Math.max(VALUE * 2.5, ...LEADS.map((l) => l.value));
+  const y = (v: number) => Math.min(100, (v / top) * 100);
+  const line = y(VALUE);
+  const chase = leads.filter((l) => quadrantOf(l) === "kejar").sort((a, b) => b.score - a.score).slice(0, 2).map((l) => l.name);
+  const axis = "absolute text-[11px] tabular-nums text-fg-muted whitespace-nowrap";
+  return (
+    <div className="relative h-[320px] w-full overflow-hidden bg-[var(--bg-subtle)] sm:h-[380px]">
+      <p id={`sp-pot-${lang}`} className="sr-only">{t.potDesc}</p>
+      <div role="group" aria-describedby={`sp-pot-${lang}`} className="absolute bottom-[40px] left-[64px] right-[24px] top-[28px]">
+        {leads.map((l) => (
+          <span
+            key={`b${l.name}`}
+            aria-hidden="true"
+            className="pointer-events-none absolute h-[170px] w-[170px] rounded-full"
+            style={{ left: `${l.score}%`, bottom: `${y(l.value)}%`, transform: "translate(-50%, 50%)", background: `radial-gradient(circle, ${quadrantOf(l) === "kejar" ? "rgba(0,94,176,0.20)" : "rgba(125,147,173,0.16)"} 0%, transparent 68%)` }}
+          />
+        ))}
+        <div aria-hidden="true" className="absolute right-0 top-0 rounded-tr-xl bg-[rgba(0,94,176,0.07)]" style={{ left: `${SCORE}%`, bottom: `${line}%` }} />
+        <div aria-hidden="true" className="absolute -bottom-[40px] -top-[28px] border-l border-dashed border-[var(--border-strong,#bbb)]" style={{ left: `${SCORE}%` }} />
+        <div aria-hidden="true" className="absolute -left-[64px] -right-[24px] border-t border-dashed border-[var(--border-strong,#bbb)]" style={{ bottom: `${line}%` }} />
+        <span className={`${axis} right-[calc(100%+8px)] top-0 -translate-y-1/2`}>{t.jt(top)}</span>
+        <span className={`${axis} right-[calc(100%+8px)] translate-y-1/2`} style={{ bottom: `${line}%` }}>{t.jt(VALUE)}</span>
+        <span className={`${axis} bottom-0 right-[calc(100%+8px)] translate-y-1/2`}>Rp 0</span>
+        <span className={`${axis} top-[calc(100%+8px)] -translate-x-1/2`} style={{ left: `${SCORE}%` }}>{SCORE}</span>
+        <span className={`${axis} right-0 top-[calc(100%+8px)]`}>{t.axisScore}</span>
+        {leads.map((l) => {
+          const on = selected === l.name;
+          const hot = quadrantOf(l) === "kejar";
+          return (
+            <button
+              key={l.name}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onPick(l.name)}
+              aria-label={`${l.name}, ${lang === "id" ? "skor" : "score"} ${l.score}, ${t.jt(l.value)}, ${QUADRANT[quadrantOf(l)][lang]}`}
+              className="absolute flex h-7 w-7 items-center justify-center"
+              style={{ left: `${l.score}%`, bottom: `${y(l.value)}%`, transform: "translate(-50%, 50%)", zIndex: on ? 4 : 1 }}
+            >
+              <span
+                className="block rounded-full transition-all duration-200 motion-reduce:transition-none"
+                style={{
+                  width: on ? 16 : 11,
+                  height: on ? 16 : 11,
+                  background: hot ? "#005eb0" : "#8d96a1",
+                  boxShadow: on ? "0 0 0 3px #fff, 0 0 0 10px rgba(0,94,176,0.18), 0 2px 10px rgba(0,0,0,0.3)" : "0 0 0 2px #fff, 0 1px 4px rgba(0,0,0,0.28)",
+                }}
+              />
+              {(chase.includes(l.name) || on) && (
+                <span className="pointer-events-none absolute right-[22px] top-1/2 -translate-y-1/2 whitespace-nowrap text-[12px] font-medium text-fg [text-shadow:0_0_3px_var(--bg-subtle),0_0_6px_var(--bg-subtle)]">{l.name}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

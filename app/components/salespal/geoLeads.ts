@@ -41,7 +41,20 @@ export interface DemoLead {
   status: { id: string; en: string };
   lng: number;
   lat: number;
+  /** SalesPal's customer type, read from the chat; some leads have none yet. */
+  type?: TypeId;
 }
+
+export type TypeId = "owl" | "lion" | "dolphin" | "rabbit";
+
+/** SalesPal's four customer types, with the owner's clay characters. */
+export const TYPES: Record<TypeId, { color: string; id: string; en: string; tip: { id: string; en: string } }> = {
+  owl: { color: "#a78bfa", id: "Burung Hantu", en: "Owl", tip: { id: "Kirim PDF, grafik dan simulasi angka. Jangan buru-buru.", en: "Send a PDF, charts and the numbers worked out. Do not rush." } },
+  lion: { color: "#f59e0b", id: "Singa", en: "Lion", tip: { id: "Kasih pilihan, jangan berdebat. Tegas dan cepat.", en: "Give options, do not argue. Be direct and quick." } },
+  dolphin: { color: "#00ccff", id: "Lumba-Lumba", en: "Dolphin", tip: { id: "Bangun hubungan dulu: cerita, humor ringan, empati.", en: "Build the relationship first: stories, light humour, empathy." } },
+  rabbit: { color: "#ff6b35", id: "Kelinci", en: "Rabbit", tip: { id: "Jelaskan langkah demi langkah dan kurangi rasa risikonya.", en: "Explain step by step and take the risk out of it." } },
+};
+export const typeSrc = (t: TypeId) => `/work/salespal/types/${t}.webp`;
 
 /** SalesPal's own lines: score 60, value Rp 10 jt. */
 export const quadrantOf = (l: DemoLead): Quadrant =>
@@ -55,16 +68,16 @@ export const QUADRANT: Record<Quadrant, { id: string; en: string; color: string 
 };
 
 export const LEADS: DemoLead[] = [
-  { name: "Arena Padel", family: "sport", score: 90, value: 18, status: { id: "Penawaran dikirim", en: "Quote sent" }, lng: 106.7285, lat: -6.2732 },
-  { name: "Kedai Senja", family: "fnb", score: 83, value: 12.5, status: { id: "Kirim penawaran 9 Okt", en: "Send quote 9 Oct" }, lng: 106.7198, lat: -6.2805 },
-  { name: "Padel Hub", family: "sport", score: 74, value: 15, status: { id: "Demo dijadwalkan", en: "Demo booked" }, lng: 106.7372, lat: -6.2668 },
-  { name: "Klinik Gigi Harmoni", family: "clinic", score: 52, value: 22, status: { id: "Belum dibalas", en: "No reply yet" }, lng: 106.7121, lat: -6.2711 },
-  { name: "Wisma Kenanga", family: "hotel", score: 45, value: 20, status: { id: "Minta dihubungi bulan depan", en: "Call back next month" }, lng: 106.7402, lat: -6.2851 },
-  { name: "Sekolah Musik Nada", family: "school", score: 55, value: 14, status: { id: "Sudah ngobrol sekali", en: "One chat so far" }, lng: 106.7239, lat: -6.2638 },
+  { name: "Arena Padel", family: "sport", score: 90, value: 18, status: { id: "Penawaran dikirim", en: "Quote sent" }, lng: 106.7285, lat: -6.2732, type: "lion" },
+  { name: "Kedai Senja", family: "fnb", score: 83, value: 12.5, status: { id: "Kirim penawaran 9 Okt", en: "Send quote 9 Oct" }, lng: 106.7198, lat: -6.2805, type: "dolphin" },
+  { name: "Padel Hub", family: "sport", score: 74, value: 15, status: { id: "Demo dijadwalkan", en: "Demo booked" }, lng: 106.7372, lat: -6.2668, type: "lion" },
+  { name: "Klinik Gigi Harmoni", family: "clinic", score: 52, value: 22, status: { id: "Belum dibalas", en: "No reply yet" }, lng: 106.7121, lat: -6.2711, type: "owl" },
+  { name: "Wisma Kenanga", family: "hotel", score: 45, value: 20, status: { id: "Minta dihubungi bulan depan", en: "Call back next month" }, lng: 106.7402, lat: -6.2851, type: "rabbit" },
+  { name: "Sekolah Musik Nada", family: "school", score: 55, value: 14, status: { id: "Sudah ngobrol sekali", en: "One chat so far" }, lng: 106.7239, lat: -6.2638, type: "dolphin" },
   { name: "Studio Foto Lensa", family: "service", score: 41, value: 11, status: { id: "Lihat katalog", en: "Viewed the catalogue" }, lng: 106.7326, lat: -6.2899 },
-  { name: "Salon Melati", family: "salon", score: 78, value: 6, status: { id: "Tinggal tanda tangan", en: "Ready to sign" }, lng: 106.7163, lat: -6.2876 },
-  { name: "Laundry Bersih", family: "service", score: 66, value: 4, status: { id: "Minta harga paket", en: "Asked for a package price" }, lng: 106.7447, lat: -6.2752 },
-  { name: "Toko Roti Pagi", family: "fnb", score: 38, value: 3, status: { id: "Kontak terakhir 3 minggu lalu", en: "Last contact 3 weeks ago" }, lng: 106.7085, lat: -6.2796 },
+  { name: "Salon Melati", family: "salon", score: 78, value: 6, status: { id: "Tinggal tanda tangan", en: "Ready to sign" }, lng: 106.7163, lat: -6.2876, type: "dolphin" },
+  { name: "Laundry Bersih", family: "service", score: 66, value: 4, status: { id: "Minta harga paket", en: "Asked for a package price" }, lng: 106.7447, lat: -6.2752, type: "owl" },
+  { name: "Toko Roti Pagi", family: "fnb", score: 38, value: 3, status: { id: "Kontak terakhir 3 minggu lalu", en: "Last contact 3 weeks ago" }, lng: 106.7085, lat: -6.2796, type: "rabbit" },
   { name: "Bengkel Jaya", family: "service", score: 30, value: 5, status: { id: "Baru ditambahkan", en: "Just added" }, lng: 106.7269, lat: -6.2947 },
   { name: "Butik Sari", family: "shop", score: 26, value: 2, status: { id: "Belum ada respons", en: "No response" }, lng: 106.7481, lat: -6.2831 },
 ];

@@ -101,3 +101,19 @@
    cannot carry type, so it is a rule and a dot and nothing else. */
 .dalrs-mark { color: var(--d-tape); }
 .dalrs-rule { height: 3px; background: var(--d-tape); border-radius: 2px; }
+
+/* The app's isometric drawings (AppKitSets), with DALRS's own fills. Always
+   on its white ground, so the colours do not follow the site theme. */
+.dalrs-iso { --ink: #000; --bg: #fff; --tape: #f5a623; --line-strong: #c7cbd1; }
+.dalrs-iso .f-top { fill: #ffffff; } .dalrs-iso .f-left { fill: #e8eaee; } .dalrs-iso .f-right { fill: #cfd3d9; }
+.dalrs-iso .f-dark-top { fill: #3a3d43; } .dalrs-iso .f-dark-left { fill: #24262b; } .dalrs-iso .f-dark-right { fill: #15161a; }
+.dalrs-iso .f-wood-top { fill: #e4e1da; } .dalrs-iso .f-wood-left { fill: #cfcac0; } .dalrs-iso .f-wood-right { fill: #b9b3a7; }
+.dalrs-iso .edge { stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; }
+.dalrs-iso .thin { stroke-width: .9; }
+.dalrs-iso .tape { stroke: var(--tape); } .dalrs-iso .tape-shade { stroke: #e39612; } .dalrs-iso .tape-fill { fill: var(--tape); }
+.dalrs-iso .paper { fill: var(--bg); stroke: var(--ink); stroke-width: 1; }
+.dalrs-iso .ink { fill: var(--ink); } .dalrs-iso .soft { fill: var(--line-strong); }
+.dalrs-iso .leader { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.dalrs-iso .iso-text { font: 600 9px ui-monospace, SFMono-Regular, Menlo, monospace; fill: var(--ink); }
+.dalrs-iso .slab-label { font-size: 11px; } .dalrs-iso .on-dark { fill: var(--bg); }
+.dalrs-iso svg { overflow: visible; }

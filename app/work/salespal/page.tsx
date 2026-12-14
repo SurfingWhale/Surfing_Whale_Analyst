@@ -61,6 +61,7 @@ import { ShareRow } from "@/app/components/ShareRow";
 import { ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
 import { Only } from "@/app/components/Lang";
 import { SalesPalGeoDemo } from "@/app/components/salespal/SalesPalGeoDemo";
+import { SalesPalKit } from "@/app/components/AppKitSets";
 
 const TITLE = "The CRM opens with a form. This one opens with today.";
 const DESCRIPTION =
@@ -571,6 +572,7 @@ export default function SalesPalPage() {
             alt="The floating navigation bar on a phone, over the leads list: five tabs — Beranda, Hunting, Leads, Jualan and Lainnya — with Leads selected, and a round chat button at the right edge."
             caption="Where the list above lives. Five tabs, within thumb reach: Hunting holds the templates, Jualan the quotations and invoices, Lainnya the reports and the team. The chat button is the one control that is always on screen, because the work is always in WhatsApp."
           />
+          <SalesPalKit lang="en" />
         </ReadSection>
 
         <ReadSection number="07" title="Every button, written down before it was built">
@@ -1081,6 +1083,7 @@ export default function SalesPalPage() {
             alt="Bilah navigasi melayang di HP, di atas daftar lead: lima tab, Beranda, Hunting, Leads, Jualan dan Lainnya, dengan Leads terpilih, dan tombol chat bulat di tepi kanan."
             caption="Di sinilah daftar di atas tinggal. Lima tab dalam jangkauan jempol: Hunting berisi template, Jualan berisi penawaran dan invoice, Lainnya berisi laporan dan tim. Tombol chat adalah satu-satunya kontrol yang selalu ada di layar, karena pekerjaannya selalu ada di WhatsApp."
           />
+          <SalesPalKit lang="id" />
         </ReadSection>
 
         <ReadSection number="07" title="Setiap tombol ditulis sebelum dibangun">

@@ -15,6 +15,7 @@ import { SITE } from "@/app/lib/site";
 import { ShareRow } from "@/app/components/ShareRow";
 import { prose, ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
 import { Only } from "@/app/components/Lang";
+import { FinanceKit } from "@/app/components/AppKitSets";
 
 const TITLE = "A ledger that behaves like a product";
 const DESCRIPTION =
@@ -554,6 +555,7 @@ export default function FinanceDashboardCaseStudy() {
             assets, liabilities, capital and retained earnings, so the check
             reads as reassurance rather than an alarm you cannot act on.
           </p>
+          <FinanceKit lang="en" />
         </ReadSection>
 
         <ReadSection number="09" title="What is still open">
@@ -993,6 +995,7 @@ export default function FinanceDashboardCaseStudy() {
             bawah aset, liabilitas, modal dan laba ditahan, jadi pengecekannya
             terbaca sebagai penenang, bukan alarm yang tidak bisa ditindaklanjuti.
           </p>
+          <FinanceKit lang="id" />
         </ReadSection>
 
         <ReadSection number="09" title="Yang masih terbuka">

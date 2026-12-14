@@ -11,7 +11,7 @@ import { useEffect, useRef } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MlMap, Marker as MlMarker } from "maplibre-gl";
 import type { Lang } from "@/app/lib/ui-text";
-import { FAMILY, pinSvg, quadrantOf, type DemoLead } from "./geoLeads";
+import { FAMILY, TYPES, pinSvg, quadrantOf, typeSrc, type DemoLead } from "./geoLeads";
 
 const WORKER = "/vendor/maplibre-gl-worker-6.22.0.js";
 
@@ -21,6 +21,8 @@ const css = `
 .spd-pin { position: relative; width: 44px; height: 50px; padding: 0; border: 0; background: none; cursor: pointer; display: block; font-family: inherit; }
 .spd-pin-tail { position: absolute; left: 16px; top: 33px; width: 12px; height: 12px; border-radius: 2px; background: #fff; transform: rotate(45deg); box-shadow: 2px 2px 4px rgba(0,0,0,0.22); }
 .spd-pin-face { position: absolute; left: 2px; top: 2px; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(145deg, color-mix(in srgb, var(--cat) 72%, #fff), var(--cat)); box-shadow: 0 0 0 2.5px #fff, 0 6px 14px rgba(0,0,0,0.3); transform-origin: 50% 120%; transition: transform .18s cubic-bezier(.2,0,0,1); }
+.spd-pin.typed .spd-pin-face { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--type) 18%, #fff), color-mix(in srgb, var(--type) 60%, #fff)); }
+.spd-pin-face img { position: absolute; left: -5px; bottom: 0; width: 50px; height: 50px; object-fit: contain; object-position: bottom; clip-path: inset(0 5px 0 5px round 0 0 20px 20px); pointer-events: none; }
 .spd-pin.hot .spd-pin-face { box-shadow: 0 0 0 2.5px #fff, 0 0 0 5px #005eb0, 0 6px 14px rgba(0,0,0,0.3); }
 .spd-pin-score { position: absolute; right: -8px; top: -5px; min-width: 22px; height: 18px; padding: 0 5px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font: 700 10px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #14181d; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.25); }
 .spd-pin.hot .spd-pin-score { color: #fff; background: #005eb0; }
@@ -128,15 +130,16 @@ export default function SalesPalGeo3D({
       const hot = quadrantOf(l) === "kejar";
       const el = document.createElement("button");
       el.type = "button";
-      el.className = `spd-pin${hot ? " hot" : ""}`;
+      el.className = `spd-pin${hot ? " hot" : ""}${l.type ? " typed" : ""}`;
       el.style.setProperty("--cat", f.color);
+      if (l.type) el.style.setProperty("--type", TYPES[l.type].color);
       el.dataset.name = l.name;
       el.dataset.rank = String(l.score + (hot ? 1000 : 0));
-      el.setAttribute("aria-label", `${l.name}, ${f[lang]}, ${lang === "id" ? "skor" : "score"} ${l.score}`);
+      el.setAttribute("aria-label", `${l.name}, ${f[lang]}${l.type ? `, ${TYPES[l.type][lang]}` : ""}, ${lang === "id" ? "skor" : "score"} ${l.score}`);
       el.setAttribute("aria-pressed", String(l.name === selected));
       el.innerHTML =
         `<span class="spd-pin-tail" aria-hidden="true"></span>` +
-        `<span class="spd-pin-face" aria-hidden="true">${pinSvg(f.icon, 20)}</span>` +
+        `<span class="spd-pin-face" aria-hidden="true">${l.type ? `<img src="${typeSrc(l.type)}" alt="" draggable="false">` : pinSvg(f.icon, 20)}</span>` +
         `<span class="spd-pin-score" aria-hidden="true">${l.score}</span>` +
         `<span class="spd-pin-tag" aria-hidden="true"><b></b><small></small></span>`;
       (el.querySelector(".spd-pin-tag b") as HTMLElement).textContent = l.name;
