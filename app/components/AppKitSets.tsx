@@ -1,12 +1,11 @@
 // app/components/AppKitSets.tsx
 //
-// The three app showcases' drawing sets, one per case study. Each is the
+// The app showcases' drawing sets, one per case study. Each is the
 // app's own artwork, exported from its source (see app/lib/appKits/).
 import type { Lang } from "@/app/lib/ui-text";
 import { AppKit, KitArt, KitGrid } from "@/app/components/AppKit";
 import { SP_ICONS } from "@/app/lib/appKits/salespal";
 import { FIN_LINE, FIN_OBJECTS, FIN_WHALE } from "@/app/lib/appKits/finance";
-import { DALRS_LAYERS, DALRS_LOGO, DALRS_STEPS } from "@/app/lib/appKits/dalrs";
 import { TYPES, typeSrc, type TypeId } from "@/app/components/salespal/geoLeads";
 
 const T = <V,>(lang: Lang, en: V, id: V) => (lang === "en" ? en : id);
@@ -81,43 +80,6 @@ export function FinanceKit({ lang }: { lang: Lang }) {
       </div>
       <div className="rounded-2xl bg-white p-3 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
         <KitGrid icons={FIN_LINE} lang={lang} tone="paper" className="[&_.kit-tile]:shadow-none" />
-      </div>
-    </AppKit>
-  );
-}
-
-export function DalrsKit({ lang }: { lang: Lang }) {
-  return (
-    <AppKit
-      title={T(lang, "The drawings behind the four jobs", "Gambar di balik empat pekerjaan itu")}
-      lede={T(
-        lang,
-        "DALRS draws its own world in isometric line: a box, a request ticket, a stamp, two hands, a rack. The amber is the packing tape. The stack on the right is the system in layers.",
-        "DALRS menggambar dunianya sendiri dalam garis isometrik: kardus, tiket permintaan, stempel, dua tangan, rak. Warna amber-nya adalah lakban. Tumpukan di kanan adalah sistemnya dalam lapisan."
-      )}
-      source={T(
-        lang,
-        "Exported from the DALRS source code, with its own colours. No screenshots.",
-        "Diekspor dari kode sumber DALRS, dengan warnanya sendiri. Bukan tangkapan layar."
-      )}
-    >
-      <div className="dalrs-iso grid gap-3 rounded-2xl bg-white p-4 text-black shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)] sm:grid-cols-[1fr_200px]">
-        <div>
-          <div className="mb-3 flex items-center gap-2">
-            <KitArt svg={DALRS_LOGO} lang={lang} className="h-7 w-7" label="DALRS" />
-            <span className="font-mono text-[12px] tracking-[0.12em]">DALRS</span>
-          </div>
-          <ol className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-            {DALRS_STEPS.map((s, i) => (
-              <li key={s.key} className="kit-tile flex flex-col items-center gap-1 rounded-xl bg-[#f4f5f7] px-1 py-3 text-center">
-                <KitArt svg={s.svg} lang={lang} className="h-16 w-16" />
-                <span className="font-mono text-[10px] text-[#5b6068]">0{i + 1}</span>
-                <span className="text-[12px] leading-[1.3]">{s.label[lang]}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <KitArt svg={DALRS_LAYERS} lang={lang} className="mx-auto w-full max-w-[220px]" label={T(lang, "The DALRS system drawn as stacked layers", "Sistem DALRS digambar sebagai lapisan bertumpuk")} />
       </div>
     </AppKit>
   );

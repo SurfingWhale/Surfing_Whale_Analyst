@@ -25,7 +25,6 @@ import { ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read
 import { DalrsReelPlayer } from "@/app/components/DalrsReelPlayer";
 import { ShareRow } from "@/app/components/ShareRow";
 import { Only } from "@/app/components/Lang";
-import { DalrsKit } from "@/app/components/AppKitSets";
 import type { Lang } from "@/app/lib/ui-text";
 import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
@@ -297,7 +296,6 @@ function Body({ l }: { l: Lang }) {
             "Layar serah terima, data contoh. Pemilih peran di atas ada supaya satu orang bisa mencoba seluruh alurnya — dan membenturkannya ke aturan, misalnya menyetujui permintaannya sendiri."
           )}
         />
-        <DalrsKit lang={l} />
       </ReadSection>
 
       <ReadSection number="03" title={t("The controls live in the database, not in the screen", "Kontrolnya ada di database, bukan di tampilan")}>
