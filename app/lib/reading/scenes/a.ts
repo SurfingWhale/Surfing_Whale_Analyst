@@ -168,7 +168,7 @@ const titanic = (l: L): Scene => ({
   source: t(l, "Sumber: penyelidikan Inggris 1912 dan Encyclopedia Titanica, seperti di studi ini. Dibulatkan ke 10 kursi terdekat.", "Source: the 1912 British inquiry and Encyclopedia Titanica, as in this study. Rounded to the nearest 10 seats."),
   unit: t(l, "Satu gambar = sekitar 10 kursi", "One picture = about 10 seats"),
   steps: [
-    { text: t(l, "Enam sekoci pertama turun saat kapal masih terang, hangat dan terasa aman. Mereka punya 365 kursi.", "The first six boats went down while the ship was still bright, warm and felt safe. They had 365 seats."),
+    { text: t(l, "Enam sekoci pertama turun saat kapal masih terang dan nyaris tidak miring. Keenamnya punya 365 kursi.", "The first six boats went down while the ship was still bright and barely tilting. They had 365 seats."),
       groups: [{ n: 37, tone: "ghost", label: t(l, "365 kursi", "365 seats") }] },
     { text: t(l, "Menurut hitungan 1912, mereka membawa 197 orang. Hampir separuh kursinya kosong.", "By the 1912 count they carried 197 people. Almost half the seats were empty."),
       groups: [{ n: 20, tone: "point", label: t(l, "197 terisi", "197 filled"), icon: "person" }, { n: 17, tone: "ghost", label: t(l, "Kosong", "Empty") }] },

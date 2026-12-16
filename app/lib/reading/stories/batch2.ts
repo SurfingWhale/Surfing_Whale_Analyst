@@ -2,79 +2,17 @@
 // Scrolling stories for batch 2 of the deeper studies (Dec 2026). Each hangs
 // on a picture the live study already has, so it shows as soon as the site
 // deploys. Every number was recomputed from the public dataset in `source`
-// and also appears in the deeper text of the study.
+// and also appears in the deeper text of the study. (The Titanic story was
+// dropped on 16 Dec 2026 with the rework of that study.)
 import type { Story } from "../types";
 import { INK } from "../format";
 
 type ByLang = { id: Record<string, Story>; en: Record<string, Story> };
 type L = "id" | "en";
 
-const T_FARE = "/work/titanic/fare-effect-shrinks.png";
 const W_UNMARRIED = "/work/cost-of-waiting/unmarried-youth.png";
 const A_MEDAL = "/work/achievement-society/who-gets-a-medal.png";
 const M_WHO = "/work/marathon/who-runs-now.png";
-
-// ── Titanic ─────────────────────────────────────────────────────────────
-const byClass = (l: L) => [
-  { key: "first", label: l === "id" ? "Kelas satu" : "First class", value: 63.0 },
-  { key: "second", label: l === "id" ? "Kelas dua" : "Second class", value: 47.3 },
-  { key: "third", label: l === "id" ? "Kelas tiga" : "Third class", value: 24.2 },
-];
-const groups = (l: L, v: [number, number, number]) => [
-  { key: "alone", label: l === "id" ? "Sendirian" : "Alone", value: v[0], color: INK.greyDark },
-  { key: "small", label: l === "id" ? "1–3 kerabat" : "1–3 relatives", value: v[1] },
-  { key: "big", label: l === "id" ? "4 kerabat atau lebih" : "4 or more relatives", value: v[2], color: INK.second },
-];
-const kids = (l: L) => [
-  { key: "first", label: l === "id" ? "Anak kelas satu" : "First-class children", value: 83.3 },
-  { key: "second", label: l === "id" ? "Anak kelas dua" : "Second-class children", value: 100 },
-  { key: "third", label: l === "id" ? "Anak kelas tiga" : "Third-class children", value: 43.1, color: INK.second },
-];
-
-const titanic: ByLang = {
-  id: {
-    [T_FARE]: {
-      title: "Kalau bukan tarif, apa yang memisahkan yang selamat?",
-      alt: "Cerita bergulir empat grafik dari 891 penumpang Titanic. Selamat menurut kelas: kelas satu 63,0%, kelas dua 47,3%, kelas tiga 24,2%. Menurut rombongan: sendirian 30,4%, satu sampai tiga kerabat 57,9%, empat kerabat atau lebih 16,1%. Di kelas tiga saja: 21,3%, 40,7% dan 7,4%. Anak di bawah 16 tahun: kelas satu 83,3%, kelas dua 100%, kelas tiga 43,1%.",
-      source: "Sumber: dataset latihan 891 penumpang Titanic (salinan seaborn-data). Anak adalah penumpang dengan usia tercatat di bawah 16 tahun.",
-      views: [
-        { kind: "bars", items: byClass("id"), unit: "pct", max: 100 },
-        { kind: "bars", items: groups("id", [30.4, 57.9, 16.1]), unit: "pct", max: 100 },
-        { kind: "bars", items: groups("id", [21.3, 40.7, 7.4]), unit: "pct", max: 100 },
-        { kind: "bars", items: kids("id"), unit: "pct", max: 100 },
-      ],
-      steps: [
-        { view: 0, focus: ["first", "third"], text: "Di 891 penumpang yang sama, kelas sangat menentukan. Kelas satu selamat 63%, kelas tiga hanya 24%.", note: "63% lawan 24%" },
-        { view: 1, focus: ["alone"], text: "Sekarang kelompokkan menurut rombongan. Penumpang yang sendirian selamat 30%, dan kebanyakan dari mereka laki-laki.", note: "Sendirian 30%" },
-        { view: 1, focus: ["small"], text: "Rombongan kecil, satu sampai tiga kerabat, paling sering selamat, yaitu 58%." },
-        { view: 1, focus: ["big"], text: "Keluarga besar, dengan empat kerabat atau lebih, hanya selamat 16%. Itu 10 dari 62 orang.", note: "Keluarga besar 16%" },
-        { view: 2, focus: ["big"], text: "Apakah ini hanya soal kelas? Di dalam kelas tiga pun polanya sama. Hanya 4 dari 54 anggota keluarga besar yang selamat.", note: "Kelas tiga: 7%" },
-        { view: 3, focus: ["second", "third"], text: "Anak-anak juga tidak setara. Semua 19 anak kelas dua selamat, tapi hanya 25 dari 58 anak kelas tiga.", note: "Anak kelas tiga 43%" },
-      ],
-    },
-  },
-  en: {
-    [T_FARE]: {
-      title: "If not the fare, what separated those who survived?",
-      alt: "A scrolling story in four charts from 891 Titanic passengers. Survival by class: first 63.0%, second 47.3%, third 24.2%. By group: alone 30.4%, one to three relatives 57.9%, four or more relatives 16.1%. Third class only: 21.3%, 40.7% and 7.4%. Children under 16: first class 83.3%, second class 100%, third class 43.1%.",
-      source: "Source: the Titanic training set of 891 passengers (seaborn-data copy). Children are passengers with a recorded age under 16.",
-      views: [
-        { kind: "bars", items: byClass("en"), unit: "pct", max: 100 },
-        { kind: "bars", items: groups("en", [30.4, 57.9, 16.1]), unit: "pct", max: 100 },
-        { kind: "bars", items: groups("en", [21.3, 40.7, 7.4]), unit: "pct", max: 100 },
-        { kind: "bars", items: kids("en"), unit: "pct", max: 100 },
-      ],
-      steps: [
-        { view: 0, focus: ["first", "third"], text: "Among the same 891 passengers, class mattered a great deal. First class survived 63% of the time, third class only 24%.", note: "63% against 24%" },
-        { view: 1, focus: ["alone"], text: "Now group them by who they travelled with. Those alone survived 30% of the time, and most of them were men.", note: "Alone 30%" },
-        { view: 1, focus: ["small"], text: "Small groups, with one to three relatives, survived most often, at 58%." },
-        { view: 1, focus: ["big"], text: "Big families, with four or more relatives, survived only 16% of the time. That is 10 of 62 people.", note: "Big families 16%" },
-        { view: 2, focus: ["big"], text: "Is this only about class? Inside third class the pattern is the same. Only 4 of 54 members of big families survived.", note: "Third class: 7%" },
-        { view: 3, focus: ["second", "third"], text: "Children were not equal either. All 19 second-class children survived, but only 25 of 58 in third class.", note: "Third-class children 43%" },
-      ],
-    },
-  },
-};
 
 // ── What waiting costs ──────────────────────────────────────────────────
 const marriageLines = (l: L) => [
@@ -259,7 +197,6 @@ const marathon: ByLang = {
 };
 
 export const STORIES_2: Record<string, ByLang> = {
-  "staying-aboard-the-titanic-the-lifeboat-seats-nobody-took": titanic,
   "what-waiting-costs-putting-life-off-in-healthy-years-and-rupiah": waiting,
   "you-can-so-you-must-the-achievement-society-in-public-data": achievement,
   "marathons-got-slower-because-more-of-us-started-running": marathon,

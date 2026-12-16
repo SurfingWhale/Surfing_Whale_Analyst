@@ -1,83 +1,18 @@
 // app/lib/projectArguments/deep/batch2.ts
-// Deeper versions, batch 2: the Titanic, what waiting costs, the achievement
-// society and the marathon boom. Every number was recomputed from the public
+// Deeper versions, batch 2: what waiting costs, the achievement society and
+// the marathon boom. (The Titanic deepening was dropped on 16 Dec 2026: its
+// family-size and children sections did not serve the study's question.)
+// Every number was recomputed from the public
 // datasets named in the footnotes (Dec 2026); the charts come from
 // scripts/charts/deep-batch-2/charts.py.
 import type { Deepening } from "../deepen";
 import { p, h, img, tbl } from "../blocks";
 
-const T_FAM = "/work/titanic-stayed/family-size.png";
 const W_SICK = "/work/cost-of-waiting/healthy-and-sick-years.png";
 const A_GAMES = "/work/achievement-society/how-many-games.png";
 const M_RACES = "/work/marathon/races-and-runners.png";
 
 export const DEEP_2: Deepening[] = [
-  // ── Staying aboard the Titanic ────────────────────────────────────────
-  {
-    short: "Staying aboard the Titanic",
-    inserts: [
-      {
-        before: 9,
-        id: [
-          h("Keluarga besar paling jarang selamat, terutama di kelas tiga"),
-          p("Ada satu potongan data lagi yang menguji gagasan bahwa bergerak cepat itu penting. Kalau naik sekoci butuh keputusan cepat, rombongan besar seharusnya paling dirugikan. Rombongan harus menunggu semua anggotanya berkumpul dulu."),
-          p("Saya kembali ke dataset latihan berisi 891 penumpang. Dataset ini mencatat jumlah saudara, pasangan, orang tua dan anak yang ikut berlayar bersama setiap penumpang. [1]"),
-          img(T_FAM, 1600, 960,
-            "Batang berkelompok porsi penumpang yang selamat menurut kelas dan jumlah kerabat di kapal. Kelas satu: sendirian 53%, satu sampai tiga kerabat 73%, empat atau lebih 67% (6 orang). Kelas dua: 35%, 63%, 100% (2 orang). Kelas tiga: 21%, 41%, 7% (54 orang).",
-            "Rombongan kecil paling sering selamat, sedangkan keluarga besar di kelas tiga hampir semuanya tidak selamat."),
-          p("Penumpang yang bepergian sendirian selamat 30%, yaitu 163 dari 537 orang. Yang membawa satu sampai tiga kerabat selamat 58%, atau 169 dari 292 orang. Yang membawa empat kerabat atau lebih hanya selamat 16%, yaitu 10 dari 62 orang."),
-          p("Polanya tetap ada di dalam kelas tiga, jadi ini bukan sekadar soal kelas. Di kelas tiga, 21% penumpang sendirian selamat. Penumpang dengan rombongan kecil selamat 41%. Dari 54 anggota keluarga besar, hanya 4 yang selamat."),
-          p("Rombongan kecil justru paling beruntung. Rombongan seperti itu sering berisi perempuan dan anak, yang didahulukan. Sebaliknya, 411 dari 537 penumpang yang bepergian sendirian adalah laki-laki."),
-          p("Tafsiran saya untuk keluarga besar adalah waktu. Keluarga berisi enam atau delapan orang harus saling mencari di kapal yang miring, lalu memutuskan bersama. Data ini tidak mencatat hal itu, jadi anggap ini dugaan, bukan temuan."),
-
-          h("Anak-anak juga tidak mendapat peluang yang sama"),
-          p("Aturan “perempuan dan anak dulu” ternyata berlaku sangat tidak rata. Tabel berikut memakai dataset yang sama, untuk penumpang yang berusia di bawah 16 tahun. [1] [2]"),
-          tbl([
-            "Kelas | Anak di bawah 16 tahun | Yang selamat | Persen",
-            "Kelas satu | 6 | 5 | 83%",
-            "Kelas dua | 19 | 19 | 100%",
-            "Kelas tiga | 58 | 25 | 43%",
-          ]),
-          p("Semua anak kelas dua dalam dataset ini selamat. Di kelas tiga, kurang dari separuh yang selamat. Kelas tiga juga menampung 58 dari 83 anak, jadi ketimpangan ini menyentuh sebagian besar anak di kapal."),
-          p("Rasa aman di jam pertama menjelaskan sebagian kursi yang kosong. Jarak dari kabin ke dek sekoci mungkin menjelaskan sebagian yang lain. Kalimat terakhir itu juga dugaan, karena data ini tidak mencatat letak kabin semua penumpang."),
-        ],
-        en: [
-          h("Big families were the least likely to survive, above all in third class"),
-          p("One more cut of the data tests the idea that moving fast mattered. If getting into a lifeboat took a quick decision, large groups should have done worst. A group has to wait until everyone is together."),
-          p("I went back to the training set of 891 passengers. It records how many siblings, spouses, parents and children sailed with each passenger. [1]"),
-          img(T_FAM, 1600, 960,
-            "Grouped bars of the share of passengers who survived, by class and number of relatives aboard. First class: alone 53%, one to three relatives 73%, four or more 67% (6 people). Second class: 35%, 63%, 100% (2 people). Third class: 21%, 41%, 7% (54 people).",
-            "Small groups survived most often, while almost no one in a large third-class family survived."),
-          p("Passengers travelling alone survived 30% of the time, 163 of 537 people. Those with one to three relatives survived 58% of the time, 169 of 292. Those with four or more relatives survived only 16% of the time, 10 of 62."),
-          p("The pattern holds inside third class, so this is not just about class. In third class, 21% of those travelling alone survived. Those in small groups survived 41% of the time. Of 54 members of large families, only 4 survived."),
-          p("Small groups did best of all. Such groups often included women and children, who went first. By contrast, 411 of the 537 people travelling alone were men."),
-          p("My reading of the large families is about time. A family of six or eight had to find each other on a tilting ship and then decide together. The data does not record this, so treat it as a guess, not a finding."),
-
-          h("Children did not get the same chance either"),
-          p("The rule of “women and children first” turns out to have been applied very unevenly. The table below uses the same dataset, for passengers younger than 16. [1] [2]"),
-          tbl([
-            "Class | Children under 16 | Survived | Share",
-            "First class | 6 | 5 | 83%",
-            "Second class | 19 | 19 | 100%",
-            "Third class | 58 | 25 | 43%",
-          ]),
-          p("Every second-class child in this dataset survived. In third class, fewer than half did. Third class also held 58 of the 83 children, so this gap touched most of the children on board."),
-          p("The sense of safety in the first hour explains some of the empty seats. The distance from a cabin to the boat deck may explain some of the rest. That last sentence is also a guess, because this data does not record where every passenger slept."),
-        ],
-      },
-    ],
-    notes: {
-      id: [
-        "Data: dataset latihan Titanic berisi 891 penumpang, salinan seaborn-data di GitHub, diunduh 12 Desember 2026. Ini sebagian dari daftar penumpang, bukan seluruh orang di kapal. Jumlah kerabat adalah kolom saudara dan pasangan ditambah kolom orang tua dan anak.",
-        "Anak adalah penumpang yang usianya tercatat di bawah 16 tahun, sesuai kolom who di salinan itu. Sebanyak 177 penumpang tidak punya catatan usia, jadi jumlah anak yang sebenarnya bisa lebih besar.",
-      ],
-      en: [
-        "Data: the Titanic training set of 891 passengers, the seaborn-data copy on GitHub, downloaded 12 December 2026. It is part of the passenger list, not everyone aboard. Relatives are the siblings-and-spouses column plus the parents-and-children column.",
-        "Children are passengers whose recorded age is under 16, following the who column in that copy. 177 passengers have no recorded age, so the true number of children may be larger.",
-      ],
-    },
-  },
-
   // ── What waiting costs ────────────────────────────────────────────────
   {
     short: "What waiting costs",

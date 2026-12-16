@@ -115,25 +115,27 @@ const BOXES: Record<string, Pair> = {
       solid: [
         "467 kursi sekoci tidak pernah terisi.",
         "Enam sekoci pertama punya 365 kursi dan membawa 197 orang menurut hitungan 1912, atau 158 menurut perkiraan modern.",
+        "Lightoller bersaksi bahwa saat itu dia belum tahu keadaannya darurat.",
       ],
       careful: [
-        "Tabel 1912 tidak sepenuhnya bisa dipercaya, makanya ada dua angka.",
-        "Hasil soal harga tiket memakai 891 penumpang, bukan semua orang di kapal.",
+        "Perbandingan sisi kanan dan kiri hanya memakai enam sekoci dan hitungan 1912 yang kasar: 55% lawan 52%.",
+        "Hasil soal tarif memakai 891 penumpang dan hanya mengukur siapa yang selamat, bukan siapa yang naik sekoci.",
       ],
-      hunch: ["Kenapa orang memilih tetap di kapal tidak diukur. Alasan yang saya tawarkan adalah tafsiran."],
-      test: "Kalau catatan baru menunjukkan sekoci-sekoci pertama berangkat penuh, cerita tentang orang yang memilih tetap di kapal runtuh.",
+      hunch: ["Penilaian saya atas label psikologi mana yang cocok adalah tafsiran, bukan hasil hitungan."],
+      test: "Kalau daftar nama per sekoci menunjukkan sekoci-sekoci pertama hampir hanya berisi penumpang yang kabinnya dekat dek sekoci, kursi kosong lebih banyak soal jarak daripada soal penolakan.",
     },
     en: {
       solid: [
         "467 lifeboat seats were never filled.",
-        "The first six boats had 365 seats and carried 197 people by the 1912 count, or 158 by a modern estimate.",
+        "The first six boats had 365 seats and carried 197 people by the 1912 count, or 158 by the modern estimate.",
+        "Lightoller testified that at that point he did not know it was an emergency.",
       ],
       careful: [
-        "The 1912 table is not fully reliable, which is why there are two numbers.",
-        "The fare result uses 891 passengers, not everyone on board.",
+        "The starboard and port comparison uses only six boats and the rough 1912 counts: 55% against 52%.",
+        "The fare result uses 891 passengers and measures only who survived, not who boarded.",
       ],
-      hunch: ["Why people chose to stay aboard is not measured. The reasons I offer are a reading."],
-      test: "If new records show the first boats left full, the story of people choosing to stay aboard falls apart.",
+      hunch: ["My judgement of which psychological label fits is a reading, not a calculation."],
+      test: "If the lists of names per boat show the first boats held almost only passengers whose cabins were near the boat deck, the empty seats were more about distance than refusal.",
     },
   },
   "what-waiting-costs-putting-life-off-in-healthy-years-and-rupiah": {
