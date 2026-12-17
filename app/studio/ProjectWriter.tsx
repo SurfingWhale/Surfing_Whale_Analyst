@@ -33,7 +33,7 @@ import {
 } from "@/app/studio/ui";
 import { DraftImport } from "./DraftImport";
 import { BeforeLive, ClaudeMaterial, TensionFrame } from "./AuthoringPanel";
-import { emptyAuthoring, gateMessage, gateOpen, needsCheck, publishGate, type Authoring } from "@/app/lib/authoring";
+import { HONEST_ROLE, emptyAuthoring, gateMessage, gateOpen, needsCheck, oldRole, publishGate, roleLang, type Authoring } from "@/app/lib/authoring";
 import { rewriteFor } from "@/app/lib/projectRewrites";
 import { TranslationEditor, blankIdHead, idWritten, type IdHead } from "./TranslationEditor";
 import { preparedTranslationFor } from "@/app/lib/projectTranslations";
@@ -273,6 +273,37 @@ export function ProjectWriter() {
     const at = editor.current?.insert(list) ?? -1;
     if (at >= 0) setTimeout(() => editor.current?.focusBlock(at), 50);
   };
+  // The whole prepared version at once, for a rework that replaces the study
+  // (Titanic, Dec 2026). Every block still comes in as Claude's draft, so
+  // the "Still to read" count shows what has not been read yet.
+  const useAll = () => {
+    if (!rewrite) return;
+    if (!window.confirm(
+      "Replace the whole study in the editor with Claude's version? " +
+      (rewrite.lang === "id" ? "It is written in Indonesian and replaces the Indonesian tab too; the site translates it to English. " : "") +
+      "Every paragraph comes in marked as Claude's draft. Nothing is saved until you press " +
+      (published ? "Update" : "Save") + ". To go back, leave without saving."
+    )) return;
+    setHead((h) => ({
+      ...h,
+      title: rewrite.title, kicker: rewrite.kicker, claim: rewrite.claim, method: rewrite.method,
+      facts: rewrite.facts.join("\n"), made: rewrite.made, sheets: rewrite.sheets,
+      mark: h.mark || rewrite.mark || "",
+    }));
+    setBlocks(rewrite.blocks.map((b) => ({ ...b, by: "claude" as const, checked: false })));
+    if (rewrite.lang === "id") {
+      setIdHead(blankIdHead());
+      setIdBlocks(emptyBody());
+    }
+    setEditLang("en");
+    setEditorKey((k) => k + 1);
+    setMessage({
+      tone: "done",
+      text: published
+        ? "Claude's version is in the editor. The site still shows the old one until you press Update."
+        : "Claude's version is in the editor. Nothing is saved yet.",
+    });
+  };
   const checkAll = () => setBlocks((b) => b.map((x) => (needsCheck(x) ? { ...x, checked: true } : x)));
 
   // A prepared Indonesian version of this study (projectTranslations.ts),
@@ -359,6 +390,7 @@ export function ProjectWriter() {
               rewrite={rewrite}
               onInsert={insertClaude}
               onUseHead={(k, v) => set(k, v)}
+              onUseAll={useAll}
             />
           )}
           <Field label="Kicker" hint="The small line above the title — “Spatial analysis · Bintaro”">
@@ -383,8 +415,19 @@ export function ProjectWriter() {
               <div key={i} className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)_auto] gap-2 items-center">
                 <input aria-label={`Row ${i + 1} label`} value={m.label} onChange={(e) => setMade(i, { label: e.target.value })}
                   placeholder="Data" className={inputClass} />
-                <input aria-label={`Row ${i + 1} value`} value={m.value} onChange={(e) => setMade(i, { value: e.target.value })}
-                  placeholder={i === 0 ? "BPS 2024, OpenStreetMap" : ""} className={inputClass} />
+                <div className="min-w-0">
+                  <input aria-label={`Row ${i + 1} value`} value={m.value} onChange={(e) => setMade(i, { value: e.target.value })}
+                    placeholder={i === 0 ? "BPS 2024, OpenStreetMap" : ""} className={inputClass} />
+                  {oldRole(m) && (
+                    <p className={`${hintClass} mt-1`}>
+                      This says you wrote it all.{" "}
+                      <button type="button" className="underline underline-offset-2 text-fg"
+                        onClick={() => setMade(i, { value: HONEST_ROLE[roleLang(m.label) ?? "en"] })}>
+                        Use the honest line
+                      </button>
+                    </p>
+                  )}
+                </div>
                 <button type="button" onClick={() => set("made", head.made.filter((_, k) => k !== i))}
                   aria-label={`Remove row ${i + 1}`}
                   className="grid place-items-center w-11 h-11 rounded-md text-fg-muted hover:text-fg hover:bg-bg-muted transition-colors duration-200">

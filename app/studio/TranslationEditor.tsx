@@ -15,6 +15,7 @@ import type { MadeRow } from "@/app/lib/projects";
 import { BlockEditor, PROJECT_KINDS, type BlockEditorHandle } from "./BlockEditor";
 import { Button, Field, Plus, hintClass, inputClass, labelClass, textareaClass } from "@/app/studio/ui";
 import type { RefObject } from "react";
+import { HONEST_ROLE, oldRole, roleLang } from "@/app/lib/authoring";
 
 /** The Indonesian header, as the form holds it: facts one per line. */
 export interface IdHead {
@@ -97,8 +98,19 @@ export function TranslationEditor({
             <div key={i} className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)_auto] gap-2 items-center">
               <input aria-label={`Baris ${i + 1}, label`} value={m.label} onChange={(e) => setMade(i, { label: e.target.value })}
                 className={inputClass} />
-              <input aria-label={`Baris ${i + 1}, isi`} value={m.value} onChange={(e) => setMade(i, { value: e.target.value })}
-                className={inputClass} />
+              <div className="min-w-0">
+                <input aria-label={`Baris ${i + 1}, isi`} value={m.value} onChange={(e) => setMade(i, { value: e.target.value })}
+                  className={inputClass} />
+                {oldRole(m) && (
+                  <p className={`${hintClass} mt-1`}>
+                    This says you wrote it all.{" "}
+                    <button type="button" className="underline underline-offset-2 text-fg"
+                      onClick={() => setMade(i, { value: HONEST_ROLE[roleLang(m.label) ?? "id"] })}>
+                      Use the honest line
+                    </button>
+                  </p>
+                )}
+              </div>
               <button type="button" onClick={() => set("made", head.made.filter((_, k) => k !== i))}
                 aria-label={`Hapus baris ${i + 1}`}
                 className="grid place-items-center w-11 h-11 rounded-md text-fg-muted hover:text-fg hover:bg-bg-muted transition-colors duration-200">

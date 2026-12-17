@@ -279,3 +279,16 @@ export function legacyNote(kind: "study" | "app", lang: "en" | "id"): MadeNote {
       : "I built this app with Claude Code, Anthropic's AI coding assistant, working as a pair. The product, the design and the decisions are mine. Claude wrote much of the code and helped write this page. It went live before the site recorded who wrote each paragraph, so there is no exact split for it.",
   };
 }
+
+// ── The Role line (PRD A4) ───────────────────────────────────────────
+// Older studies said "…charts and writing" in the Role row, as if every
+// word were the author's. These are the honest lines, and a test for the
+// old ones, so the editor can offer the swap on articles already live.
+export const HONEST_ROLE = {
+  en: "Chosen, checked and published by me; calculations, charts and first draft made with Claude",
+  id: "Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude",
+} as const;
+export const roleLang = (label: string): "en" | "id" | null =>
+  /^role$/i.test(label.trim()) ? "en" : /^peran$/i.test(label.trim()) ? "id" : null;
+export const oldRole = (row: { label: string; value: string }): boolean =>
+  roleLang(row.label) !== null && /(writing|tulisan)\s*\.?$/i.test(row.value.trim());

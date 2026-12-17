@@ -61,10 +61,12 @@ export function ClaudeMaterial({
   rewrite,
   onInsert,
   onUseHead,
+  onUseAll,
 }: {
   rewrite: ProjectRewrite;
   onInsert: (blocks: Block[]) => void;
   onUseHead: (field: "kicker" | "title" | "claim", value: string) => void;
+  onUseAll: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState<Set<number>>(new Set());
@@ -79,9 +81,12 @@ export function ClaudeMaterial({
           Claude prepared another version of this study{rewrite.lang === "id" ? ", in Indonesian" : ""}. Take what you want,
           one paragraph at a time. Each one goes in after the block your cursor was last in, marked as Claude&apos;s draft.
         </p>
-        <Button onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          {open ? "Hide Claude's version" : "Show Claude's version"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+            {open ? "Hide Claude's version" : "Show Claude's version"}
+          </Button>
+          <Button onClick={onUseAll}>Start from the whole version</Button>
+        </div>
       </div>
       {open && (
         <div className="space-y-3">
