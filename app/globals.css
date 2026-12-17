@@ -391,6 +391,14 @@ h1, h2, h3, h4 {
   outline-offset: 2px;
 }
 
+/* Studio's writing page reads as one document, so the field being typed in
+   shows its caret, not a box (browsers treat every text field as
+   :focus-visible, even after a tap). Buttons and links keep the outline. */
+.studio-doc textarea:focus-visible,
+.studio-doc input:focus-visible {
+  outline: none;
+}
+
 /* The skip link is the first thing in the tab order and invisible until it
    is reached — repeated chrome sits between the top of the page and the
    content on every visit. */

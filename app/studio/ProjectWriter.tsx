@@ -501,20 +501,23 @@ export function ProjectWriter() {
           <div role="tablist" aria-label="Language of the study" className="inline-flex rounded-lg border border-border p-0.5 gap-0.5">
             {(["en", "id"] as const).map((l) => (
               <button key={l} type="button" role="tab" aria-selected={editLang === l} onClick={() => setEditLang(l)}
-                className={`min-h-9 px-2.5 rounded-md text-[13px] transition-colors duration-200 ${editLang === l ? "bg-bg-muted text-fg font-medium" : "text-fg-muted hover:text-fg"}`}>
-                {l === "en" ? "EN" : `ID${idWritten(idHead, idBlocks) ? "" : " · empty"}`}
+                className={`min-h-9 px-2.5 rounded-md whitespace-nowrap text-[13px] transition-colors duration-200 ${editLang === l ? "bg-bg-muted text-fg font-medium" : "text-fg-muted hover:text-fg"}`}>
+                {l === "en" ? "EN" : idWritten(idHead, idBlocks) ? "ID" : (
+                  <>ID<span className="sr-only">, empty</span><span aria-hidden="true" title="No Indonesian version yet"
+                    className="ml-1 inline-block w-1.5 h-1.5 rounded-full border border-fg-muted align-middle" /></>
+                )}
               </button>
             ))}
           </div>
           {editLang === "en" && (
-            <span className="ml-auto flex items-center gap-1">
+            <span className="ml-auto flex items-center gap-0.5">
               <button type="button" onClick={() => setDetailsOpen(true)}
-                className="min-h-10 px-3 rounded-md text-[13px] text-fg-body hover:text-fg hover:bg-bg-muted">
+                className="min-h-10 px-2.5 rounded-md whitespace-nowrap text-[13px] text-fg-body hover:text-fg hover:bg-bg-muted">
                 Details
               </button>
               {!wide && (
                 <button type="button" onClick={() => setChecksOpen(true)}
-                  className="min-h-10 px-3 rounded-full border border-border text-[13px] text-fg hover:border-border-strong">
+                  className="min-h-10 px-3 rounded-full border border-border whitespace-nowrap text-[13px] text-fg hover:border-border-strong">
                   Before publish{toDo ? <span className="ml-1.5 tabular-nums text-fg-muted">· {toDo}</span> : <span aria-hidden="true" className="ml-1.5">✓</span>}
                 </button>
               )}
@@ -540,7 +543,7 @@ export function ProjectWriter() {
 
         {editLang === "en" && (
         <div className={wide ? "grid grid-cols-[minmax(0,1fr)_22rem] gap-10 items-start" : ""}>
-          <article className="min-w-0 max-w-[38rem]">
+          <article className="studio-doc min-w-0 max-w-[38rem]">
             <input value={head.kicker} onChange={(e) => set("kicker", e.target.value)} aria-label="Kicker, the small line above the title"
               placeholder="Kicker · Data · Dec 2026"
               className="block w-full bg-transparent border-0 p-0 text-[16px] sm:text-[13px] leading-[1.6] tracking-normal text-fg-muted placeholder:text-fg-muted/60 focus:outline-none" />

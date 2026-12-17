@@ -391,6 +391,8 @@ export const BlockEditor = forwardRef<
       if (kind === "divider") b.splice(i + 1, 0, { ...mine, kind: "paragraph", text: "" });
       return b;
     });
+    // A chart, a number, a guess…: straight into its sheet to fill in.
+    if (!typed(kind) && kind !== "divider") { setActive(i); setEditing(i); }
   };
 
   /** Bold, italic, a link or a footnote around what is selected (PRD E5). */
@@ -466,9 +468,14 @@ export const BlockEditor = forwardRef<
   const bar = useRef<HTMLDivElement>(null);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const keyboard = useKeyboardOffset();
+  // The save bar of the room on screen. Studio keeps other rooms mounted but
+  // hidden, each with a bar of its own, so take the one that is showing.
   useEffect(() => {
-    setSlot(document.querySelector<HTMLElement>("[data-studio-toolbar]"));
-  }, []);
+    if (active < 0) return;
+    const shown = Array.from(document.querySelectorAll<HTMLElement>("[data-studio-toolbar]"))
+      .find((el) => el.getClientRects().length > 0);
+    setSlot(shown ?? null);
+  }, [active]);
   useEffect(() => {
     const away = (e: FocusEvent) => {
       const t = e.target as Node | null;
@@ -567,7 +574,7 @@ export const BlockEditor = forwardRef<
     : <div className="sticky bottom-0 z-10 border-t border-border bg-bg">{toolbar}</div>;
 
   return (
-    <div className="tracking-normal">
+    <div className="studio-doc tracking-normal">
       <span id={bodyLabel} className="sr-only">{label}</span>
       <div
         ref={root}

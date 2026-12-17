@@ -261,7 +261,11 @@ export function ActionBar({
       <div className="flex items-center gap-x-3 pt-2">
         <span className="inline-flex items-center gap-1.5 min-w-0 text-[12px] leading-[1.5] text-fg-body">
           <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${published ? "bg-[var(--accent-soft)] ring-1 ring-[var(--sel-fg)]/30" : "border border-fg-muted"}`} />
-          <span className="truncate">{published ? "Live" : "Draft"}{note ? ` · ${note === "unsaved changes" ? "not saved" : note}` : ""}</span>
+          <span className="truncate">
+            {note === "unsaved changes"
+              ? <>Not saved<span className="sr-only">, {published ? "live" : "draft"}</span></>
+              : `${published ? "Live" : "Draft"}${note ? ` · ${note}` : ""}`}
+          </span>
         </span>
         {onPreview && (
           <button type="button" onClick={onPreview}
