@@ -17,3 +17,7 @@ Each study's charts are drawn from these files. Output goes to `public/work/<fol
   `python3 olympics_analysis.py olympics.csv ../../../public/work /tmp/olympics-numbers.json` compares each host since 1948 with its two nearest other Summer Games and draws the charts. The Indonesia Asian Games figures are typed in from Wikipedia's "Indonesia at the Asian Games" medal table.
 
 Needs Python 3 with numpy and matplotlib (the bike study also needs pandas, pyarrow and statsmodels).
+
+## Source and rerun
+
+The source for each study is named in its line above and in "Method, sources and limits" on its page. To rerun, download that source, then run the commands in its line. The code is MIT (see `LICENSE` at the branch root); the data keeps its own source's licence.

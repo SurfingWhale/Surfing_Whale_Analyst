@@ -34,6 +34,10 @@ From 17 December 2026, new charts follow five rules. `studies/_shared/chart_rule
 
 Charts made before this date keep their legends until their data is downloaded again and the script is rerun.
 
+## Checks on every push
+
+`tools/check.py` runs on GitHub for every push to this branch (`.github/workflows/check.yml`). It fails when a script no longer compiles or a study folder has no README that names its source and how to rerun it, and it warns when a chart title reads like a label. When a folder has its data in `data/`, it also reruns that folder's chart scripts and fails if one breaks or writes no PNG. Raw data is not committed, so on GitHub that last part waits until a folder's data is.
+
 ## How to run one
 
 ```bash

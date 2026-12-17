@@ -11,3 +11,7 @@ Numbers come from the sources named in each study's "Method, sources and limits"
 - style.py holds the shared colours and the save() helper; set OUT to this repo's public/work.
 
 Run with: python3 -I ch_marathon.py && python3 -I ch_others.py (needs pandas, matplotlib).
+
+## Rerun
+
+Clone the two source repositories named above to the paths given, then run the command above. The code is MIT (see `LICENSE` at the branch root); the data keeps its own source's licence.
