@@ -1,6 +1,8 @@
 # Surfing Whale data
 
-The code behind the charts on [surfing-whale.vercel.app](https://surfing-whale.vercel.app), my data analyst portfolio. Every chart on a study page was drawn by a script in this repository, so anyone can check how a number was made, run it again, or argue with it.
+The code behind the charts on [surfing-whale.vercel.app](https://surfing-whale.vercel.app), my data analyst portfolio. Every chart on a study page was drawn by a script on this branch, so anyone can check how a number was made, run it again, or argue with it.
+
+This is the `surfing-whale-data` branch of the site's repository. It holds only the chart code; the website itself is on `main`.
 
 ## What is here
 
@@ -19,6 +21,8 @@ Each study page on the site ends with "Method, sources and limits", which names 
 ## How to run one
 
 ```bash
+git clone --branch surfing-whale-data --single-branch https://github.com/SurfingWhale/Surfing_Whale_Analyst.git surfing-whale-data
+cd surfing-whale-data
 python3 -m venv .venv && . .venv/bin/activate
 pip install numpy pandas matplotlib
 cd studies/<folder>
