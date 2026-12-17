@@ -49,11 +49,14 @@ export const ROOMS: Record<Room, { label: string; lede: string }> = {
 export function RoomHeader({ room, action }: { room: Room; action?: ReactNode }) {
   const { label, lede } = ROOMS[room];
   return (
-    <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4 mb-6 lg:mb-8">
-      <div className="min-w-0">
+    <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-4 lg:mb-6">
+      {/* The room's name is in the bar on a phone; the line under it is for
+          a computer, where there is room for it (17 Dec 2026). */}
+      <div className="min-w-0 hidden lg:block">
         <h2 className="text-[15px] leading-[1.5] font-medium tracking-[-0.02em] text-fg">{label}</h2>
-        <p className="text-[13px] leading-[1.7] text-fg-body mt-1">{lede}</p>
+        <p className="text-[13px] leading-[1.7] text-fg-muted mt-0.5">{lede}</p>
       </div>
+      <h2 className="sr-only lg:hidden">{label}</h2>
       {action}
     </header>
   );
@@ -633,7 +636,8 @@ export function ItemList({
 export function TwoPane({ label, list, children }: { label: string; list: ReactNode; children: ReactNode }) {
   return (
     <div className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12 lg:items-start">
-      <nav aria-label={label} className="mb-6 lg:mb-0">
+      {/* The list stays in view beside a long study on a computer. */}
+      <nav aria-label={label} className="mb-5 lg:mb-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1 [scrollbar-width:thin]">
         {list}
       </nav>
       <div className="min-w-0">{children}</div>

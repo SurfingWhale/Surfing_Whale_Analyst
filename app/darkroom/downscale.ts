@@ -23,7 +23,7 @@ export interface Downscaled {
 const encode = (canvas: HTMLCanvasElement, type: string, quality: number) =>
   new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
 
-export async function downscale(file: File, longEdge = 2000): Promise<Downscaled> {
+export async function downscale(file: File, longEdge = 2000, opts: { keepAlpha?: boolean } = {}): Promise<Downscaled> {
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file);
@@ -50,7 +50,10 @@ export async function downscale(file: File, longEdge = 2000): Promise<Downscaled
   // WebP is a third smaller than JPEG at the same look. A browser that cannot
   // encode it hands back a PNG instead, which is the signal to fall back.
   let blob = await encode(canvas, "image/webp", WEBP_QUALITY);
-  if (blob?.type !== "image/webp") {
+  if (blob?.type !== "image/webp" && opts.keepAlpha) {
+    // A cut-out needs its see-through background: PNG, larger but whole.
+    blob = await encode(canvas, "image/png", 1);
+  } else if (blob?.type !== "image/webp") {
     // JPEG has no transparency; without a backdrop a transparent PNG turns black.
     ctx.globalCompositeOperation = "destination-over";
     ctx.fillStyle = "#fff";
@@ -59,7 +62,7 @@ export async function downscale(file: File, longEdge = 2000): Promise<Downscaled
   }
   if (!blob) throw new Error(`Could not compress ${file.name}.`);
 
-  const ext = blob.type === "image/webp" ? "webp" : "jpg";
+  const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
   const name = file.name.replace(/\.[^.]+$/, "") + "." + ext;
   return {
     file: new File([blob], name, { type: blob.type }),

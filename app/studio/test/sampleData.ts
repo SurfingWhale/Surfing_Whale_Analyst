@@ -69,6 +69,16 @@ const marathon: SampleProject = {
     },
     { kind: "paragraph", by: "edited", text: "The slower average is not because runners got worse. More of the field is now people running their first marathon, who aim to finish rather than to race." },
     { kind: "table", by: "claude", checked: true, text: "Year | Finishers | Average time\n1990 | 23,774 | 4:06\n2010 | 44,829 | 4:23\n2024 | 55,646 | 4:28" },
+    { kind: "quote", by: "me", text: "Which is maybe the point. We count hours, output, medals and start-ups very carefully. The tiredness that comes with them, we mostly do not count at all.", band: { size: "m" } },
+    {
+      kind: "parallax", by: "me", url: "/work/openers/hine/bg.webp", width: 692, height: 992,
+      text: "A mechanic tightening a bolt on a steam pump in a power station, around 1921.",
+      card: {
+        cut: { url: "/work/openers/hine/cut.webp", width: 959, height: 1039 },
+        shape: "sun", palette: "blue", side: "left", tag: "1921",
+        credit: { author: "Lewis Hine", year: "1921", license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Mechanic_at_Steam_Pump_in_Electric_Power_House,_circa_1921.jpg", via: "Wikimedia Commons" },
+      },
+    },
     { kind: "quote", text: "Finishing is the goal now, not the clock." },
     { kind: "image", by: "me", url: "/work/marathon/four-hour-wall.png", width: 1800, height: 960, text: "Histogram of finishing times with a spike just under four hours.", caption: "A wall of finishers just under 4:00." },
     { kind: "paragraph", text: "This paragraph was saved before the studio started recording who wrote each block, so it waits for a read too." },

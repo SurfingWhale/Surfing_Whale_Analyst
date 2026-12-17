@@ -199,6 +199,14 @@ async function answer(url: URL, init?: RequestInit): Promise<Response | null> {
     return json({ ok: true });
   }
 
+  if (path === "/api/studio/card-image" && method === "POST") {
+    // Kept in this tab as an object address; nothing is uploaded.
+    const form = init?.body instanceof FormData ? init.body : null;
+    const file = form?.get("file");
+    if (!(file instanceof File)) return json({ error: "No file." }, 400);
+    await wait();
+    return json({ url: URL.createObjectURL(file), width: Number(form!.get("width")), height: Number(form!.get("height")) });
+  }
   if (path === "/api/library/list") return json({ details: { ok: true }, photos: store.photos });
   if (path.startsWith("/api/library/")) {
     // Uploads, publishing and deletes: answered, never sent.

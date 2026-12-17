@@ -28,11 +28,13 @@ import {
 } from "@/app/lib/projects";
 import { cleanDraw } from "@/app/lib/reading/drawBlock";
 import { httpsOnly, unitOf } from "@/app/lib/reading/blocks";
+import { cleanBand, cleanCard } from "@/app/lib/reading/cards";
 
 const KINDS: BlockKind[] = [
   "paragraph", "heading", "subheading", "quote", "bullet", "number",
   "code", "divider", "image", "table", "embed",
   "chart", "stat", "pull", "footnote", "sure", "guess", "dataset", "decisions",
+  "parallax",
 ];
 
 const str = (v: unknown, max: number) => String(v ?? "").slice(0, max);
@@ -72,6 +74,27 @@ function cleanBlocks(raw: unknown): Block[] {
         ...(draw ? { draw } : {}),
         ...(code ? { code } : {}),
       });
+      continue;
+    }
+    if (kind === "parallax") {
+      // Its photo and cut-out are checked like an image's; its credit must
+      // name an open licence and an https source, or the card is dropped.
+      const url = siteImage(o.url, isOwnImage);
+      const width = Number(o.width);
+      const height = Number(o.height);
+      const card = cleanCard(o.card, (u) => siteImage(u, isOwnImage));
+      if (!url || !card || !(width > 0) || !(height > 0)) continue;
+      out.push({
+        ...tag, kind, url, text: text.slice(0, 300),
+        width: Math.round(width), height: Math.round(height), card,
+        ...(caption ? { caption } : {}),
+      });
+      continue;
+    }
+    if (kind === "quote") {
+      if (!text.trim()) continue;
+      const band = cleanBand(o.band);
+      out.push({ ...tag, kind, text, ...(band ? { band } : {}), ...(caption ? { caption: caption.slice(0, 160) } : {}) });
       continue;
     }
     if (kind === "chart") {

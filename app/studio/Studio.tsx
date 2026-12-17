@@ -29,6 +29,7 @@ export function Studio({ start = "write" }: { start?: Room }) {
   const [storage, setStorage] = useState(true);
   const [room, setRoom] = useState<Room>(start);
   const [opened, setOpened] = useState<Room[]>([start]);
+  const [menu, setMenu] = useState(false);
 
   // Test mode (./test/testMode.ts) answers the studio's calls with sample
   // content. The flag is "" in every hosted build, so this branch and its
@@ -63,8 +64,17 @@ export function Studio({ start = "write" }: { start?: Room }) {
     setUnlocked(false);
   };
 
+  // Escape closes the phone menu.
+  useEffect(() => {
+    if (!menu) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [menu]);
+
   const go = (r: Room) => {
     setRoom(r);
+    window.scrollTo({ top: 0 });
     setOpened((o) => (o.includes(r) ? o : [...o, r]));
   };
 
@@ -87,23 +97,57 @@ export function Studio({ start = "write" }: { start?: Room }) {
 
   return (
     <main className="min-h-screen bg-bg text-fg">
-      <header className="sticky top-0 z-20 bg-bg border-b border-border">
-        <div className="mx-auto max-w-[1080px] px-6 h-12 flex items-center justify-between gap-4">
-          <h1 className="text-[13px] leading-[1.5] font-medium text-fg flex items-center gap-2 min-w-0">
-            Studio
+      {/* One quiet bar (17 Dec 2026): the rooms sit in it, so the writing
+          starts right under it. On a computer the rooms are plain words in
+          the bar; on a phone they fold into one menu with the site link and
+          Sign out, so the bar holds the room's name and nothing else. */}
+      <header className="sticky top-0 z-30 bg-bg border-b border-border">
+        <div className="mx-auto max-w-[1080px] px-6 h-12 flex items-center gap-3">
+          <h1 className="text-[13px] leading-[1.5] font-medium text-fg flex items-center gap-2 shrink-0">
+            <span className="hidden lg:inline">Studio</span>
+            <button
+              type="button"
+              onClick={() => setMenu((m) => !m)}
+              aria-expanded={menu}
+              aria-controls="studio-menu"
+              className="lg:hidden -ml-3 h-11 px-3 inline-flex items-center gap-2 rounded-lg hover:bg-bg-muted transition-colors duration-200"
+            >
+              <svg viewBox="0 0 16 16" className="w-4 h-4 stroke-current stroke-[1.5] [stroke-linecap:round]" fill="none" aria-hidden="true">
+                {menu ? <path d="M4 4l8 8M12 4l-8 8" /> : <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />}
+              </svg>
+              <span>Studio <span className="text-fg-muted font-normal">· {ROOMS[room].label}</span></span>
+            </button>
             {process.env.STUDIO_TEST && test && (
               <span className="px-2 py-0.5 rounded-md bg-bg-muted text-[11px] font-medium text-fg-body whitespace-nowrap"
                 title="Sample content in this tab only. Nothing is saved to the site.">
-                Test mode<span className="hidden sm:inline"> · nothing saved</span>
+                Test<span className="hidden sm:inline"> mode · nothing saved</span>
               </span>
             )}
           </h1>
-          <div className="flex items-center -mr-3 shrink-0 whitespace-nowrap">
+          <nav aria-label="Rooms" className="hidden lg:block min-w-0 ml-4">
+            <ul className="flex items-center gap-1">
+              {ROOM_ORDER.map((r) => (
+                <li key={r}>
+                  <button
+                    type="button"
+                    onClick={() => go(r)}
+                    aria-current={room === r ? "page" : undefined}
+                    className={`relative h-12 px-2.5 text-[13px] whitespace-nowrap transition-colors duration-200 after:absolute after:inset-x-2.5 after:bottom-0 after:h-px after:transition-colors ${
+                      room === r ? "text-fg font-medium after:bg-fg" : "text-fg-muted hover:text-fg after:bg-transparent"
+                    }`}
+                  >
+                    {ROOMS[r].label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="hidden lg:flex items-center -mr-3 ml-auto shrink-0 whitespace-nowrap">
             <Link
               href="/"
               target="_blank"
               rel="noopener"
-              className="h-11 px-3 inline-flex items-center rounded-lg text-[13px] text-fg-body hover:text-fg transition-colors duration-200"
+              className="h-11 px-3 inline-flex items-center rounded-lg text-[13px] text-fg-muted hover:text-fg transition-colors duration-200"
             >
               View site <span aria-hidden="true" className="ml-1">↗</span>
               <span className="sr-only"> (opens in a new tab)</span>
@@ -111,42 +155,55 @@ export function Studio({ start = "write" }: { start?: Room }) {
             <button
               type="button"
               onClick={signOut}
-              className="h-11 px-3 inline-flex items-center rounded-lg text-[13px] text-fg-body hover:text-fg transition-colors duration-200"
+              className="h-11 px-3 inline-flex items-center rounded-lg text-[13px] text-fg-muted hover:text-fg transition-colors duration-200"
             >
               Sign out
             </button>
           </div>
         </div>
+        {menu && (
+          <>
+            <button type="button" aria-label="Close the menu" onClick={() => setMenu(false)}
+              className="lg:hidden fixed inset-0 top-12 z-0 bg-black/20 cursor-default" />
+            <div id="studio-menu" className="lg:hidden absolute inset-x-0 top-full z-10 border-b border-border bg-bg shadow-[0_12px_24px_-16px_rgba(0,0,0,0.35)]">
+              <nav aria-label="Rooms" className="mx-auto max-w-[1080px] px-3 py-2">
+                <ul className="grid grid-cols-2 gap-1">
+                  {ROOM_ORDER.map((r) => (
+                    <li key={r}>
+                      <button
+                        type="button"
+                        onClick={() => { go(r); setMenu(false); }}
+                        aria-current={room === r ? "page" : undefined}
+                        className={`w-full min-h-12 px-3 rounded-lg text-left text-[15px] transition-colors duration-200 ${
+                          room === r ? "bg-bg-muted text-fg font-medium" : "text-fg-body hover:bg-bg-subtle"
+                        }`}
+                      >
+                        {ROOMS[r].label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-2 pt-2 border-t border-border flex items-center justify-between">
+                  <Link href="/" target="_blank" rel="noopener"
+                    className="min-h-11 px-3 inline-flex items-center text-[14px] text-fg-body hover:text-fg">
+                    View site <span aria-hidden="true" className="ml-1">↗</span>
+                  </Link>
+                  <button type="button" onClick={signOut}
+                    className="min-h-11 px-3 inline-flex items-center text-[14px] text-fg-body hover:text-fg">
+                    Sign out
+                  </button>
+                </div>
+              </nav>
+            </div>
+          </>
+        )}
       </header>
 
       {/* No bottom padding here: the editors end on their action bar, which
           has to sit on the bottom edge once the page is scrolled to its end.
           The rooms without one pad themselves. */}
-      <div className="mx-auto max-w-[1080px] px-6 pt-4">
-        {/* One row that scrolls sideways on a narrow phone rather than
-            wrapping, so the rooms stay in one place on every screen. */}
-        <nav aria-label="Rooms" className="-mx-6 px-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <ul className="flex sm:inline-flex min-w-max sm:min-w-0 gap-0.5 sm:gap-1 p-1 rounded-xl bg-bg-muted">
-            {ROOM_ORDER.map((r) => (
-              <li key={r} className="flex-1 sm:flex-none">
-                <button
-                  type="button"
-                  onClick={() => go(r)}
-                  aria-current={room === r ? "page" : undefined}
-                  className={`w-full h-11 lg:h-9 px-2 sm:px-4 rounded-lg text-[13px] whitespace-nowrap transition-colors duration-200 ${
-                    room === r
-                      ? "bg-bg text-fg font-medium shadow-[0_0_0_1px_var(--border),0_1px_2px_rgba(0,0,0,0.04)]"
-                      : "text-fg-body hover:text-fg"
-                  }`}
-                >
-                  {ROOMS[r].label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="mt-8">
+      <div className="mx-auto max-w-[1080px] px-6">
+        <div className="pt-5 lg:pt-8">
           {kept("write") && (
             <div hidden={room !== "write"}>
               <Writer />

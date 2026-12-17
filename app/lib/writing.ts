@@ -46,7 +46,58 @@ export type BlockKind =
    *  caption = what it covers and its licence. */
   | "dataset"
   /** The choices the author made, one per line, in their own words (A5). */
-  | "decisions";
+  | "decisions"
+  /** A layered archive picture that moves as the page scrolls: the photo
+   *  printed in two inks at the back, a shape, the subject in front as a
+   *  paper clipping, and the photo's credit under it (17 Dec 2026). The
+   *  background photo is url/width/height, text is its alt text, and the
+   *  rest is in `card`. */
+  | "parallax";
+
+/** How a quote section's band looks. Missing means the dark band. */
+export interface QuoteBand {
+  /** night: dark band, lime second line (the default). paper: the page's
+   *  own paper with a hairline. lime: lime band, dark ink. sky: deep blue. */
+  tone?: "night" | "paper" | "lime" | "sky";
+  /** sentence: the second sentence on its own line in the accent (the
+   *  default). none: one colour throughout. */
+  split?: "sentence" | "none";
+  /** l: as large as it goes (the default). m: a size down, for longer lines. */
+  size?: "l" | "m";
+}
+
+/** Where a card's archive photo came from, shown under the card. */
+export interface CardCredit {
+  /** The photographer or maker, as the archive names them. */
+  author: string;
+  /** Year or date, as the archive gives it. */
+  year?: string;
+  /** "Public domain", "CC0", "CC BY 4.0", "CC BY-SA 4.0". Nothing else. */
+  license: string;
+  /** The file's page at the archive. https only. */
+  source: string;
+  /** Where it was found: "Wikimedia Commons", "Openverse (Smithsonian)" … */
+  via?: string;
+}
+
+/** The parts of a parallax card besides its background photo. */
+export interface ParallaxSpec {
+  /** A cut-out of the subject with a see-through background (a PNG or
+   *  WebP). Without it, the subject is a paper clipping of the photo. */
+  cut?: { url: string; width: number; height: number };
+  /** The clipping's outline when there is no cut-out. */
+  clip?: "arch" | "circle" | "square";
+  /** The coloured shape behind the subject. */
+  shape?: "sun" | "circle" | "arch" | "bars" | "stripe" | "none";
+  /** A palette name from app/lib/openers/types.ts. */
+  palette?: string;
+  side?: "left" | "right" | "center";
+  /** A date or number on a strip of tape. Digits only, so it needs no translation. */
+  tag?: string;
+  /** Which part of the photo the clipping shows, as CSS object-position. */
+  pos?: string;
+  credit?: CardCredit;
+}
 
 export interface Block {
   kind: BlockKind;
@@ -85,6 +136,10 @@ export interface Block {
   /** image, chart: where its data and code live, shown as "View data and
    *  code" under it (PRD D2). https only. */
   code?: string;
+  /** quote, projects only: how the band looks. */
+  band?: QuoteBand;
+  /** parallax: the card's layers and the photo's credit. */
+  card?: ParallaxSpec;
 }
 
 /** A fresh block id (PRD M2). */
@@ -136,7 +191,7 @@ function toMeta(row: Row): PostMeta {
 
 export function countWords(blocks: Block[]): number {
   return blocks.reduce(
-    (n, b) => n + (b.kind === "image" || b.kind === "divider" || b.kind === "embed" || b.kind === "table" ? 0 : b.text.trim().split(/\s+/).filter(Boolean).length),
+    (n, b) => n + (b.kind === "image" || b.kind === "divider" || b.kind === "embed" || b.kind === "table" || b.kind === "parallax" ? 0 : b.text.trim().split(/\s+/).filter(Boolean).length),
     0
   );
 }

@@ -111,7 +111,7 @@ export const hasClaudeBlocks = (blocks: Block[]) => blocks.some((b) => holds(b) 
 
 /** Blocks that hold something: a divider holds nothing, a figure its picture. */
 export const holds = (b: Block) =>
-  b.kind === "divider" ? false : b.kind === "image" || b.kind === "embed" ? Boolean(b.url) : Boolean(b.text.trim());
+  b.kind === "divider" ? false : b.kind === "image" || b.kind === "embed" || b.kind === "parallax" ? Boolean(b.url) : Boolean(b.text.trim());
 
 /** A Claude draft, or a block saved before origins were recorded, that nobody
  *  has changed or marked as read. Publishing waits on these (A2). */

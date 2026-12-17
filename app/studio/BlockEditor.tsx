@@ -16,7 +16,7 @@
 
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { Block, BlockKind } from "@/app/lib/writing";
+import type { Block, BlockKind, QuoteBand } from "@/app/lib/writing";
 import { holds, joined, needsCheck } from "@/app/lib/authoring";
 import { size } from "@/app/darkroom/downscale";
 import { sendPhoto } from "@/app/darkroom/sendPhoto";
@@ -24,6 +24,9 @@ import { LibraryPicker, type LibraryPhoto } from "./LibraryPicker";
 import { DrawGuessFields } from "./DrawGuessFields";
 import { DRAW_UNITS } from "@/app/lib/reading/drawBlock";
 import { Button, Field, Plus, Sheet, hintClass, inputClass } from "@/app/studio/ui";
+import { CardFields } from "./CardFields";
+import { ParallaxCard } from "@/app/components/reading/ParallaxCard";
+import { BAND_TONES } from "@/app/lib/reading/cards";
 
 const KIND_LABEL: Record<BlockKind, string> = {
   paragraph: "Text",
@@ -45,6 +48,7 @@ const KIND_LABEL: Record<BlockKind, string> = {
   guess: "Guess first",
   dataset: "Dataset",
   decisions: "Choices I made",
+  parallax: "Parallax card",
 };
 
 /** What each kind is for, in the "/" menu (PRD E1). */
@@ -62,6 +66,7 @@ const KIND_HINT: Partial<Record<BlockKind, string>> = {
   guess: "The reader guesses a number first",
   dataset: "The data the study stands on",
   decisions: "Your choices, in your own words",
+  parallax: "A free archive photo, layered, moving as you scroll",
 };
 
 // What a block looks like while it is being written: the published page's
@@ -89,6 +94,7 @@ const KIND_CLASS: Record<BlockKind, string> = {
   stat: "",
   guess: "",
   dataset: "",
+  parallax: "",
 };
 
 /** Room above and below each kind of block, as on the page: a section
@@ -103,7 +109,7 @@ const ROW_SPACE: Partial<Record<BlockKind, string>> = {
 };
 
 /** Kinds written in fields of their own, not one textarea. */
-const FIELDS: BlockKind[] = ["divider", "image", "embed", "chart", "stat", "guess", "dataset"];
+const FIELDS: BlockKind[] = ["divider", "image", "embed", "chart", "stat", "guess", "dataset", "parallax"];
 /** Kinds where Enter is a new line inside the block, not a new block. */
 const MULTILINE: BlockKind[] = ["table", "code", "sure", "decisions"];
 
@@ -114,6 +120,20 @@ const PLACEHOLDER: Partial<Record<BlockKind, string>> = {
   footnote: "Source: who published it, the year, and where",
   pull: "One line from the study worth saying large",
 };
+
+/** A quote section as it will look on the page (projects): the band's
+ *  colours, so the editor reads like the published page. */
+const BAND_EDIT: Record<(typeof BAND_TONES)[number], { box: string; text: string; accent: string; by: string }> = {
+  night: { box: "bg-[#101418]", text: "text-white placeholder:text-white/40", accent: "text-[#c8f169]", by: "text-white/55" },
+  paper: { box: "bg-bg border-y border-border rounded-none", text: "text-fg placeholder:text-fg-muted", accent: "text-fg-muted", by: "text-fg-muted" },
+  lime: { box: "bg-[#c8f169]", text: "text-[#101418] placeholder:text-[#101418]/40", accent: "text-[#101418]/55", by: "text-[#101418]/60" },
+  sky: { box: "bg-[#10283a]", text: "text-white placeholder:text-white/40", accent: "text-[#8fd0f0]", by: "text-white/55" },
+};
+const bandOf = (b: Block) => BAND_EDIT[b.band?.tone ?? "night"];
+const bandSize = (b: Block) =>
+  b.band?.size === "m" ? "text-[20px] sm:text-[24px] leading-[1.18]" : "text-[24px] sm:text-[30px] leading-[1.12]";
+/** The two lines of a band: the first sentence, and the rest in the accent. */
+const bandLines = (b: Block) => (b.band?.split === "none" ? null : b.text.match(/^([\s\S]+?[.!?])\s+([\s\S]+)$/));
 
 /** Leading markers, checked longest-first so `### ` never matches `## `. */
 const SHORTCUTS: [string, BlockKind][] = [
@@ -138,7 +158,7 @@ export const POST_KINDS: BlockKind[] = [
 ];
 export const PROJECT_KINDS: BlockKind[] = [
   ...POST_KINDS, "table", "embed",
-  "chart", "stat", "pull", "footnote", "sure", "guess", "dataset", "decisions",
+  "chart", "stat", "pull", "footnote", "sure", "guess", "dataset", "decisions", "parallax",
 ];
 
 export function countWords(blocks: Block[]): number {
@@ -199,6 +219,11 @@ export const BlockEditor = forwardRef<
   const [active, setActive] = useState(-1);
   const fileInput = useRef<HTMLInputElement>(null);
   const bodyLabel = useId();
+
+  /** A quote is a full-width band in a project, a plain quote in a post. */
+  const labelOf = (k: BlockKind) => (k === "quote" && captions ? "Quote section" : KIND_LABEL[k]);
+  const hintOf = (k: BlockKind) => (k === "quote" && captions ? "A dark band, one line said large" : KIND_HINT[k]);
+  const band = (b: Block) => b.kind === "quote" && captions;
 
   /** What a newly typed block is: the author's own. */
   const mine: Pick<Block, "by"> = origins ? { by: "me" } : {};
@@ -379,7 +404,7 @@ export const BlockEditor = forwardRef<
   // list of the blocks on offer; Enter takes the first, a tap takes any.
   const slashQuery = (b: Block) => (b.kind === "paragraph" && /^\/[\p{L} ]{0,20}$/u.test(b.text) ? b.text.slice(1).trim().toLowerCase() : null);
   const slashHits = (q: string) =>
-    kinds.filter((k) => !q || KIND_LABEL[k].toLowerCase().includes(q) || k.includes(q));
+    kinds.filter((k) => !q || labelOf(k).toLowerCase().includes(q) || k.includes(q));
   const pick = (i: number, kind: BlockKind) => {
     wanted.current = typed(kind) ? { index: i, caret: 0 } : null;
     edit((b) => {
@@ -518,7 +543,7 @@ export const BlockEditor = forwardRef<
   const tool = "grid place-items-center shrink-0 w-11 h-11 sm:w-9 sm:h-9 rounded-md text-fg-body hover:text-fg hover:bg-bg-muted disabled:opacity-30";
   const keepCaret = (e: React.PointerEvent | React.MouseEvent) => e.preventDefault();
   const toolbar = ab && (
-    <div ref={bar} role="toolbar" aria-label={`Block ${a + 1}: ${KIND_LABEL[ab.kind]}`}
+    <div ref={bar} role="toolbar" aria-label={`Block ${a + 1}: ${labelOf(ab.kind)}`}
       className="flex items-center gap-0.5 overflow-x-auto py-1 [scrollbar-width:none]">
       <label className="sr-only" htmlFor={`kind-${bodyLabel}`}>Block type</label>
       <select
@@ -529,7 +554,7 @@ export const BlockEditor = forwardRef<
       >
         {(Object.keys(KIND_LABEL) as BlockKind[])
           .filter((k) => (k === "image" ? ab.kind === "image" : offered(k) || k === ab.kind))
-          .map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
+          .map((k) => <option key={k} value={k}>{labelOf(k)}</option>)}
       </select>
       {typed(ab.kind) && ab.kind !== "code" && ab.kind !== "table" && (
         ([["bold", "B", "Bold"], ["italic", "I", "Italic"], ["link", "↗", "Link"], ["note", "¹", "Footnote"]] as const).map(([how, glyph, name]) => (
@@ -542,6 +567,9 @@ export const BlockEditor = forwardRef<
       )}
       {!typed(ab.kind) && ab.kind !== "divider" && (
         <button type="button" onClick={() => setEditing(a)} className={`${tool} w-auto px-3 text-[14px] sm:text-[12px]`}>Edit</button>
+      )}
+      {band(ab) && (
+        <button type="button" onClick={() => setEditing(a)} className={`${tool} w-auto px-3 text-[14px] sm:text-[12px]`}>Style</button>
       )}
       <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-border" />
       <button type="button" onPointerDown={keepCaret} onMouseDown={keepCaret} onClick={() => insertAfter(a)}
@@ -587,8 +615,20 @@ export const BlockEditor = forwardRef<
             key={i}
             ref={(el) => { rows.current[i] = el; }}
             onFocusCapture={() => { lastFocus.current = i; setActive(i); }}
-            className={`relative scroll-mt-24 ${ROW_SPACE[block.kind] ?? "py-3"} first:pt-0`}
+            className={`group/row relative isolate scroll-mt-28 ${ROW_SPACE[block.kind] ?? "py-3"} first:pt-0 ${
+              typed(block.kind) && !band(block)
+                ? "before:content-[''] before:absolute before:-inset-x-3 before:inset-y-0.5 before:-z-10 before:rounded-md before:bg-bg-subtle before:opacity-0 before:transition-opacity before:duration-200 hover:before:opacity-100"
+                : ""
+            }`}
           >
+            {block.kind !== "divider" && (
+              <button type="button" onClick={() => insertAfter(i)} aria-label={`Add a block below block ${i + 1}`} title="Add a block below"
+                className={`absolute -left-11 top-[calc(50%-0.875rem)] z-10 hidden lg:grid place-items-center w-7 h-7 rounded-md text-fg-muted hover:text-fg hover:bg-bg-muted transition-opacity duration-200 focus-visible:opacity-100 ${
+                  i === active ? "opacity-100" : "opacity-0 group-hover/row:opacity-100"
+                }`}>
+                <Plus />
+              </button>
+            )}
             {origins && i === active && block.by !== "me" && holds(block) && (
               <Origin
                 block={block}
@@ -607,8 +647,21 @@ export const BlockEditor = forwardRef<
                   onOpen={() => { setActive(i); lastFocus.current = i; setEditing(i); }} />
               </div>
             ) : (
-              <div className="relative">
+              <div className={band(block) ? `relative rounded-xl px-5 py-10 sm:px-8 sm:py-12 text-center ${bandOf(block).box}` : "relative"}>
                 {origins && needsCheck(block) && <Unread top="top-[12px]" />}
+                {band(block) && i !== active && block.text.trim() && (
+                  // Not being written in: drawn as the page draws it, the
+                  // second sentence in the accent. A tap writes in it.
+                  <button type="button" onClick={() => areas.current[i]?.focus()} aria-hidden="true" tabIndex={-1}
+                    className={`block w-full font-medium tracking-[-0.035em] text-balance ${bandSize(block)} ${bandOf(block).text}`}>
+                    {bandLines(block) ? (
+                      <>
+                        <span className="block">{bandLines(block)![1]}</span>
+                        <span className={`block ${bandOf(block).accent}`}>{bandLines(block)![2]}</span>
+                      </>
+                    ) : block.text}
+                  </button>
+                )}
                 {block.kind === "bullet" && (
                   <span aria-hidden="true" className="absolute left-1.5 top-0 text-[17px] leading-[1.7] text-fg-muted">•</span>
                 )}
@@ -624,7 +677,8 @@ export const BlockEditor = forwardRef<
                   onChange={(e) => { onChange(i, e.target.value); grow(e.currentTarget); }}
                   onKeyDown={(e) => onKeyDown(i, e)}
                   placeholder={
-                    i === 0 && blocks.length === 1 ? placeholder
+                    band(block) ? "One line said large. A second sentence turns lime."
+                    : i === 0 && blocks.length === 1 ? placeholder
                     : PLACEHOLDER[block.kind]
                       ?? (block.kind === "paragraph" && (i === active || i === blocks.length - 1)
                         ? (kinds.length > 9 ? "Type / for a chart, a number, a photo…" : "Keep writing")
@@ -633,9 +687,19 @@ export const BlockEditor = forwardRef<
                   }
                   spellCheck={block.kind !== "table" && block.kind !== "code"}
                   aria-expanded={slashQuery(block) !== null ? true : undefined}
-                  aria-label={`${KIND_LABEL[block.kind]} block ${i + 1}`}
-                  className={`block w-full bg-transparent border-0 rounded-none p-0 resize-none overflow-hidden focus:outline-none placeholder:text-fg-muted/70 ${KIND_CLASS[block.kind]}`}
+                  aria-label={`${labelOf(block.kind)} block ${i + 1}`}
+                  className={`block w-full bg-transparent border-0 rounded-none p-0 resize-none overflow-hidden focus:outline-none ${
+                    band(block)
+                      ? `text-center font-medium tracking-[-0.035em] ${bandSize(block)} ${bandOf(block).text} ${i !== active && block.text.trim() ? "absolute inset-0 opacity-0" : ""}`
+                      : `placeholder:text-fg-muted/70 ${KIND_CLASS[block.kind]}`
+                  }`}
                 />
+                {band(block) && block.caption && (
+                  <p className={`mt-6 font-mono text-[12px] tracking-[0.04em] ${bandOf(block).by}`}>{block.caption}</p>
+                )}
+                {band(block) && i === active && (
+                  <p className={`mt-4 text-[12px] ${bandOf(block).by}`}>Edge to edge on the page. Style sets the colour and who said it.</p>
+                )}
                 {i === active && block.kind === "table" && (
                   <p className={`${hintClass} mt-1`}>One row per line, cells split by <span className="font-mono">|</span>. The first line is the header. Enter twice at the end to leave the table.</p>
                 )}
@@ -657,8 +721,8 @@ export const BlockEditor = forwardRef<
                       <li key={k} role="option" aria-selected={n === 0}>
                         <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(i, k)}
                           className={`w-full min-h-11 px-3 py-2 text-left flex items-baseline gap-3 hover:bg-bg-muted ${n === 0 ? "bg-bg-subtle" : ""}`}>
-                          <span className="text-[15px] sm:text-[13px] text-fg">{KIND_LABEL[k]}</span>
-                          {KIND_HINT[k] && <span className="text-[12px] sm:text-[11px] text-fg-muted">{KIND_HINT[k]}</span>}
+                          <span className="text-[15px] sm:text-[13px] text-fg">{labelOf(k)}</span>
+                          {hintOf(k) && <span className="text-[12px] sm:text-[11px] text-fg-muted">{hintOf(k)}</span>}
                         </button>
                       </li>
                     ))}
@@ -700,10 +764,14 @@ export const BlockEditor = forwardRef<
       {placedToolbar}
 
       <Sheet open={editing !== null && Boolean(editBlock)} onClose={() => setEditing(null)}
-        title={editBlock ? KIND_LABEL[editBlock.kind] : ""}>
+        title={editBlock ? labelOf(editBlock.kind) : ""}>
         {editBlock && editing !== null && (
           <div className="space-y-4">
-            {editBlock.kind === "image" ? (
+            {editBlock.kind === "quote" ? (
+              <QuoteFields block={editBlock} write={(p) => write(editing, p)} patch={(p) => patch(editing, p)} />
+            ) : editBlock.kind === "parallax" ? (
+              <CardFields block={editBlock} write={(p) => write(editing, p)} patch={(p) => patch(editing, p)} />
+            ) : editBlock.kind === "image" ? (
               <ImageFields block={editBlock} captions={captions} write={(p) => write(editing, p)} patch={(p) => patch(editing, p)} />
             ) : editBlock.kind === "embed" ? (
               <div className="space-y-3">
@@ -842,6 +910,19 @@ function ComponentPreview({
         )}
       </>
     );
+  } else if (block.kind === "parallax") {
+    body = block.url ? (
+      <>
+        <ParallaxCard block={block} compact still />
+        {!block.card?.credit && <span className="mt-1 block text-[12px] text-fg-muted">No credit yet: it stays off the page until it has one</span>}
+      </>
+    ) : (
+      <span className="block px-3 py-6">
+        <span className={kicker}>Parallax card</span>
+        <span className="mt-1 block text-[16px] leading-[1.45] text-fg">Pick a free archive photo</span>
+        <span className="mt-1 block text-[13px] text-fg-muted">Public domain and openly licensed, credited for you</span>
+      </span>
+    );
   } else {
     // embed
     body = (
@@ -853,7 +934,7 @@ function ComponentPreview({
     );
   }
   return (
-    <button type="button" onClick={onOpen} className={`${frame} ${block.kind === "image" ? "p-0" : "px-3 py-3 -mx-3 w-[calc(100%+1.5rem)]"}`}>
+    <button type="button" onClick={onOpen} className={`${frame} ${block.kind === "image" || block.kind === "parallax" ? "p-0" : "px-3 py-3 -mx-3 w-[calc(100%+1.5rem)]"}`}>
       {body}
     </button>
   );
@@ -923,6 +1004,61 @@ function ImageFields({
             inputMode="url" placeholder="https://github.com/…" className={`${inputClass} font-mono`} />
         </Field>
       )}
+    </div>
+  );
+}
+
+/** A quote section's style: the band's colour, the accent line, the size and
+ *  an optional line saying who said it. */
+function QuoteFields({
+  block,
+  write,
+  patch,
+}: {
+  block: Block;
+  write: (p: Partial<Block>) => void;
+  patch: (p: Partial<Block>) => void;
+}) {
+  const b: QuoteBand = block.band ?? {};
+  const set = (p: Partial<QuoteBand>) => {
+    const next: QuoteBand = { ...b, ...p };
+    // Defaults are left out, so a plain band saves as it always has.
+    if (next.tone === "night") delete next.tone;
+    if (next.split === "sentence") delete next.split;
+    if (next.size === "l") delete next.size;
+    patch({ band: Object.keys(next).length ? next : undefined });
+  };
+  const chip = (on: boolean) =>
+    `h-9 sm:h-8 px-3 rounded-full border text-[13px] sm:text-[12px] transition-colors duration-200 ${on ? "border-fg bg-fg text-bg" : "border-border text-fg-body hover:border-border-strong hover:text-fg"}`;
+  const TONE_LABEL = { night: "Night", paper: "Paper", lime: "Lime", sky: "Deep blue" } as const;
+  const t = bandOf(block);
+  const lines = bandLines(block);
+  return (
+    <div className="space-y-4">
+      <div className={`rounded-xl px-5 py-8 text-center ${t.box}`}>
+        <p className={`font-medium tracking-[-0.035em] text-balance ${bandSize(block)} ${t.text}`}>
+          {lines ? (<><span className="block">{lines[1]}</span><span className={`block ${t.accent}`}>{lines[2]}</span></>) : block.text || "Write the line in the page"}
+        </p>
+        {block.caption && <p className={`mt-5 font-mono text-[12px] ${t.by}`}>{block.caption}</p>}
+      </div>
+      <div role="group" aria-label="Colour" className="flex flex-wrap gap-1.5">
+        {BAND_TONES.map((tone) => (
+          <button key={tone} type="button" aria-pressed={(b.tone ?? "night") === tone} onClick={() => set({ tone })} className={chip((b.tone ?? "night") === tone)}>
+            {TONE_LABEL[tone]}
+          </button>
+        ))}
+      </div>
+      <div role="group" aria-label="Lines" className="flex flex-wrap gap-1.5">
+        <button type="button" aria-pressed={b.split !== "none"} onClick={() => set({ split: "sentence" })} className={chip(b.split !== "none")}>Second sentence in colour</button>
+        <button type="button" aria-pressed={b.split === "none"} onClick={() => set({ split: "none" })} className={chip(b.split === "none")}>One colour</button>
+      </div>
+      <div role="group" aria-label="Size" className="flex flex-wrap gap-1.5">
+        <button type="button" aria-pressed={b.size !== "m"} onClick={() => set({ size: "l" })} className={chip(b.size !== "m")}>Largest</button>
+        <button type="button" aria-pressed={b.size === "m"} onClick={() => set({ size: "m" })} className={chip(b.size === "m")}>A size down, for longer lines</button>
+      </div>
+      <Field label="Who said it" hint="Optional. A small line under the quote">
+        <input value={block.caption ?? ""} onChange={(e) => write({ caption: e.target.value || undefined })} placeholder="Byung-Chul Han, The Burnout Society" className={inputClass} />
+      </Field>
     </div>
   );
 }

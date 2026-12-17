@@ -25,6 +25,8 @@ import dynamic from "next/dynamic";
 import { chartSpec, guessOf, sureOf } from "@/app/lib/reading/blocks";
 import { ownedExtras } from "@/app/lib/reading/toBlocks";
 import { READING_WORDS } from "@/app/lib/reading/summary";
+import { ParallaxCard } from "@/app/components/reading/ParallaxCard";
+import type { QuoteBand } from "@/app/lib/writing";
 
 // Heavier interactive views are their own chunks, loaded only by the
 // studies that use them.
@@ -233,6 +235,9 @@ function Piece({ run, lang, extras, notes }: { run: Run; lang?: Lang; extras?: R
       return <Dataset block={block} lang={lang ?? "en"} />;
     case "decisions":
       return <Decisions text={block.text} lang={lang ?? "en"} />;
+    case "parallax":
+      // split() lifts every card out to the full width; never reached.
+      return null;
     case "heading":
       // Only reached for a heading inside the opening, which cannot happen —
       // split() makes every heading a section. Kept so the switch is total.
@@ -341,8 +346,9 @@ function ViewOf({ viz, lang }: { viz: Viz; lang: Lang }) {
  */
 export type Part =
   | { kind: "section"; title?: string; blocks: Block[] }
-  | { kind: "statement"; text: string }
-  | { kind: "gallery"; images: Block[] };
+  | { kind: "statement"; text: string; band?: QuoteBand; caption?: string }
+  | { kind: "gallery"; images: Block[] }
+  | { kind: "card"; block: Block };
 
 /**
  * The opening (no title), then one section per heading. A `> ` quote becomes
@@ -361,7 +367,8 @@ export function split(blocks: Block[]): Part[] {
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i];
     if (b.kind === "heading") { parts.push({ kind: "section", title: b.text, blocks: [] }); continue; }
-    if (b.kind === "quote") { parts.push({ kind: "statement", text: b.text }); continue; }
+    if (b.kind === "quote") { parts.push({ kind: "statement", text: b.text, band: b.band, caption: b.caption }); continue; }
+    if (b.kind === "parallax") { if (b.url && b.card?.credit) parts.push({ kind: "card", block: b }); continue; }
     if (b.kind === "image") {
       let j = i;
       while (j < blocks.length && blocks[j].kind === "image") j++;
@@ -377,25 +384,38 @@ export function split(blocks: Block[]): Part[] {
 }
 
 /**
- * One line said large, on the dark of the index stage. Two sentences split
- * across two lines, the second in the stage's accent — "Made by hand. / Made
- * to keep." One sentence stays one colour.
+ * One line said large, edge to edge (a quote section in the studio). Two
+ * sentences split across two lines, the second in the band's accent —
+ * "Made by hand. / Made to keep." One sentence stays one colour. The band's
+ * tone, the split and the size are set in the studio (QuoteBand).
  */
-function Statement({ text }: { text: string }) {
-  const m = text.match(/^(.+?[.!?])\s+(.+)$/);
+const TONES: Record<NonNullable<QuoteBand["tone"]>, { band: string; accent: string; by: string }> = {
+  night: { band: "bg-[#101418] text-white", accent: "text-[var(--stage-accent)]", by: "text-white/60" },
+  paper: { band: "bg-bg text-fg border-y border-border", accent: "text-fg-muted", by: "text-fg-muted" },
+  lime: { band: "bg-[#c8f169] text-[#101418]", accent: "text-[#101418]/55", by: "text-[#101418]/60" },
+  sky: { band: "bg-[#10283a] text-white", accent: "text-[#8fd0f0]", by: "text-white/60" },
+};
+
+function Statement({ text, band, caption }: { text: string; band?: QuoteBand; caption?: string }) {
+  const tone = TONES[band?.tone ?? "night"];
+  const m = band?.split === "none" ? null : text.match(/^([\s\S]+?[.!?])\s+([\s\S]+)$/);
+  const size = band?.size === "m"
+    ? "max-w-[24ch] text-[28px] sm:text-[42px] min-[66rem]:text-[56px] leading-[1.08]"
+    : "max-w-[18ch] text-[34px] sm:text-[56px] min-[66rem]:text-[80px] leading-[1.02]";
   return (
-    <section className="statement-band my-16 bg-[#101418] text-white">
+    <section className={`statement-band my-16 ${tone.band}`}>
       <div className="frame py-24 sm:py-32 text-center">
-        <p className="mx-auto max-w-[18ch] text-[34px] sm:text-[56px] min-[66rem]:text-[80px] font-medium tracking-[-0.045em] leading-[1.02] text-balance">
+        <p className={`mx-auto ${size} font-medium tracking-[-0.045em] text-balance`}>
           {m ? (
             <>
               <span className="block">{m[1]}</span>
-              <span className="block text-[var(--stage-accent)]">{m[2]}</span>
+              <span className={`block ${tone.accent}`}>{m[2]}</span>
             </>
           ) : (
             text
           )}
         </p>
+        {caption && <p className={`mt-8 font-mono text-[12px] tracking-[0.04em] ${tone.by}`}>{caption}</p>}
       </div>
     </section>
   );
@@ -449,7 +469,8 @@ export function ProjectBody({
   );
 
   function renderPart(part: Part, i: number) {
-    if (part.kind === "statement") return <Statement key={i} text={part.text} />;
+    if (part.kind === "statement") return <Statement key={i} text={part.text} band={part.band} caption={part.caption} />;
+    if (part.kind === "card") return <ParallaxCard key={i} block={part.block} lang={lang ?? extras?.lang ?? "en"} />;
     if (part.kind === "gallery") return <ProjectGallery key={i} images={part.images} />;
     const body = group(part.blocks).map((run, k) => <Piece key={k} run={run} lang={lang} extras={extras} notes={notes} />);
     if (!part.title) {

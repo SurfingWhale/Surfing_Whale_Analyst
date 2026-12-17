@@ -497,7 +497,9 @@ export function ProjectWriter() {
           />
         }
       >
-        <div className="mb-6 flex items-center gap-2">
+        {/* Stays under the bar while writing, so the language, the details
+            and the checks are one tap away at any point in a long study. */}
+        <div className="sticky top-12 z-20 -mx-6 px-6 lg:mx-0 lg:px-0 mb-4 py-2 flex items-center gap-2 bg-bg">
           <div role="tablist" aria-label="Language of the study" className="inline-flex rounded-lg border border-border p-0.5 gap-0.5">
             {(["en", "id"] as const).map((l) => (
               <button key={l} type="button" role="tab" aria-selected={editLang === l} onClick={() => setEditLang(l)}
@@ -569,7 +571,7 @@ export function ProjectWriter() {
             />
           </article>
           {wide && (
-            <aside aria-label="Before publish" className="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto pr-1">
+            <aside aria-label="Before publish" className="sticky top-[7.5rem] max-h-[calc(100dvh-8.5rem)] overflow-y-auto pr-1">
               {checks}
             </aside>
           )}

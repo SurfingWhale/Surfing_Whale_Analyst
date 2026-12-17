@@ -21,7 +21,7 @@ import s from "./Opener.module.css";
 const DIR = "/work/openers";
 
 /** Whether this device should get the moving version. */
-function canMove(): boolean {
+export function canMove(): boolean {
   if (typeof window === "undefined") return false;
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
@@ -31,7 +31,7 @@ function canMove(): boolean {
   return true;
 }
 
-function Shape({ kind, color }: { kind: OpenerScene["shape"]; color: string }) {
+export function Shape({ kind, color }: { kind: OpenerScene["shape"]; color: string }) {
   switch (kind) {
     case "sun":
       return (
@@ -73,7 +73,7 @@ function Shape({ kind, color }: { kind: OpenerScene["shape"]; color: string }) {
 }
 
 /** Where the shape sits: behind the clipping, a little off centre. */
-function shapeBox(side: OpenerScene["side"], kind: OpenerScene["shape"]): React.CSSProperties {
+export function shapeBox(side: OpenerScene["side"], kind: OpenerScene["shape"]): React.CSSProperties {
   const wide = kind === "stripe";
   const size = wide ? { width: "120%", height: "60%" } : kind === "arch" ? { width: "min(62%, 480px)", height: "82%" } : { width: "min(74vw, 520px)", aspectRatio: "1" };
   if (wide) return { ...size, left: "-10%", top: "22%" };
@@ -84,7 +84,7 @@ function shapeBox(side: OpenerScene["side"], kind: OpenerScene["shape"]): React.
 }
 
 /** The paper fades toward the clipping, so the photo reads on the far side. */
-function fadeFor(side: OpenerScene["side"], paper: string): string {
+export function fadeFor(side: OpenerScene["side"], paper: string): string {
   if (side === "left") return `linear-gradient(90deg, ${paper} 0%, ${paper}00 55%)`;
   if (side === "right") return `linear-gradient(270deg, ${paper} 0%, ${paper}00 55%)`;
   return `linear-gradient(0deg, ${paper}cc 0%, ${paper}00 45%)`;
