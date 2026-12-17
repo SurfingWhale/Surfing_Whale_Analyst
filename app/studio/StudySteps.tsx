@@ -222,7 +222,7 @@ function ReadCard({
   return (
     <div className={card}>
       <p className="text-[14px] sm:text-[13px] leading-[1.6] text-fg">
-        {waiting.length} block{waiting.length === 1 ? "" : "s"} still to read. They have a grey bar on the left in the study below.
+        {waiting.length} block{waiting.length === 1 ? "" : "s"} still to read. Each has a faint dot in the left margin of the text. Tap a block to read it.
       </p>
       <ul className="space-y-1 text-[13px] leading-[1.6] text-fg-body list-disc pl-5">
         {claude > 0 && <li>{claude} from Claude&apos;s draft</li>}

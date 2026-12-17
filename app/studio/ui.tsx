@@ -6,7 +6,7 @@
 // means the same thing wherever it appears: the thing this screen is for.
 "use client";
 
-import { useId, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 // ── rooms ──────────────────────────────────────────────────────────────────
 export type Room = "write" | "projects" | "copy" | "darkroom" | "photos" | "notes" | "access";
@@ -222,6 +222,7 @@ export function ActionBar({
   onPublish,
   onUnpublish,
   onPreview,
+  compact = false,
 }: {
   published: boolean;
   dirty: boolean;
@@ -237,14 +238,81 @@ export function ActionBar({
   /** Open the piece as a reader sees it, unsaved edits included, over the
    *  editor; closing it leaves you where you were (17 Dec 2026). */
   onPreview?: () => void;
+  /** One row on a phone (17 Dec 2026): the less-used actions (View live,
+   *  Unpublish) go into a "More" menu, so the bar is one line under the text. */
+  compact?: boolean;
 }) {
   const note = busy ? undefined : dirty ? "unsaved changes" : saved ? "saved" : undefined;
   // A success line goes stale the moment the piece changes again; an error
   // stays until the next attempt replaces it.
   const shown = message && (message.tone === "error" || !dirty) ? message : null;
 
+  if (compact) return (
+    <div className="sticky bottom-0 z-10 mt-8 -mx-6 px-6 lg:mx-0 lg:px-0 bg-bg border-t border-border pb-[max(env(safe-area-inset-bottom),8px)]">
+      {/* The writing toolbar of the block editor lands here (BlockEditor). */}
+      <div data-studio-toolbar="" />
+      <div aria-live="polite" aria-atomic="true">
+        {shown && (
+          <p className={`pt-2 text-[13px] leading-[1.6] ${shown.tone === "error" ? "text-fg font-medium" : "text-fg-body"}`}>
+            {shown.text}
+          </p>
+        )}
+      </div>
+      <div className="flex items-center gap-x-3 pt-2">
+        <span className="inline-flex items-center gap-1.5 min-w-0 text-[12px] leading-[1.5] text-fg-body">
+          <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${published ? "bg-[var(--accent-soft)] ring-1 ring-[var(--sel-fg)]/30" : "border border-fg-muted"}`} />
+          <span className="truncate">{published ? "Live" : "Draft"}{note ? ` · ${note === "unsaved changes" ? "not saved" : note}` : ""}</span>
+        </span>
+        {onPreview && (
+          <button type="button" onClick={onPreview}
+            className="min-h-10 shrink-0 text-[13px] font-medium text-fg underline decoration-border-strong underline-offset-[3px]">
+            Preview
+          </button>
+        )}
+        <span className="ml-auto flex items-center gap-1.5 shrink-0">
+          <details className="relative">
+            <summary aria-label="More actions"
+              className="grid place-items-center w-10 h-10 cursor-pointer list-none rounded-md text-fg-muted hover:text-fg hover:bg-bg-muted [&::-webkit-details-marker]:hidden">
+              <span aria-hidden="true" className="text-[18px] leading-none">⋯</span>
+            </summary>
+            <div className="absolute bottom-12 right-0 z-20 w-48 rounded-lg border border-border bg-bg p-1 shadow-lg">
+              {published && live && (
+                <a href={live} target="_blank" rel="noopener"
+                  className="flex min-h-11 items-center rounded-md px-3 text-[14px] sm:text-[13px] text-fg hover:bg-bg-muted">
+                  View live <span aria-hidden="true">&nbsp;↗</span><span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+              {published ? (
+                <button type="button" onClick={onUnpublish} disabled={busy !== null}
+                  className="flex w-full min-h-11 items-center rounded-md px-3 text-left text-[14px] sm:text-[13px] text-fg hover:bg-bg-muted disabled:opacity-40">
+                  {busy === "unpublish" ? BUSY_LABEL.unpublish : "Unpublish"}
+                </button>
+              ) : (
+                <button type="button" onClick={onDraft} disabled={busy !== null}
+                  className="flex w-full min-h-11 items-center rounded-md px-3 text-left text-[14px] sm:text-[13px] text-fg hover:bg-bg-muted disabled:opacity-40">
+                  {busy === "draft" ? BUSY_LABEL.draft : "Save as draft"}
+                </button>
+              )}
+            </div>
+          </details>
+          {!published && (
+            <span className="hidden sm:inline">
+              <Button variant="secondary" onClick={onDraft} disabled={busy !== null}>
+                {busy === "draft" ? BUSY_LABEL.draft : "Save draft"}
+              </Button>
+            </span>
+          )}
+          <Button variant="primary" onClick={onPublish} disabled={busy !== null}>
+            {busy === "publish" || busy === "update" ? BUSY_LABEL[busy] : published ? "Update" : "Publish"}
+          </Button>
+        </span>
+      </div>
+    </div>
+  );
+
   return (
     <div className="sticky bottom-0 z-10 mt-8 -mx-6 px-6 lg:mx-0 lg:px-0 bg-bg border-t border-border pt-3 pb-[max(env(safe-area-inset-bottom),12px)]">
+      <div data-studio-toolbar="" />
       <div aria-live="polite" aria-atomic="true">
         {shown && (
           <p
@@ -565,6 +633,70 @@ export function TwoPane({ label, list, children }: { label: string; list: ReactN
         {list}
       </nav>
       <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+// ── sheets ─────────────────────────────────────────────────────────────────
+/**
+ * A panel over the page: from the bottom on a phone, from the right on a
+ * wider screen (17 Dec 2026). The writing page keeps only the text; the
+ * study's details and its checks open here, one tap away, and closing puts
+ * you back where you were. Escape and the backdrop close it.
+ */
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+  wide = false,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  wide?: boolean;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+  const heading = useId();
+  useEffect(() => {
+    if (!open) return;
+    const back = document.activeElement as HTMLElement | null;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", key);
+    const html = document.documentElement;
+    const was = html.style.overflow;
+    html.style.overflow = "hidden";
+    requestAnimationFrame(() => panel.current?.focus({ preventScroll: true }));
+    return () => {
+      window.removeEventListener("keydown", key);
+      html.style.overflow = was;
+      back?.focus?.({ preventScroll: true });
+    };
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-[70] flex items-end sm:items-stretch sm:justify-end">
+      <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-black/40" />
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={heading}
+        tabIndex={-1}
+        className={`relative w-full max-h-[88dvh] sm:max-h-none sm:h-full overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-none bg-bg shadow-xl focus:outline-none ${
+          wide ? "sm:max-w-[34rem]" : "sm:max-w-[28rem]"
+        }`}
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-bg px-5 py-2">
+          <h2 id={heading} className="text-[15px] font-medium text-fg">{title}</h2>
+          <button type="button" onClick={onClose}
+            className="min-h-11 px-3 -mr-3 rounded-md text-[14px] sm:text-[13px] text-fg hover:bg-bg-muted">
+            Done
+          </button>
+        </div>
+        <div className="px-5 pt-4 pb-[max(env(safe-area-inset-bottom),24px)]">{children}</div>
+      </div>
     </div>
   );
 }

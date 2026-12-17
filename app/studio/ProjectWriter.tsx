@@ -10,7 +10,7 @@
 // becomes a numbered section, as on the written-up pages.
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type TextareaHTMLAttributes } from "react";
 import { withIds, type Block } from "@/app/lib/writing";
 import type { MadeRow, ProjectMeta, Sheet, Track } from "@/app/lib/projects";
 import { AssetPicker } from "./AssetPicker";
@@ -22,6 +22,7 @@ import {
   ItemList,
   Plus,
   RoomHeader,
+  Sheet as Panel,
   TwoPane,
   hintClass,
   inputClass,
@@ -102,8 +103,12 @@ export function ProjectWriter() {
   const [idBlocks, setIdBlocks] = useState<Block[]>(emptyBody);
   const [editLang, setEditLang] = useState<"en" | "id">("en");
   const idEditor = useRef<BlockEditorHandle>(null);
-  // The header card folds away once it is written (PRD E6).
-  const [headOpen, setHeadOpen] = useState(true);
+  // The writing page holds only the study (17 Dec 2026). Its details (facts,
+  // shelf, pictures…) and its checks (tension, guess, Claude, read) open in
+  // sheets; on a wide screen the checks sit beside the text instead.
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [checksOpen, setChecksOpen] = useState(false);
+  const wide = useWide();
   // Earlier versions of the open study (PRD M3).
   const [history, setHistory] = useState<Version[]>([]);
   // "See as reader" (PRD E3): a phone or a computer, or closed.
@@ -112,7 +117,7 @@ export function ProjectWriter() {
   const [step, setStep] = useState<StepKey>("tension");
 
   const editor = useRef<BlockEditorHandle>(null);
-  const titleInput = useRef<HTMLInputElement>(null);
+  const titleInput = useRef<HTMLTextAreaElement>(null);
 
   const dirty = snap(head, blocks, idHead, idBlocks, authoring) !== savedAs;
   const set = <K extends keyof Head>(k: K, v: Head[K]) => setHead((h) => ({ ...h, [k]: v }));
@@ -156,7 +161,8 @@ export function ProjectWriter() {
     setSlug(meta.slug ?? "");
     setPublished(meta.published);
     setHead(h);
-    setHeadOpen(!h.title.trim() || !h.claim.trim());
+    setDetailsOpen(false);
+    setChecksOpen(false);
     setHistory([]);
     setBlocks(b);
     setIdHead(idh);
@@ -238,15 +244,23 @@ export function ProjectWriter() {
     setMessage({ tone: "done", text: "That version is in the editor. Save or Update to keep it; the version it replaces is kept too." });
   };
 
-  /** Open one step card and bring it into view. */
+  /** Open one step card in the checks and bring it into view. */
   const showStep = (k: StepKey) => {
     setEditLang("en");
     setStep(k);
+    setChecksOpen(true);
     requestAnimationFrame(() => document.getElementById("study-steps")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
   const toBox = () => {
     setEditLang("en");
-    requestAnimationFrame(() => document.getElementById("what-data-showed")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    setChecksOpen(true);
+    setTimeout(() => document.getElementById("what-data-showed")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+  };
+  /** From the checks to one block of the study: the sheet closes first. */
+  const goBlock = (i: number) => {
+    setEditLang("en");
+    if (!wide) setChecksOpen(false);
+    setTimeout(() => editor.current?.focusBlock(i), 60);
   };
 
   const words = countWords(blocks);
@@ -425,6 +439,43 @@ export function ProjectWriter() {
   // While it is open, the preview follows the writing.
   useEffect(() => { if (preview) leaveForPreview(); }, [preview, leaveForPreview]);
 
+  const steps = stepsFor({ blocks, authoring, published, hasDraft: Boolean(rewrite), dirty });
+  /** Steps still open that matter for this study, for the button's count. */
+  const toDo = steps.filter((st) => !st.done && !st.optional && st.key !== "finish").length;
+  const checks = (
+          <div className="space-y-6">
+            <StudySteps
+              step={step}
+              setStep={setStep}
+              steps={steps}
+              blocks={blocks}
+              authoring={authoring}
+              setAuthoring={setAuthoring}
+              setNote={setNote}
+              published={published}
+              dirty={dirty}
+              rewrite={rewrite}
+              onInsert={insertClaude}
+              onUseHead={(k, v) => set(k, v)}
+              onUseAll={useAll}
+              onGo={goBlock}
+              onCheckAll={checkAll}
+              onBox={toBox}
+              onPreview={() => openPreview("phone")}
+            />
+            <BeforeLive
+              blocks={blocks}
+              authoring={authoring}
+              set={setNote}
+              live={published}
+              onGo={goBlock}
+              onCheckAll={checkAll}
+              onStep={showStep}
+            />
+            <Roles />
+          </div>
+        );
+
   const setMade = (i: number, p: Partial<MadeRow>) =>
     set("made", head.made.map((m, k) => (k === i ? { ...m, ...p } : m)));
 
@@ -446,13 +497,29 @@ export function ProjectWriter() {
           />
         }
       >
-        <div role="tablist" aria-label="Language of the study" className="mb-6 inline-flex rounded-lg border border-border p-1 gap-1">
-          {(["en", "id"] as const).map((l) => (
-            <button key={l} type="button" role="tab" aria-selected={editLang === l} onClick={() => setEditLang(l)}
-              className={`min-h-9 px-3 rounded-md text-[13px] transition-colors duration-200 ${editLang === l ? "bg-bg-muted text-fg font-medium" : "text-fg-muted hover:text-fg"}`}>
-              {l === "en" ? "English" : `Indonesia${idWritten(idHead, idBlocks) ? "" : " · empty"}`}
-            </button>
-          ))}
+        <div className="mb-6 flex items-center gap-2">
+          <div role="tablist" aria-label="Language of the study" className="inline-flex rounded-lg border border-border p-0.5 gap-0.5">
+            {(["en", "id"] as const).map((l) => (
+              <button key={l} type="button" role="tab" aria-selected={editLang === l} onClick={() => setEditLang(l)}
+                className={`min-h-9 px-2.5 rounded-md text-[13px] transition-colors duration-200 ${editLang === l ? "bg-bg-muted text-fg font-medium" : "text-fg-muted hover:text-fg"}`}>
+                {l === "en" ? "EN" : `ID${idWritten(idHead, idBlocks) ? "" : " · empty"}`}
+              </button>
+            ))}
+          </div>
+          {editLang === "en" && (
+            <span className="ml-auto flex items-center gap-1">
+              <button type="button" onClick={() => setDetailsOpen(true)}
+                className="min-h-10 px-3 rounded-md text-[13px] text-fg-body hover:text-fg hover:bg-bg-muted">
+                Details
+              </button>
+              {!wide && (
+                <button type="button" onClick={() => setChecksOpen(true)}
+                  className="min-h-10 px-3 rounded-full border border-border text-[13px] text-fg hover:border-border-strong">
+                  Before publish{toDo ? <span className="ml-1.5 tabular-nums text-fg-muted">· {toDo}</span> : <span aria-hidden="true" className="ml-1.5">✓</span>}
+                </button>
+              )}
+            </span>
+          )}
         </div>
 
         {editLang === "id" && (
@@ -472,49 +539,46 @@ export function ProjectWriter() {
         )}
 
         {editLang === "en" && (
-        <div className="space-y-4">
-          <StudySteps
-            step={step}
-            setStep={setStep}
-            steps={stepsFor({ blocks, authoring, published, hasDraft: Boolean(rewrite), dirty })}
-            blocks={blocks}
-            authoring={authoring}
-            setAuthoring={setAuthoring}
-            setNote={setNote}
-            published={published}
-            dirty={dirty}
-            rewrite={rewrite}
-            onInsert={insertClaude}
-            onUseHead={(k, v) => set(k, v)}
-            onUseAll={useAll}
-            onGo={(i) => editor.current?.focusBlock(i)}
-            onCheckAll={checkAll}
-            onBox={toBox}
-            onPreview={() => openPreview("phone")}
-          />
-          <Roles />
-          <details open={headOpen} onToggle={(e) => setHeadOpen(e.currentTarget.open)}
-            className="group rounded-lg border border-border open:pb-4">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden">
-              <span className="min-w-0">
-                <span className={labelClass}>Header card</span>
-                {!headOpen && (
-                  <span className="block truncate text-[14px] sm:text-[13px] text-fg">{head.title || "No title yet"}</span>
-                )}
-              </span>
-              <span className="text-[12px] text-fg-muted shrink-0">{headOpen ? "Fold" : "Open"}</span>
-            </summary>
-            <div className="space-y-4 px-4">
-          <Field label="Kicker" hint="The small line above the title — “Spatial analysis · Bintaro”">
-            <input value={head.kicker} onChange={(e) => set("kicker", e.target.value)} className={inputClass} />
-          </Field>
-          <Field label="Title" hint="A sentence that says what you found, not what you did">
-            <input ref={titleInput} value={head.title} onChange={(e) => set("title", e.target.value)}
-              className={`${inputClass} font-medium`} />
-          </Field>
-          <Field label="Claim" hint="The answer, in one or two sentences, before any of the working">
-            <textarea value={head.claim} onChange={(e) => set("claim", e.target.value)} rows={3} className={growTextareaClass} />
-          </Field>
+        <div className={wide ? "grid grid-cols-[minmax(0,1fr)_22rem] gap-10 items-start" : ""}>
+          <article className="min-w-0 max-w-[38rem]">
+            <input value={head.kicker} onChange={(e) => set("kicker", e.target.value)} aria-label="Kicker, the small line above the title"
+              placeholder="Kicker · Data · Dec 2026"
+              className="block w-full bg-transparent border-0 p-0 text-[16px] sm:text-[13px] leading-[1.6] tracking-normal text-fg-muted placeholder:text-fg-muted/60 focus:outline-none" />
+            <AutoText ref={titleInput} value={head.title} onChange={(e) => set("title", e.target.value)} aria-label="Title"
+              placeholder="Title: what you found, as a sentence"
+              className="mt-2 text-[28px] leading-[1.2] font-semibold tracking-[-0.025em] text-fg" />
+            <AutoText value={head.claim} onChange={(e) => set("claim", e.target.value)} aria-label="Claim"
+              placeholder="The claim: the answer in one or two sentences, before any of the working"
+              className="mt-3 text-[18px] leading-[1.55] tracking-normal text-fg-body" />
+            <hr className="my-7 border-0 border-t border-border" />
+            <BlockEditor
+              key={editorKey}
+              ref={editor}
+              blocks={blocks}
+              setBlocks={setBlocks}
+              kinds={PROJECT_KINDS}
+              captions
+              label="The study"
+              placeholder="Start with the question. Type # for a section, / for a chart or a number."
+              onSave={() => save(published)}
+              onBusyImage={setBusyImage}
+              origins
+            />
+          </article>
+          {wide && (
+            <aside aria-label="Before publish" className="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto pr-1">
+              {checks}
+            </aside>
+          )}
+        </div>
+        )}
+
+        <Panel open={editLang === "en" && checksOpen && !wide} onClose={() => setChecksOpen(false)} title="Before publish" wide>
+          {checks}
+        </Panel>
+
+        <Panel open={editLang === "en" && detailsOpen} onClose={() => setDetailsOpen(false)} title="Details" wide>
+          <div className="space-y-5">
           <Field label="Facts" hint="One per line — year, place, method. Shown as a row under the title">
             <textarea value={head.facts} onChange={(e) => set("facts", e.target.value)} rows={3}
               placeholder={"2026\nBintaro, 22 kelurahan\nPython · GeoPandas"} className={growTextareaClass} />
@@ -613,52 +677,25 @@ export function ProjectWriter() {
               <input type="date" value={head.date} onChange={(e) => set("date", e.target.value)} className={inputClass} />
             </Field>
           </div>
+
+            <div className="space-y-3 border-t border-border pt-5">
+              <p className={labelClass}>Tools</p>
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={() => { setDetailsOpen(false); openPreview("wide"); }}>Preview on a computer</Button>
+                {slug && <Button onClick={() => { setDetailsOpen(false); moveFromCode(); }}>Move code pieces into blocks</Button>}
+              </div>
+              <Interview onInsert={(list) => {
+                const at = editor.current?.insert(list.map((b) => ({ ...b })));
+                if (typeof at === "number") requestAnimationFrame(() => editor.current?.focusBlock(at));
+              }} />
+              <p className={hintClass}>
+                Every heading starts a numbered section. Keys, passwords and private repo links are refused on
+                publish, so keep them out of the study.
+              </p>
             </div>
-          </details>
-        </div>
-
-        )}
-
-        {editLang === "en" && (
-        <div className="mt-8">
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <Button onClick={() => openPreview("phone")}>See as reader · phone</Button>
-            <Button onClick={() => openPreview("wide")}>Computer</Button>
-            {slug && <Button onClick={moveFromCode}>Move code pieces into blocks</Button>}
-            <Interview onInsert={(list) => {
-              const at = editor.current?.insert(list.map((b) => ({ ...b })));
-              if (typeof at === "number") requestAnimationFrame(() => editor.current?.focusBlock(at));
-            }} />
+            <Versions history={history} blocks={blocks} onRestore={(v) => { restore(v); setDetailsOpen(false); }} />
           </div>
-          <BlockEditor
-            key={editorKey}
-            ref={editor}
-            blocks={blocks}
-            setBlocks={setBlocks}
-            kinds={PROJECT_KINDS}
-            captions
-            label="The study"
-            placeholder="Start with the question. Type ## for a numbered section."
-            onSave={() => save(published)}
-            onBusyImage={setBusyImage}
-            origins
-          />
-          <p className={`${hintClass} mt-3`}>
-            Every heading starts a numbered section. Keys, passwords and private repo links are refused on
-            publish — keep them out of the study.
-          </p>
-          <Versions history={history} blocks={blocks} onRestore={restore} />
-          <BeforeLive
-            blocks={blocks}
-            authoring={authoring}
-            set={setNote}
-            live={published}
-            onGo={(i) => editor.current?.focusBlock(i)}
-            onCheckAll={checkAll}
-            onStep={showStep}
-          />
-        </div>
-        )}
+        </Panel>
 
         {preview && (
           <div role="dialog" aria-modal="true" aria-label="See as reader"
@@ -691,8 +728,50 @@ export function ProjectWriter() {
           onPublish={() => save(true)}
           onUnpublish={() => save(false)}
           onPreview={() => openPreview("phone")}
+          compact
         />
       </TwoPane>
     </>
   );
+}
+
+/** A borderless text box that grows with its text: the title and the claim,
+ *  written in the page's own type rather than in form fields. */
+const AutoText = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function AutoText(
+  { className = "", value, ...rest },
+  ref,
+) {
+  const own = useRef<HTMLTextAreaElement | null>(null);
+  useLayoutEffect(() => {
+    const el = own.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+  return (
+    <textarea
+      {...rest}
+      value={value}
+      rows={1}
+      ref={(el) => {
+        own.current = el;
+        if (typeof ref === "function") ref(el);
+        else if (ref) ref.current = el;
+      }}
+      className={`block w-full bg-transparent border-0 p-0 resize-none overflow-hidden focus:outline-none placeholder:text-fg-muted/60 ${className}`}
+    />
+  );
+});
+
+/** True from 80rem, where the checks sit beside the text instead of in a sheet. */
+function useWide() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 80rem)");
+    const f = () => setWide(mq.matches);
+    f();
+    mq.addEventListener("change", f);
+    return () => mq.removeEventListener("change", f);
+  }, []);
+  return wide;
 }
