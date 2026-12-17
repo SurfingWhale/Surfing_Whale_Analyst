@@ -9,7 +9,7 @@
 
 import { DRAW_UNITS, drawPoints, drawProblems, type BlockDraw } from "@/app/lib/reading/drawBlock";
 import type { Unit } from "@/app/lib/reading/types";
-import { Button, Field, hintClass, inputClass } from "@/app/studio/ui";
+import { Button, Field, hintClass, inputClass, textareaClass } from "@/app/studio/ui";
 
 const EMPTY: BlockDraw = { question: "", data: "", until: 0, unit: "num0", label: "", explain: "" };
 
@@ -41,11 +41,11 @@ export function DrawGuessFields({ draw, onChange }: { draw?: BlockDraw; onChange
       <Field label="Question" hint="What to draw, and from when. Give the number that makes it a fair guess.">
         <textarea rows={2} value={draw.question} onChange={(e) => set({ question: e.target.value })}
           placeholder="Finishers grew four times over from 1980 to 2013. Did the average time get faster or slower? Draw it from 1990."
-          className={inputClass} />
+          className={textareaClass} />
       </Field>
       <Field label="The real numbers" hint="One point per line: year, then value, the same numbers the chart is drawn from. 12.507 and 12,507 both read as twelve thousand; 3,5 and 3.5 as three and a half.">
         <textarea rows={5} value={draw.data} onChange={(e) => set({ data: e.target.value })}
-          placeholder={"1980 226\n1985 231\n1990 238\n…"} className={`${inputClass} font-mono`} spellCheck={false} />
+          placeholder={"1980 226\n1985 231\n1990 238\n…"} className={`${textareaClass} font-mono`} spellCheck={false} />
       </Field>
       <p className={hintClass}>
         {pts.length ? `Read ${pts.length} points, ${pts[0][0]} to ${pts[pts.length - 1][0]}.` : "No points read yet."}
@@ -65,7 +65,7 @@ export function DrawGuessFields({ draw, onChange }: { draw?: BlockDraw; onChange
         <input value={draw.label} onChange={(e) => set({ label: e.target.value })} placeholder="Average finishing time" className={inputClass} />
       </Field>
       <Field label="After the reveal" hint="What the real line did, with its numbers. No lesson, just what happened.">
-        <textarea rows={2} value={draw.explain} onChange={(e) => set({ explain: e.target.value })} className={inputClass} />
+        <textarea rows={2} value={draw.explain} onChange={(e) => set({ explain: e.target.value })} className={textareaClass} />
       </Field>
       <div className="grid gap-2 sm:grid-cols-2">
         <Field label="Axis bottom (optional)" hint="Leave empty to fit the data.">

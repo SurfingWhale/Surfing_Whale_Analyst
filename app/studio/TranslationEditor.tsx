@@ -92,10 +92,10 @@ export function TranslationEditor({
           <textarea value={head.facts} onChange={(e) => set("facts", e.target.value)} rows={3} className={textareaClass} />
         </Field>
 
-        <fieldset className="space-y-2">
+        <fieldset className="min-w-0 space-y-2">
           <legend className={labelClass}>Made from</legend>
           {head.made.map((m, i) => (
-            <div key={i} className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)_auto] gap-2 items-center">
+            <div key={i} className="grid grid-cols-[minmax(0,5.5rem)_minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,8rem)_minmax(0,1fr)_auto] gap-2 items-center">
               <input aria-label={`Baris ${i + 1}, label`} value={m.label} onChange={(e) => setMade(i, { label: e.target.value })}
                 className={inputClass} />
               <div className="min-w-0">

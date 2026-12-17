@@ -48,7 +48,7 @@ const KIND_CLASS: Record<BlockKind, string> = {
   bullet: "text-[16px] sm:text-[13px] leading-[1.8] text-fg pl-5",
   number: "text-[16px] sm:text-[13px] leading-[1.8] text-fg pl-5",
   code: "font-mono text-[16px] sm:text-[11px] leading-[1.8] text-fg bg-bg-subtle rounded-md p-3",
-  table: "font-mono text-[16px] sm:text-[11px] leading-[1.9] text-fg bg-bg-subtle rounded-md p-3 whitespace-pre",
+  table: "font-mono text-[16px] sm:text-[11px] leading-[1.9] text-fg bg-bg-subtle rounded-md p-3 whitespace-pre-wrap sm:whitespace-pre",
   divider: "",
   image: "",
   embed: "",

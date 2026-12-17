@@ -33,7 +33,7 @@ import {
 import type { ProjectRewrite } from "@/app/lib/projectRewrites";
 import { Button, Field, hintClass, inputClass, labelClass, textareaClass } from "@/app/studio/ui";
 
-const panel = "rounded-lg border border-border p-4 space-y-4";
+const panel = "min-w-0 rounded-lg border border-border p-4 space-y-4";
 const preview = (b: Block) =>
   b.kind === "image" ? `Picture: ${b.caption || b.text || b.url}`
   : b.kind === "embed" ? `Live embed: ${b.caption || b.text}`
@@ -129,7 +129,7 @@ export function GuessFirst({
             aria-describedby="guess-count"
           />
           <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={lock} disabled={words < GUESS_MIN_WORDS}>
+            <Button onClick={lock} disabled={words < GUESS_MIN_WORDS} className="max-w-full !whitespace-normal !h-auto min-h-11 py-2">
               {hasDraft ? "Lock my guess and open Claude's version" : "Lock my guess"}
             </Button>
             <span id="guess-count" className={hintClass}>
