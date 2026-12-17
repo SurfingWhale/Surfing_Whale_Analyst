@@ -1,0 +1,42 @@
+# Surfing Whale data
+
+The code behind the charts on [surfing-whale.vercel.app](https://surfing-whale.vercel.app), my data analyst portfolio. Every chart on a study page was drawn by a script in this repository, so anyone can check how a number was made, run it again, or argue with it.
+
+## What is here
+
+| Folder | Studies | Notes |
+| --- | --- | --- |
+| `studies/catalog-five-studies` | Running shoe war, personal ledger (synthetic), weather and bikes, 100-mile ultra running, Olympic host advantage | Has its own README with the download steps |
+| `studies/five-life-studies` | Marathon, minimarket, commute, motorbikes, Korea births | Has its own README with the download steps |
+| `studies/deep-batch-1` to `deep-batch-3` | Longer rewrites of earlier studies | One `charts.py` per batch |
+| `studies/fifty-articles` | The studies written toward the 50-article goal | One `<topic>_charts.py` per study; a file without `_charts` prepares the data for it |
+| `studies/titanic` | Staying aboard the Titanic | `titanic.py` and `numbers*.py` compute, `charts*.py` draw |
+| `studies/achievement-society` | The achievement society and the cost beneath it | `ach-numbers.json` holds the figures typed in from the sources |
+| `studies/reading-data` | Figures for the reading features on the study pages | |
+
+Each study page on the site ends with "Method, sources and limits", which names the dataset, where it was downloaded and when. The scripts follow the same order.
+
+## How to run one
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install numpy pandas matplotlib
+cd studies/<folder>
+python3 <script>.py
+```
+
+- Scripts read raw data from `data/` and write PNGs to `out/` next to them. A few older ones still name a `/tmp/...` folder; their folder README says what to download there.
+- `style.py` in each folder holds the shared colours and the `save()` helper.
+- Some studies need more: the bike study also uses `pyarrow` and `statsmodels`.
+
+## Data
+
+Raw data is not committed. Most of it can be downloaded again from the source named on the study page, and some sources (Citi Bike, for example) do not allow redistribution. Small figures typed in by hand from a report are kept in the scripts or in a `.json` next to them, with the source named.
+
+## How these were made
+
+I chose the questions, checked the numbers and published the studies. Most of the scripts were written with Claude, an AI assistant from Anthropic, working from my questions and the public datasets. Each article on the site ends with a "How this article was made" box that says the same for its text.
+
+## License
+
+Code: MIT (see `LICENSE`). Data and figures belong to their original sources and keep those sources' terms.
