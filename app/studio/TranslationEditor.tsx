@@ -13,7 +13,7 @@
 import type { Block } from "@/app/lib/writing";
 import type { MadeRow } from "@/app/lib/projects";
 import { BlockEditor, PROJECT_KINDS, type BlockEditorHandle } from "./BlockEditor";
-import { Button, Field, Plus, hintClass, inputClass, labelClass, textareaClass } from "@/app/studio/ui";
+import { Button, Field, Plus, hintClass, inputClass, labelClass, growTextareaClass } from "@/app/studio/ui";
 import type { RefObject } from "react";
 import { HONEST_ROLE, oldRole, roleLang } from "@/app/lib/authoring";
 
@@ -86,10 +86,10 @@ export function TranslationEditor({
           <input value={head.title} onChange={(e) => set("title", e.target.value)} className={`${inputClass} font-medium`} />
         </Field>
         <Field label="Claim" hint="Jawabannya, satu atau dua kalimat">
-          <textarea value={head.claim} onChange={(e) => set("claim", e.target.value)} rows={3} className={textareaClass} />
+          <textarea value={head.claim} onChange={(e) => set("claim", e.target.value)} rows={3} className={growTextareaClass} />
         </Field>
         <Field label="Facts" hint="Satu per baris">
-          <textarea value={head.facts} onChange={(e) => set("facts", e.target.value)} rows={3} className={textareaClass} />
+          <textarea value={head.facts} onChange={(e) => set("facts", e.target.value)} rows={3} className={growTextareaClass} />
         </Field>
 
         <fieldset className="min-w-0 space-y-2">

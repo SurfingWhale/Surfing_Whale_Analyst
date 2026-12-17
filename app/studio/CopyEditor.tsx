@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { CopyField } from "@/app/lib/copy";
-import { Button, Field, RoomHeader, inputClass, textareaClass } from "./ui";
+import { Button, Field, RoomHeader, inputClass, growTextareaClass } from "./ui";
 
 export function CopyEditor() {
   const [fields, setFields] = useState<CopyField[] | null>(null);
@@ -89,7 +89,7 @@ export function CopyEditor() {
                           rows={Math.min(10, Math.max(3, Math.ceil(v.length / 70)))}
                           maxLength={f.max}
                           onChange={(e) => setValues((x) => ({ ...x, [f.key]: e.target.value }))}
-                          className={textareaClass}
+                          className={growTextareaClass}
                         />
                       ) : (
                         <input

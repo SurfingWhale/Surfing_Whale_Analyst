@@ -26,7 +26,7 @@ import {
   hintClass,
   inputClass,
   labelClass,
-  textareaClass,
+  growTextareaClass,
   type Busy,
   type Item,
   type Message,
@@ -405,11 +405,11 @@ export function ProjectWriter() {
               className={`${inputClass} font-medium`} />
           </Field>
           <Field label="Claim" hint="The answer, in one or two sentences, before any of the working">
-            <textarea value={head.claim} onChange={(e) => set("claim", e.target.value)} rows={3} className={textareaClass} />
+            <textarea value={head.claim} onChange={(e) => set("claim", e.target.value)} rows={3} className={growTextareaClass} />
           </Field>
           <Field label="Facts" hint="One per line — year, place, method. Shown as a row under the title">
             <textarea value={head.facts} onChange={(e) => set("facts", e.target.value)} rows={3}
-              placeholder={"2026\nBintaro, 22 kelurahan\nPython · GeoPandas"} className={textareaClass} />
+              placeholder={"2026\nBintaro, 22 kelurahan\nPython · GeoPandas"} className={growTextareaClass} />
           </Field>
 
           <fieldset className="min-w-0 space-y-2">

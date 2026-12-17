@@ -68,6 +68,9 @@ export const inputClass =
 export const textareaClass =
   "block w-full rounded-lg border border-border bg-bg px-3 py-3 text-[16px] sm:text-[13px] leading-[1.8] text-fg placeholder:text-fg-muted focus:border-fg transition-colors duration-200";
 
+/** A text box that grows with what is written (min three lines), so a phone never hides half an answer. */
+export const growTextareaClass = `${textareaClass} min-h-28 [field-sizing:content]`;
+
 /**
  * A label that stays above its field. A placeholder standing in for one
  * disappears on the first keystroke, and with it the only clue to what the

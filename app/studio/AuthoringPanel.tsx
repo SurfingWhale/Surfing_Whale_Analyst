@@ -31,7 +31,7 @@ import {
   type Authoring,
 } from "@/app/lib/authoring";
 import type { ProjectRewrite } from "@/app/lib/projectRewrites";
-import { Button, Field, hintClass, inputClass, labelClass, textareaClass } from "@/app/studio/ui";
+import { Button, Field, hintClass, inputClass, labelClass, growTextareaClass } from "@/app/studio/ui";
 
 const panel = "min-w-0 rounded-lg border border-border p-4 space-y-4";
 const preview = (b: Block) =>
@@ -39,9 +39,6 @@ const preview = (b: Block) =>
   : b.kind === "embed" ? `Live embed: ${b.caption || b.text}`
   : b.kind === "divider" ? "Divider"
   : b.text;
-
-/** Answer boxes grow with what is written, so a phone never hides half an answer. */
-const growClass = `${textareaClass} min-h-28 [field-sizing:content]`;
 
 /** Who does which part of a study. Open on a draft, a line on a live one. */
 export function Roles({ live }: { live: boolean }) {
@@ -128,7 +125,7 @@ export function GuessFirst({
             value={authoring.guess}
             onChange={(e) => setAuthoring((a) => ({ ...a, guess: e.target.value }))}
             rows={3}
-            className={growClass}
+            className={growTextareaClass}
             aria-describedby="guess-count"
           />
           <div className="flex flex-wrap items-center gap-3">
@@ -194,7 +191,7 @@ export function TensionFrame({
       </p>
       {FRAME.map((f) => (
         <Field key={f.key} label={f.label} hint={f.hint}>
-          <textarea value={authoring[f.key]} onChange={(e) => set(f.key, e.target.value)} rows={2} className={growClass} />
+          <textarea value={authoring[f.key]} onChange={(e) => set(f.key, e.target.value)} rows={2} className={growTextareaClass} />
         </Field>
       ))}
     </fieldset>
@@ -396,14 +393,14 @@ export function BeforeLive({
             </p>
           )}
           <Field label="What the data showed" hint="Next to your guess: what turned out true, what didn't, and where you were off">
-            <textarea value={authoring.found} onChange={(e) => set("found", e.target.value)} rows={3} className={growClass} />
+            <textarea value={authoring.found} onChange={(e) => set("found", e.target.value)} rows={3} className={growTextareaClass} />
           </Field>
         </div>
         <Field label="What I did" hint="In your words: the question, the checks, the choices you made">
-          <textarea value={authoring.did} onChange={(e) => set("did", e.target.value)} rows={2} className={growClass} />
+          <textarea value={authoring.did} onChange={(e) => set("did", e.target.value)} rows={2} className={growTextareaClass} />
         </Field>
         <Field label="What Claude helped with" hint="The calculations, the charts, a first draft, a translation">
-          <textarea value={authoring.claude} onChange={(e) => set("claude", e.target.value)} rows={2} className={growClass} />
+          <textarea value={authoring.claude} onChange={(e) => set("claude", e.target.value)} rows={2} className={growTextareaClass} />
         </Field>
         <Field label="Chart code on GitHub" hint="This study's folder on the surfing-whale-data branch, like studies/titanic. Empty: the box links to the whole branch">
           <input
