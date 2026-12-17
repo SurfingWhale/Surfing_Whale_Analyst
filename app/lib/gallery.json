@@ -5,6 +5,7 @@
   "hours-and-wellbeing.png",
   "hours-over-time.png",
   "hours-vs-productivity.png",
+  "how-many-games.png",
   "who-gets-a-medal.png"
  ],
  "adu-penalti": [
@@ -19,6 +20,12 @@
   "pembelanja-terbesar.png",
   "ramalan.png",
   "total.png"
+ ],
+ "bintang-resep": [
+  "corong.png",
+  "lima-bintang.png",
+  "resep-indonesia.png",
+  "sebaran.png"
  ],
  "bpjs-dompet": [
   "per-orang.png",
@@ -37,6 +44,12 @@
   "harga-upah.png",
   "menit-kerja.png"
  ],
+ "catur-perempuan": [
+  "federasi.png",
+  "jarak-teratas.png",
+  "median-umur.png",
+  "piramida.png"
+ ],
  "citibike-weather": [
   "casual-share-vs-rain.png",
   "rain-effect.png",
@@ -47,12 +60,20 @@
  "coffee": [
   "isochrone-tomoro.jpg"
  ],
+ "cokelat-pekat": [
+  "pahit-manis.png",
+  "produsen-sama.png",
+  "produsen.png",
+  "rapor.png"
+ ],
  "commute": [
+  "an-hour-a-day.png",
   "cities.png",
   "commute-time.png",
   "lifetime.png"
  ],
  "cost-of-waiting": [
+  "healthy-and-sick-years.png",
   "healthy-years-share.png",
   "house-years.png",
   "start-25-vs-35.png",
@@ -64,6 +85,12 @@
   "crime-location.jpg",
   "victim-ages.jpg"
  ],
+ "cuti-ayah": [
+  "bisa-dibagi.png",
+  "ibu-ayah.png",
+  "linimasa.png",
+  "tiga-garis.png"
+ ],
  "dalrs": [
   "app-dashboard.webp",
   "app-landing.webp",
@@ -71,16 +98,20 @@
   "app-reconciliation.webp"
  ],
  "electricity": [
+  "carbon-per-kwh.png",
   "coal-share-asean.png",
+  "kwh-per-person.png",
   "mix-2000-2024.png",
   "solar-wind-2024.png",
   "where-growth-came-from.png"
  ],
  "emissions": [
   "co2-per-gdp-asean.png",
+  "co2-per-person.png",
   "coal-co2.png",
   "fossil-vs-land-use.png",
-  "gdp-vs-co2-index.png"
+  "gdp-vs-co2-index.png",
+  "land-use-spikes.png"
  ],
  "everest": [
   "antrean.png",
@@ -93,6 +124,12 @@
   "penonton.png",
   "pole.png",
   "siklus-aturan.png"
+ ],
+ "film-game": [
+  "dua-era.png",
+  "kritikus-vs-penonton.png",
+  "kritikus.png",
+  "nilai-penonton.png"
  ],
  "finance": [
   "01-beranda.jpg",
@@ -109,11 +146,24 @@
   "a6.jpg",
   "a7.jpg"
  ],
+ "gizi-indonesia": [
+  "antarnegara.png",
+  "bersilang.png",
+  "perubahan.png",
+  "piring.png"
+ ],
  "hoki-bulan-lahir": [
   "bulan-lahir.png",
   "per-generasi.png",
   "per-negara.png",
   "setelah-lolos.png"
+ ],
+ "ielts-bicara": [
+  "ambang.png",
+  "bahasa-ibu.png",
+  "dengar-bicara.png",
+  "peringkat.png",
+  "profil.png"
  ],
  "kandang": [
   "hasil.png",
@@ -121,11 +171,44 @@
   "per-musim.png",
   "wasit.png"
  ],
+ "kata-peluang": [
+  "kamus-resmi.png",
+  "likely-probable.png",
+  "realistic-possibility.png",
+  "rentang.png",
+  "urutan.png"
+ ],
+ "kolesterol-baik": [
+  "irisan.png",
+  "penyebab.png",
+  "sebaran.png",
+  "senyum.png"
+ ],
  "korea-births": [
   "bok-levers.png",
   "hours-and-births.png",
+  "marriage-age-asia.png",
   "outside-marriage.png",
   "tfr.png"
+ ],
+ "kota-hijau": [
+  "dunia.png",
+  "lima-belas-kota.png",
+  "per-kota.png",
+  "per-orang.png"
+ ],
+ "lagu-hit-billboard": [
+  "durasi.png",
+  "fade-out.png",
+  "patahan.png",
+  "pembuka.png"
+ ],
+ "lagu-jadul": [
+  "1965.png",
+  "kuburan.png",
+  "nomor-satu.png",
+  "puncak-vs-tengah.png",
+  "semua-lagu.png"
  ],
  "ledger": [
   "budget-accuracy.png",
@@ -147,6 +230,7 @@
   "four-hour-wall.png",
   "london-ballot.png",
   "nyc-boom.png",
+  "races-and-runners.png",
   "who-runs-now.png"
  ],
  "medali-olimpiade": [
@@ -159,12 +243,26 @@
   "konbini-year.png",
   "people-per-store.png",
   "store-growth.png",
+  "urban-only.png",
   "where-we-buy.png"
  ],
  "motorbikes": [
   "bikes-vs-deaths.png",
   "counted-deaths.png",
+  "germany-crashes-deaths.png",
   "helmet-law.png"
+ ],
+ "nama-bayi": [
+  "makin-beragam.png",
+  "naik-turun.png",
+  "paling-naik.png",
+  "sebelum-puncak.png"
+ ],
+ "netflix-ekor-panjang": [
+  "kurva.png",
+  "potongan.png",
+  "rilisan-baru.png",
+  "seratus-tontonan.png"
  ],
  "olimpiade-tuan-rumah": [
   "athletes-vs-medals.png",
@@ -181,14 +279,29 @@
   "syarat-masuk.png",
   "tetangga.png"
  ],
+ "penonton-wsl": [
+  "kelompok.png",
+  "klub.png",
+  "per-laga.png",
+  "tren.png"
+ ],
  "power-plants": [
   "capacity-by-fuel.png",
-  "capacity-by-region.png"
+  "capacity-by-region.png",
+  "placed-by-name.png"
  ],
  "purchasing-power": [
   "asean-kept.png",
+  "envelopes-by-year.png",
   "inflation-yearly.png",
   "rp1-million-since-2000.png"
+ ],
+ "rumah-sakit": [
+  "beban-kepadatan.png",
+  "jarang-tapi-dekat.png",
+  "kota-indonesia.png",
+  "padat-dibagi.png",
+  "peta-bolong.png"
  ],
  "running-shoes": [
   "direct-share.png",
@@ -209,6 +322,18 @@
   "tabs.webp",
   "wa-choose.webp",
   "wa-result.webp"
+ ],
+ "servis-barang": [
+  "alasan-gagal.png",
+  "alasan-kategori.png",
+  "kategori.png",
+  "umur-barang.png"
+ ],
+ "sofa-ikea": [
+  "harga-dolar.png",
+  "hari-pendapatan.png",
+  "indeks-pendapatan.png",
+  "peringkat.png"
  ],
  "third-places": [
   "fore-path.png",
@@ -234,9 +359,16 @@
  ],
  "titanic-stayed": [
   "boat-fill-by-launch.png",
+  "family-size.png",
   "fill-by-window.png",
   "saved-by-class-sex.png",
   "seats-vs-people.png"
+ ],
+ "ufc-kejutan": [
+  "cara-menang.png",
+  "dua-periode.png",
+  "kalibrasi.png",
+  "per-seratus.png"
  ],
  "uji-rasa-kopi": [
   "asam-dan-suka.png",

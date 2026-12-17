@@ -22,7 +22,7 @@ export const EN_FIFTY_2: PreparedTranslation[] = [
     method: "Data · Paris 2024 medal table, GDP and population for 183 countries, Indonesia’s medal history 1988–2024, Poisson model, Python",
     facts: ["Public data study", "Olympics, 1988–2024", "Sports business and policy"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Paris 2024 medal table; 2023 GDP and population from the World Bank; Olympic medal history" },
       { label: "Tools", value: "Python, pandas, statsmodels, matplotlib" },
       { label: "Source", value: "Public data only. No client or private project data" },
@@ -102,7 +102,7 @@ export const EN_FIFTY_2: PreparedTranslation[] = [
     method: "Data · every Everest expedition 1980–2024 from the Himalayan Database, success rates, deaths and their causes, Python",
     facts: ["Public data study", "Everest, 1980–2024", "Adventure travel and risk"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "The Himalayan Database, expedition and member data, via TidyTuesday" },
       { label: "Tools", value: "Python, pandas, matplotlib" },
       { label: "Source", value: "Public data only. No client or private project data" },
@@ -177,7 +177,7 @@ export const EN_FIFTY_2: PreparedTranslation[] = [
     method: "Data · health spending by source of funds 2000–2023 from the WHO Global Health Expenditure Database, 10 Asian countries, Python",
     facts: ["Public data study", "Indonesia and Asia, 2000–2023", "Health insurance and family budgets"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "WHO Global Health Expenditure Database via ONE Data and TidyTuesday, World Bank population and GDP" },
       { label: "Tools", value: "Python, pandas, matplotlib" },
       { label: "Source", value: "Public data only. No client or private project data" },
@@ -250,7 +250,7 @@ export const EN_FIFTY_2: PreparedTranslation[] = [
     method: "Data · life expectancy in 155 countries 1960–2021 against income, and the 200 oldest people with verified ages, Python",
     facts: ["Public data study", "World, 1960–2021", "Wellness and longevity"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Our World in Data (UN World Population Prospects), Wikipedia list of the verified oldest people, World Bank" },
       { label: "Tools", value: "Python, pandas, statsmodels, matplotlib" },
       { label: "Source", value: "Public data only. No client or private project data" },
@@ -321,7 +321,7 @@ export const EN_FIFTY_2: PreparedTranslation[] = [
     method: "Data · 2,594 cafés in 87 countries from the Cappuccino Index, prices, barista wages, bootstrap and regression, Python",
     facts: ["Public data study", "87 countries, 2025", "Coffee, wages and prices"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Cappuccino Index from James Hoffmann’s viewer survey, via TidyTuesday" },
       { label: "Tools", value: "Python, pandas, statsmodels, matplotlib" },
       { label: "Source", value: "Public data only. No client or private project data" },

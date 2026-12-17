@@ -72,7 +72,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Public data study', 'Our World in Data energy', '2000–2024'],
     made: [
-      { label: 'Role', value: 'Question, analysis, charts and writing' },
+      { label: 'Role', value: 'Chosen, checked and published by me; calculations, charts and first draft made with Claude' },
       { label: 'Data', value: 'Our World in Data energy dataset (compiled from the Energy Institute and Ember), downloaded 12 December 2026' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -136,7 +136,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Public data study', 'WRI power plant database', 'Interactive map'],
     made: [
-      { label: 'Role', value: 'Cleaning, location checks, map, charts and writing' },
+      { label: 'Role', value: 'Chosen, checked and published by me; calculations, charts and first draft made with Claude' },
       { label: 'Data', value: 'WRI Global Power Plant Database v1.3.0 (2021), downloaded 12 December 2026' },
       { label: 'Tools', value: 'Python, pandas, matplotlib, a self-contained Leaflet map' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -186,7 +186,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Public data study', 'World Bank CPI', '2000–2025'],
     made: [
-      { label: 'Role', value: 'Question, calculation, charts and writing' },
+      { label: 'Role', value: 'Chosen, checked and published by me; calculations, charts and first draft made with Claude' },
       { label: 'Data', value: 'World Bank consumer price index (annual average), via the datahub.io cpi dataset on GitHub, downloaded 12 December 2026' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -243,7 +243,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Public data study', 'Our World in Data CO₂', '1990–2025'],
     made: [
-      { label: 'Role', value: 'Question, analysis, charts and writing' },
+      { label: 'Role', value: 'Chosen, checked and published by me; calculations, charts and first draft made with Claude' },
       { label: 'Data', value: 'Our World in Data CO₂ dataset (Global Carbon Budget emissions, Maddison Project GDP), downloaded 12 December 2026' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -298,7 +298,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Public data study', '1912 inquiry records', 'Behavioural reading'],
     made: [
-      { label: 'Role', value: 'Question, reading the records, charts and writing' },
+      { label: 'Role', value: 'Chosen, checked and published by me; calculations, charts and first draft made with Claude' },
       { label: 'Data', value: 'British Wreck Commissioner’s Inquiry report (1912): the boats, numbers saved, crew and passengers; modern estimates by Wormstedt and Fitch (2011)' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -374,7 +374,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Public data study', 'WHO, BPS, Bank Indonesia', 'Scenarios, not forecasts'],
     made: [
-      { label: 'Role', value: 'Question, calculation, charts and writing' },
+      { label: 'Role', value: 'Chosen, checked and published by me; calculations, charts and first draft made with Claude' },
       { label: 'Data', value: 'WHO Global Health Observatory (Indonesia, 2023); BPS wage and youth statistics; Bank Indonesia residential property price survey; reported subsidised-house price ceiling' },
       { label: 'Tools', value: 'Python, numpy, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -447,7 +447,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Public data study', 'Five public datasets', 'A hypothesis tested, not proven'],
     made: [
-      { label: 'Role', value: 'Question, framing, calculation, charts and writing' },
+      { label: 'Role', value: 'Chosen, checked and published by me; calculations, charts and first draft made with Claude' },
       { label: 'Data', value: 'Penn World Table 10.0 (hours and output per hour); Global Entrepreneurship Monitor (plans to start a business); World Happiness Report 2022; IHME Global Burden of Disease (mental disorders); 120 years of Olympic history, 1896–2016' },
       { label: 'Tools', value: 'Python, pandas, numpy, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -536,7 +536,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Public data study', 'BPS, a listed company’s prospectus, US survival data', 'Payback figures are a labelled model'],
     made: [
-      { label: 'Role', value: 'Question, data gathering, calculation, charts, calculator and writing' },
+      { label: 'Role', value: 'Chosen, checked and published by me; calculations, charts and first draft made with Claude' },
       { label: 'Data', value: 'BPS Statistik Penyediaan Makanan dan Minuman 2023 and 2024; BPS regional GDP (food and drink services, 2025) and mid-2025 population; PT Fore Kopi Indonesia abridged prospectus (March 2025); US Bureau of Labor Statistics, Business Employment Dynamics; TOFFIN, GapMaps and Growell industry counts as reported in the press' },
       { label: 'Tools', value: 'Python, numpy, matplotlib; the calculator is plain HTML and JavaScript' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -657,7 +657,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Public data study', 'Marathon results, 1976–2013', 'Sports business and behaviour'],
     made: [
-      { label: 'Role', value: 'Question, calculation, charts and writing' },
+      { label: 'Role', value: 'Chosen, checked and published by me; calculations, charts and first draft made with Claude' },
       { label: 'Data', value: 'Marathon results collected by Allen, Dechow, Pope and Wu (Management Science, 2017), shared as the data4marathons package; London Marathon ballot figures as published by the organisers and reported by AFP' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -733,7 +733,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Public data study', 'Indonesia, Japan, Korea, Taiwan, Thailand', 'Retail and everyday habits'],
     made: [
-      { label: 'Role', value: 'Question, calculation, charts and writing' },
+      { label: 'Role', value: 'Chosen, checked and published by me; calculations, charts and first draft made with Claude' },
       { label: 'Data', value: 'Store counts reported by Bisnis.com and Databoks/Katadata; Japan Franchise Association monthly statistics; Korea’s ministry figures as reported by Asia Economy; Taiwan’s economy ministry via Focus Taiwan; CP ALL via Kaohoon; World Bank population; a Snapcart shopper survey via Databoks' },
       { label: 'Tools', value: 'Python, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -798,7 +798,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Public data study', 'BPS, TomTom', 'Scenarios, not forecasts'],
     made: [
-      { label: 'Role', value: 'Question, calculation, charts and writing' },
+      { label: 'Role', value: 'Chosen, checked and published by me; calculations, charts and first draft made with Claude' },
       { label: 'Data', value: 'BPS Jabodetabek Commuter Survey 2023, as reported by Tirto, Katadata and GoodStats; TomTom Traffic Index 2025 city pages; Kahneman and colleagues (Science, 2004); Stutzer and Frey (2008)' },
       { label: 'Tools', value: 'Python, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -861,7 +861,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Public data study', 'WHO road safety data, 2021', 'Correlation is not cause'],
     made: [
-      { label: 'Role', value: 'Question, calculation, charts and writing' },
+      { label: 'Role', value: 'Chosen, checked and published by me; calculations, charts and first draft made with Claude' },
       { label: 'Data', value: 'WHO Global Status Report on Road Safety 2023, country profiles for Indonesia, Viet Nam, Thailand, the Philippines, Malaysia and Japan (data for 2021); Passmore and colleagues, Bulletin of the World Health Organization, 2010' },
       { label: 'Tools', value: 'Python, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -924,7 +924,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Public data study', 'Statistics Korea, PWT, OECD, Bank of Korea', 'A trend, not a single cause'],
     made: [
-      { label: 'Role', value: 'Question, calculation, charts and writing' },
+      { label: 'Role', value: 'Chosen, checked and published by me; calculations, charts and first draft made with Claude' },
       { label: 'Data', value: 'Statistics Korea, via its index.go.kr indicators and reporting in the Korea Herald and Korea Times; Penn World Table 10.0 hours per worker; OECD Family Database births outside marriage, via Our World in Data; Bank of Korea report on ultra-low fertility (2023), as reported by Asia Economy' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -994,7 +994,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Laporan keuangan tiga perusahaan', 'Tahun fiskal 2019–2026'],
     made: [
-      { label: 'Peran', value: 'Pertanyaan, pengumpulan angka, analisis rasio, grafik, dan tulisan' },
+      { label: 'Peran', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Rilis hasil tahunan Nike dan Deckers Brands yang dilampirkan di formulir 8-K (SEC EDGAR), rilis hasil tahunan On Holding, diakses 12 Desember 2026' },
       { label: 'Alat', value: 'Python, matplotlib, spreadsheet untuk rekonsiliasi' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -1092,7 +1092,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data sintetis', 'Satu persona rekaan, 24 bulan', '2.332 entri jurnal, SQL'],
     made: [
-      { label: 'Peran', value: 'Desain skema, pembangkit data, query SQL, grafik, dan tulisan' },
+      { label: 'Peran', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Buku besar sintetis yang saya bangkitkan sendiri dengan asumsi tertulis. Tidak ada data keuangan orang sungguhan' },
       { label: 'Alat', value: 'SQLite, SQL, Python, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -1207,7 +1207,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['44,3 juta perjalanan, 2024', '5.730 jam dimodelkan', '1.474 stasiun'],
     made: [
-      { label: 'Peran', value: 'Pengolahan data, model statistik, grafik, dan tulisan' },
+      { label: 'Peran', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Data perjalanan publik Citi Bike dan data cuaca publik NOAA. Studi ini tidak berafiliasi dengan Citi Bike maupun NOAA' },
       { label: 'Alat', value: 'Python, pandas, statsmodels, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -1293,7 +1293,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['1.107 lomba 100 mil', '111.865 finisher', '2012 sampai 2021'],
     made: [
-      { label: 'Peran', value: 'Pengolahan data, analisis, grafik, dan tulisan' },
+      { label: 'Peran', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Hasil lomba publik ITRA yang dihimpun Benjamin Nowak dan diterbitkan TidyTuesday' },
       { label: 'Alat', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -1376,7 +1376,7 @@ export const PROJECT_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['16 tuan rumah Olimpiade', '1948 sampai 2016', 'Asian Games 2018'],
     made: [
-      { label: 'Peran', value: 'Pengolahan data, analisis, grafik, dan tulisan' },
+      { label: 'Peran', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Hasil Olimpiade dari sports-reference.com lewat Kaggle dan TidyTuesday, serta tabel medali Wikipedia' },
       { label: 'Alat', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. No client or private project data' },
@@ -1705,7 +1705,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Sepak bola internasional, 2015–2026', 'Bisnis olahraga dan perilaku'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Hasil pertandingan internasional (martj42/international_results); porsi pemain naturalisasi dari Databoks; jalur kualifikasi dan pelatih dari Wikipedia' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -1794,7 +1794,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Adu penalti internasional, 1967–2026', 'Olahraga dan psikologi tekanan'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Daftar adu penalti dan hasil pertandingan internasional (martj42/international_results); dua studi ekonomi tahun 2010 sebagai pembanding' },
       { label: 'Tools', value: 'Python, pandas, SciPy, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -1872,7 +1872,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Lima liga terbesar Eropa, 2014–2025', 'Olahraga dan perilaku penonton'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Hasil liga utama Inggris, Jerman, Spanyol, Italia dan Prancis (openfootball, domain publik); angka kartu kuning dari dua studi ilmiah' },
       { label: 'Tools', value: 'Python, pandas, SciPy, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -1949,7 +1949,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Liga Inggris, 2010–2023', 'Bisnis olahraga dan perilaku penggemar'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Biaya transfer per klub dari Transfermarkt (kompilasi ewenme/transfers); poin per musim dari openfootball' },
       { label: 'Tools', value: 'Python, pandas, statsmodels, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -2030,7 +2030,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Formula 1, 1950–2026', 'Bisnis olahraga dan perilaku penonton'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Hasil semua balapan dari f1db (CC BY 4.0); angka penonton dari rilis resmi Formula 1' },
       { label: 'Tools', value: 'Python, pandas, PyYAML, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -2109,7 +2109,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Olimpiade, 1988–2024', 'Bisnis olahraga dan kebijakan'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Tabel medali Paris 2024; PDB dan penduduk 2023 dari Bank Dunia; riwayat medali Olimpiade' },
       { label: 'Tools', value: 'Python, pandas, statsmodels, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -2189,7 +2189,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Everest, 1980–2024', 'Wisata petualangan dan risiko'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'The Himalayan Database, data ekspedisi dan anggota, lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -2264,7 +2264,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Indonesia dan Asia, 2000–2023', 'Jaminan kesehatan dan dompet keluarga'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'WHO Global Health Expenditure Database lewat ONE Data dan TidyTuesday, penduduk dan PDB Bank Dunia' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -2337,7 +2337,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Dunia, 1960–2021', 'Wellness dan umur panjang'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Our World in Data (UN World Population Prospects), Wikipedia daftar manusia tertua terverifikasi, Bank Dunia' },
       { label: 'Tools', value: 'Python, pandas, statsmodels, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -2408,7 +2408,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', '87 negara, 2025', 'Kopi, upah dan harga'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Cappuccino Index dari survei penonton James Hoffmann, lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, statsmodels, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -2488,7 +2488,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'London, 1981–2027', 'Tren lari dan kelangkaan'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'London Marathon Events lewat TidyTuesday, dan tabel per edisi di Wikipedia' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -2564,7 +2564,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', '191 negara, 2025', 'Perjalanan dan diplomasi'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Henley Passport Index lewat TidyTuesday, PDB dan penduduk Bank Dunia' },
       { label: 'Tools', value: 'Python, pandas, matplotlib, pycountry' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -2641,7 +2641,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Indonesia dan Asia Tenggara', 'Kesehatan anak'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'WHO lewat TidyTuesday, CDC MMWR, cakupan imunisasi dan angka kelahiran lewat Bank Dunia' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -2711,7 +2711,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Amerika Serikat', 'Selera dan kebiasaan'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Survei Great American Coffee Taste Test lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -2786,7 +2786,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Kanada dan lima negara lain', 'Bisnis olahraga'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'NHL API dan Statistics Canada lewat TidyTuesday, PLOS One' },
       { label: 'Tools', value: 'Python, pandas, matplotlib, scipy' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -2859,7 +2859,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Global', 'Hiburan dan kebiasaan'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Netflix What We Watched lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -2925,7 +2925,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Global dan Indonesia', 'Makanan dan tren wellness'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Flavors of Cacao lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, statsmodels, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -2995,7 +2995,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Global', 'Musik dan kebiasaan'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Billboard Hot 100 Number Ones Database lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -3065,7 +3065,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Inggris', 'Bisnis olahraga'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: "English Women's Football Database lewat TidyTuesday" },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -3132,7 +3132,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Indonesia dan dunia', 'Kota dan gaya hidup sehat'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'UN-Habitat Urban Indicators Database lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -3199,7 +3199,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Indonesia dan dunia', 'Pendidikan dan beasiswa'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'IELTS test statistics lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -3277,7 +3277,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Dunia', 'Bisnis olahraga'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Ultimate UFC Dataset lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -3348,7 +3348,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Dunia', 'Perilaku manusia'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Kuis CAPphrase karya Adam Kucharski lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -3426,7 +3426,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Dunia dan Indonesia', 'Olahraga dan perilaku'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Daftar rating FIDE lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -3500,7 +3500,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Dunia', 'Perilaku konsumen'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Repair Monitor lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -3569,7 +3569,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Inggris', 'Perilaku orang tua'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'ONS, NRS Skotlandia, lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -3645,7 +3645,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Dunia dan Indonesia', 'Perilaku konsumen'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Allrecipes lewat paket tastyR dan TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -3718,7 +3718,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Indonesia', 'Kesehatan dan gizi'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'FAO lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -3789,7 +3789,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Amerika Serikat', 'Kesehatan'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'NHANES dan NCHS lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, statsmodels, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -3868,7 +3868,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Global', 'Bisnis hiburan'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Wikipedia lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, statsmodels, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -3938,7 +3938,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Amerika Serikat', 'Musik dan perilaku'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Billboard Hot 100 dan Spotify lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -4016,7 +4016,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Global dan Asia Tenggara', 'Belanja dan gaya hidup'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'ikea.com lewat TidyTuesday, Bank Dunia' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -4088,7 +4088,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Global dan Indonesia', 'Kesehatan dan kota'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'GHS Urban Centre Database lewat TidyTuesday' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },
@@ -4173,7 +4173,7 @@ const FIFTY_DRAFTS: ProjectDraft[] = [
     link: '',
     facts: ['Studi data publik', 'Eropa dan Indonesia', 'Keluarga dan kebijakan'],
     made: [
-      { label: 'Role', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Role', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'EPLP Dataset lewat TidyTuesday, UU 4/2024' },
       { label: 'Tools', value: 'Python, pandas, matplotlib' },
       { label: 'Source', value: 'Public data only. Tidak ada data klien atau proyek pribadi' },

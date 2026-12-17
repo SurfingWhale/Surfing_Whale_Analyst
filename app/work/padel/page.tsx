@@ -21,6 +21,7 @@ import { KELURAHAN, TOTAL_COURTS, TOTAL_POP, perCapita } from "./kelurahan";
 import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { ShareRow } from "@/app/components/ShareRow";
+import { MadeBoxBoth } from "@/app/components/reading/MadeBox";
 import { ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
 import { Only } from "@/app/components/Lang";
 
@@ -616,6 +617,7 @@ export default function PadelPage() {
         </ReadSection>
         </Only>
 
+        <MadeBoxBoth kind="study" />
         <ShareRow url={`${SITE}/work/padel`} title={TITLE} />
       </article>
     </ReadPage>

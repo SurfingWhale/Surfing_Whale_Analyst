@@ -86,7 +86,7 @@ export function CaseHeader({
 
       <div className="border-t border-border mt-6 pt-6">
         <div className="flex items-start justify-between gap-6">
-          <p className="text-[13px] sm:text-[15px] min-[66rem]:text-[18px] leading-[1.9] min-[66rem]:leading-[1.65] text-fg max-w-[52ch]">{claim}</p>
+          <p className="text-[17px] min-[66rem]:text-[19px] leading-[1.6] text-fg max-w-[52ch]">{claim}</p>
 
           <button
             type="button"

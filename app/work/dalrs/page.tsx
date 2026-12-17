@@ -24,6 +24,7 @@ import { CaseHeader } from "@/app/components/CaseHeader";
 import { ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
 import { DalrsReelPlayer } from "@/app/components/DalrsReelPlayer";
 import { ShareRow } from "@/app/components/ShareRow";
+import { MadeBoxBoth } from "@/app/components/reading/MadeBox";
 import { Only } from "@/app/components/Lang";
 import type { Lang } from "@/app/lib/ui-text";
 import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
@@ -781,6 +782,7 @@ export default function DalrsPage() {
           <Body l="id" />
         </Only>
 
+        <MadeBoxBoth kind="app" />
         <ShareRow url={`${SITE}/work/dalrs`} title={TITLE} />
       </article>
     </ReadPage>

@@ -1173,35 +1173,34 @@ html.intro-out .sw-intro-wave {
    this, each page was a 680px column in the middle of the window with 13px
    type — a phone page left on a desk. */
 .read-prose {
-  font-size: 13px;
-  line-height: 2;
+  /* PRD L1 (17 Dec 2026): 17px on a phone with room between lines. It was
+     13px at a line height of 2, which read as small type spread thin —
+     "cramped" was the word readers used. */
+  font-size: 17px;
+  line-height: 1.7;
   color: var(--fg-body);
-}
-
-/* The brand book puts running copy at 15–17px; 13 was the phone's size
-   carried to every screen. */
-@media (min-width: 40rem) {
-  .read-prose {
-    font-size: 15px;
-    line-height: 1.9;
-  }
 }
 
 @media (min-width: 66rem) {
   .read-prose {
-    font-size: 16px;
-    line-height: 1.85;
+    font-size: 18px;
+    line-height: 1.7;
   }
 }
 
-/* A line of running text stops at about seventy characters however wide
-   the column gets; tables, bars and pictures keep the whole width. */
+/* A line of running text stops at about 65 characters however wide the
+   column gets; tables, bars and pictures keep the whole width. */
 .read-prose > :is(p, ul, ol, blockquote) {
-  max-width: 40rem;
+  max-width: 36rem;
+}
+
+/* Paragraphs get a real gap between them, not just the line height. */
+.read-prose > p + p {
+  margin-top: 1.1em;
 }
 
 .read-section {
-  padding-block: 2.5rem;
+  padding-block: 3rem;
   border-top: 1px solid var(--border);
 }
 
@@ -1225,31 +1224,36 @@ html.intro-out .sw-intro-wave {
 
 .read-title,
 .read-h1 {
-  font-size: 15px;
+  font-size: 20px;
   font-weight: 500;
   letter-spacing: -0.02em;
-  line-height: 1.6;
+  line-height: 1.35;
   color: var(--fg);
+}
+
+.read-h1 {
+  font-size: 26px;
+  line-height: 1.25;
 }
 
 /* A title has to stay above the text it heads. At 15px it was the same size
    as the body on a phone and would have been smaller than it from 40rem. */
 @media (min-width: 40rem) {
   .read-title {
-    font-size: 17px;
-    line-height: 1.5;
+    font-size: 21px;
+    line-height: 1.35;
   }
 
   .read-h1 {
-    font-size: 22px;
-    line-height: 1.35;
+    font-size: 28px;
+    line-height: 1.25;
   }
 }
 
 @media (min-width: 66rem) {
   .read-h1 {
-    font-size: 28px;
-    line-height: 1.25;
+    font-size: 32px;
+    line-height: 1.2;
   }
 }
 
@@ -2294,6 +2298,11 @@ font[style] { background-color: transparent !important; box-shadow: none !import
 .ic .ic-clouds { animation: ic-drift 28s ease-in-out infinite alternate; }
 .ic .ic-glint { animation: ic-glint 4s ease-in-out infinite; }
 .ic.ic-paused * { animation-play-state: paused !important; }
+/* PRD V2 (17 Dec 2026): the place is drawn still. Only the count pins keep
+   their entrance, because a pin appearing is a number arriving. */
+.ic.ic-still *:not(.ic-pin) { animation: none !important; }
+.ic.ic-still .ic-smoke { opacity: 0.55; transform: translate(4px, -10px) scale(1.3); }
+.ic.ic-still .ic-screen2, .ic.ic-still .ic-glint { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .ic * { animation: none !important; }
   .ic .ic-smoke { opacity: 0.55; transform: translate(4px, -10px) scale(1.3); }

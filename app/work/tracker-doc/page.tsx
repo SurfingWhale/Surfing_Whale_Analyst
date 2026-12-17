@@ -10,6 +10,7 @@ import Link from "next/link";
 import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { ShareRow } from "@/app/components/ShareRow";
+import { MadeBoxBoth } from "@/app/components/reading/MadeBox";
 import { prose, ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
 import { Only } from "@/app/components/Lang";
 
@@ -330,6 +331,7 @@ export default function TrackerDocPage() {
         </Only>
 
 
+        <MadeBoxBoth kind="app" />
         <ShareRow url={`${SITE}/work/tracker-doc`} title={TITLE} />
       </article>
     </ReadPage>

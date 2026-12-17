@@ -10,6 +10,7 @@
 import { dbConfigured, isUuid, table, today, unwrap } from "./db";
 import { countWords, type Block } from "./writing";
 import { carriesSecret } from "./scrub";
+import { authoringOf, emptyAuthoring, hasAuthoring, type Authoring } from "./authoring";
 import { PROJECT_DRAFTS, type ProjectDraft } from "./projectDrafts";
 import type { Lang } from "./ui-text";
 
@@ -75,6 +76,8 @@ export interface ProjectMeta {
   date: string;
   published: boolean;
   words: number;
+  /** When the row was last saved, for the studio's "last edited" order. */
+  updated?: string;
 }
 
 /**
@@ -110,6 +113,9 @@ export type Translations = { id?: ProjectTranslation };
 export interface Project extends ProjectMeta {
   blocks: Block[];
   translations: Translations;
+  /** The author's notes (app/lib/authoring.ts): the tension frame and what
+   *  "How this article was made" says. Kept in the translations column. */
+  authoring: Authoring;
 }
 
 const translationOf = (v: unknown): ProjectTranslation | undefined => {
@@ -141,21 +147,29 @@ export const hasTranslation = (t: Translations) => Boolean(t.id);
  * after the table (supabase/surfing-whale.sql); on a database that has not
  * run that line yet the read fails, and the study is simply English only.
  */
-export async function readTranslations(slug: string): Promise<Translations> {
+export async function readTranslations(slug: string): Promise<{ translations: Translations; authoring: Authoring }> {
   try {
     const res = await table("surfingwhale_projects").select("translations").eq("slug", slug).maybeSingle();
-    if (res.error || !res.data) return {};
-    return translationsOf((res.data as { translations?: unknown }).translations);
+    if (res.error || !res.data) return { translations: {}, authoring: emptyAuthoring() };
+    const raw = (res.data as { translations?: unknown }).translations;
+    return {
+      translations: translationsOf(raw),
+      authoring: authoringOf(raw && typeof raw === "object" ? (raw as Record<string, unknown>).authoring : null),
+    };
   } catch {
-    return {};
+    return { translations: {}, authoring: emptyAuthoring() };
   }
 }
 
 const META =
   "id, slug, title, short, kicker, claim, method, track, featured, sort, href, sheets, mark, backdrop, facts, made, link, cover, date, published, words";
+/** The list also reads when a row was last saved; an older table without the
+ *  column is read without it rather than showing no projects at all. */
+const LIST = `${META}, updated_at`;
 
 type Row = Partial<ProjectMeta> & {
   id: string;
+  updated_at?: string;
   slug: string;
   blocks?: unknown;
   facts?: unknown;
@@ -204,6 +218,7 @@ function toMeta(row: Row): ProjectMeta {
     date: row.date ?? "",
     published: Boolean(row.published),
     words: row.words ?? 0,
+    ...(row.updated_at ? { updated: row.updated_at } : {}),
   };
 }
 
@@ -307,9 +322,14 @@ function asPublished(row: Row): Row {
 export async function listProjects({ includeDrafts = false }: { includeDrafts?: boolean } = {}): Promise<ProjectMeta[]> {
   if (!configured()) return [];
   try {
-    let query = table("surfingwhale_projects").select(META).order("date", { ascending: false }).limit(200);
-    if (!includeDrafts) query = query.eq("published", true);
-    const found = unwrap(await query, "List projects") as Row[];
+    const ask = (cols: string) => {
+      let query = table("surfingwhale_projects").select(cols).order("date", { ascending: false }).limit(200);
+      if (!includeDrafts) query = query.eq("published", true);
+      return query;
+    };
+    let res = await ask(LIST);
+    if (res.error && /updated_at/.test(res.error.message)) res = await ask(META);
+    const found = unwrap(res, "List projects") as unknown as Row[];
     return (includeDrafts ? found : found.map(asPublished)).map(toMeta).sort(byShelf);
   } catch (err) {
     // Fail closed: a database that is down or paused shows no projects, and
@@ -329,11 +349,12 @@ export async function getProject(slug: string, { published = false }: { publishe
     ) as Row | null;
     if (!stored) return null;
     const row = published ? asPublished(stored) : stored;
+    // A row read as another study keeps none of the copied study's translations.
+    const extra = row !== stored ? { translations: {}, authoring: emptyAuthoring() } : await readTranslations(slug);
     return {
       ...toMeta(row),
       blocks: Array.isArray(row.blocks) ? (row.blocks as Block[]) : [],
-      // A row read as another study keeps none of the copied study's translations.
-      translations: row !== stored ? {} : await readTranslations(slug),
+      ...extra,
     };
   } catch (err) {
     console.error("Project read failed:", err instanceof Error ? err.message : err);
@@ -342,7 +363,7 @@ export async function getProject(slug: string, { published = false }: { publishe
 }
 
 /** Inserts on first save, updates by id after that. */
-export async function saveProject(p: Omit<Project, "id" | "words"> & { id?: string }): Promise<{ id: string }> {
+export async function saveProject(p: Omit<Project, "id" | "words" | "authoring"> & { id?: string; authoring?: Authoring }): Promise<{ id: string }> {
 
   const firstImage = p.blocks.find((b) => b.kind === "image")?.url;
   const row = {
@@ -367,7 +388,8 @@ export async function saveProject(p: Omit<Project, "id" | "words"> & { id?: stri
     cover: p.cover || p.sheets[0]?.src || firstImage || "",
     words: countWords(p.blocks),
     blocks: p.blocks,
-    translations: p.translations,
+    // The author's notes ride along under their own key (app/lib/authoring.ts).
+    translations: p.authoring && hasAuthoring(p.authoring) ? { ...p.translations, authoring: p.authoring } : p.translations,
   };
 
   // A database that has not added the translations column yet
@@ -481,7 +503,8 @@ function draftFields(d: ProjectDraft) {
     made: d.made.slice(0, 10).map((m) => ({ label: m.label.slice(0, 40), value: m.value.slice(0, 300) })),
     link: /^https:\/\//.test(d.link) ? d.link.slice(0, 500) : "",
     words: countWords(d.blocks),
-    blocks: d.blocks,
+    // Every prepared draft is Claude's draft until it is read (PRD A1, A2).
+    blocks: d.blocks.map((b) => ({ ...b, by: b.by ?? ("claude" as const) })),
   };
 }
 

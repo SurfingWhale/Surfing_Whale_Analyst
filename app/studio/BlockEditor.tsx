@@ -16,6 +16,7 @@
 
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState, type ReactNode } from "react";
 import type { Block, BlockKind } from "@/app/lib/writing";
+import { holds, joined, needsCheck } from "@/app/lib/authoring";
 import { size } from "@/app/darkroom/downscale";
 import { sendPhoto } from "@/app/darkroom/sendPhoto";
 import { LibraryPicker, type LibraryPhoto } from "./LibraryPicker";
@@ -84,7 +85,18 @@ export function countWords(blocks: Block[]): number {
 export interface BlockEditorHandle {
   /** Put the caret in the first block that takes typing. */
   focus(): void;
+  /** Scroll to one block and put the caret in it, if it takes typing. */
+  focusBlock(index: number): void;
+  /** Put blocks in after the block that last had the caret (or at the end).
+   *  Returns where the first one landed. */
+  insert(list: Block[]): number;
 }
+
+/** A block's origin and read mark, carried over when it changes shape. */
+const keep = (b: Block): Pick<Block, "by" | "checked"> => ({
+  ...(b.by ? { by: b.by } : {}),
+  ...(b.checked ? { checked: true } : {}),
+});
 
 export const BlockEditor = forwardRef<
   BlockEditorHandle,
@@ -101,9 +113,11 @@ export const BlockEditor = forwardRef<
     label?: string;
     placeholder?: string;
     extraHint?: ReactNode;
+    /** Record who wrote each block and show it (projects, PRD A1). */
+    origins?: boolean;
   }
 >(function BlockEditor(
-  { blocks, setBlocks, kinds, captions = false, onSave, onBusyImage, label = "Body", placeholder = "Start writing.", extraHint },
+  { blocks, setBlocks, kinds, captions = false, onSave, onBusyImage, label = "Body", placeholder = "Start writing.", extraHint, origins = false },
   ref
 ) {
   const [busyImage, setBusyImageState] = useState(false);
@@ -111,11 +125,46 @@ export const BlockEditor = forwardRef<
   const [picking, setPicking] = useState(false);
   const areas = useRef<(HTMLTextAreaElement | null)[]>([]);
   const wanted = useRef<{ index: number; caret: number } | null>(null);
+  const rows = useRef<(HTMLDivElement | null)[]>([]);
+  const lastFocus = useRef(-1);
   const fileInput = useRef<HTMLInputElement>(null);
   const bodyLabel = useId();
 
+  /** What a newly typed block is: the author's own. */
+  const mine: Pick<Block, "by"> = origins ? { by: "me" } : {};
+  /** What typing into a block makes of it. An empty block with no origin is
+   *  a fresh line, so it becomes the author's; anything else of Claude's, or
+   *  saved before origins were kept, becomes an edited draft. */
+  const typedInto = (b: Block): Pick<Block, "by"> =>
+    !origins ? {} : b.by === "me" || (!b.by && !holds(b)) ? { by: "me" } : { by: "edited" };
+
   const setBusyImage = (b: boolean) => { setBusyImageState(b); onBusyImage?.(b); };
-  useImperativeHandle(ref, () => ({ focus: () => areas.current.find(Boolean)?.focus() }), []);
+  useImperativeHandle(ref, () => ({
+    focus: () => areas.current.find(Boolean)?.focus(),
+    focusBlock: (index: number) => {
+      const row = rows.current[index];
+      row?.scrollIntoView({ block: "center", behavior: "smooth" });
+      const el = areas.current[index];
+      if (el) {
+        el.focus({ preventScroll: true });
+        el.setSelectionRange(0, 0);
+      }
+      lastFocus.current = index;
+    },
+    insert: (list: Block[]) => {
+      const after = lastFocus.current >= 0 && lastFocus.current < blocks.length ? lastFocus.current : blocks.length - 1;
+      // An empty line is replaced rather than left above the new blocks.
+      const empty = Boolean(blocks[after]) && !holds(blocks[after]) && blocks[after].kind === "paragraph";
+      const at = empty ? after : after + 1;
+      setBlocks((b) => {
+        const next = [...b];
+        next.splice(at, empty ? 1 : 0, ...list);
+        return next;
+      });
+      lastFocus.current = at + list.length - 1;
+      return at;
+    },
+  }), [blocks, setBlocks]);
 
   // Focus moves after the DOM has the new block, not before it.
   useEffect(() => {
@@ -139,6 +188,8 @@ export const BlockEditor = forwardRef<
 
   const edit = (fn: (b: Block[]) => Block[]) => setBlocks((b) => fn([...b]));
   const patch = (i: number, p: Partial<Block>) => edit((b) => { b[i] = { ...b[i], ...p }; return b; });
+  /** A change to the words, which counts as writing (PRD A1). */
+  const write = (i: number, p: Partial<Block>) => edit((b) => { b[i] = { ...b[i], ...p, ...typedInto(b[i]) }; return b; });
 
   const onChange = (i: number, value: string) => {
     for (const [marker, kind] of SHORTCUTS) {
@@ -146,17 +197,17 @@ export const BlockEditor = forwardRef<
         // A table keeps its first pipe: "| Region | Courts" is already a row.
         const rest = kind === "table" ? value : value.slice(marker.length);
         wanted.current = { index: i, caret: rest.length };
-        return edit((b) => { b[i] = { kind, text: rest }; return b; });
+        return edit((b) => { b[i] = { ...keep(b[i]), ...typedInto(b[i]), kind, text: rest }; return b; });
       }
     }
     if (value.trim() === "---" && kinds.includes("divider")) {
       wanted.current = { index: i + 1, caret: 0 };
       return edit((b) => {
-        b.splice(i, 1, { kind: "divider", text: "" }, { kind: "paragraph", text: "" });
+        b.splice(i, 1, { ...mine, kind: "divider", text: "" }, { ...mine, kind: "paragraph", text: "" });
         return b;
       });
     }
-    patch(i, { text: value });
+    write(i, { text: value });
   };
 
   const onKeyDown = (i: number, e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -179,7 +230,7 @@ export const BlockEditor = forwardRef<
       wanted.current = { index: i + 1, caret: 0 };
       return edit((b) => {
         b[i] = { ...b[i], text: el.value.replace(/\n+$/, "") };
-        b.splice(i + 1, 0, { kind: "paragraph", text: "" });
+        b.splice(i + 1, 0, { ...mine, kind: "paragraph", text: "" });
         return b;
       });
     }
@@ -194,7 +245,8 @@ export const BlockEditor = forwardRef<
       wanted.current = { index: i + 1, caret: 0 };
       return edit((b) => {
         b[i] = { ...b[i], text: before };
-        b.splice(i + 1, 0, { kind: next, text: after });
+        // The rest of a draft is still that draft; a fresh line is the author's.
+        b.splice(i + 1, 0, { ...(after.trim() ? keep(b[i]) : mine), kind: next, text: after });
         return b;
       });
     }
@@ -217,7 +269,13 @@ export const BlockEditor = forwardRef<
       e.preventDefault();
       wanted.current = { index: i - 1, caret: prev.text.length };
       return edit((b) => {
-        b[i - 1] = { ...prev, text: prev.text + b[i].text };
+        b[i - 1] = {
+          ...prev,
+          text: prev.text + b[i].text,
+          ...(origins
+            ? { by: joined(prev.by, b[i].by), checked: prev.checked && b[i].checked ? true : undefined }
+            : {}),
+        };
         b.splice(i, 1);
         return b;
       });
@@ -239,8 +297,8 @@ export const BlockEditor = forwardRef<
       const shot = await sendPhoto(file);
       edit((b) => [
         ...b,
-        { kind: "image", text: "", url: shot.url, width: shot.width, height: shot.height },
-        { kind: "paragraph", text: "" },
+        { ...mine, kind: "image", text: "", url: shot.url, width: shot.width, height: shot.height },
+        { ...mine, kind: "paragraph", text: "" },
       ]);
       setImageNote(`Photo added, compressed from ${size(shot.before)} to ${size(shot.after)}.`);
     } catch (err) {
@@ -253,8 +311,8 @@ export const BlockEditor = forwardRef<
     if (!photo) return;
     edit((b) => [
       ...b,
-      { kind: "image", text: "", url: photo.url, width: photo.width, height: photo.height },
-      { kind: "paragraph", text: "" },
+      { ...mine, kind: "image", text: "", url: photo.url, width: photo.width, height: photo.height },
+      { ...mine, kind: "paragraph", text: "" },
     ]);
     setImageNote("Photo added from the library.");
   };
@@ -279,7 +337,20 @@ export const BlockEditor = forwardRef<
         className="rounded-lg border border-border bg-bg px-3 py-3 min-h-[240px] space-y-1 focus-within:border-fg transition-colors duration-200"
       >
         {blocks.map((block, i) => (
-          <div key={i} className="group grid sm:grid-cols-[minmax(0,1fr)_auto] gap-x-3 items-start">
+          <div
+            key={i}
+            ref={(el) => { rows.current[i] = el; }}
+            onFocusCapture={() => { lastFocus.current = i; }}
+            className={`group grid sm:grid-cols-[minmax(0,1fr)_auto] gap-x-3 items-start ${
+              origins && needsCheck(block) ? "border-l-2 border-fg-muted pl-2" : ""
+            }`}
+          >
+            {origins && block.by !== "me" && holds(block) && (
+              <Origin
+                block={block}
+                onCheck={(checked) => patch(i, { checked: checked || undefined })}
+              />
+            )}
             {block.kind === "divider" ? (
               <hr className="border-0 border-t border-border my-4" />
             ) : block.kind === "image" ? (
@@ -288,12 +359,12 @@ export const BlockEditor = forwardRef<
                 <img src={block.url} alt="" width={block.width} height={block.height}
                   className="w-full h-auto block max-h-[360px] object-contain object-left rounded-md border border-border bg-bg-muted" />
                 <Field label="Alt text" hint="Read aloud in its place" className="mt-2">
-                  <input value={block.text} onChange={(e) => patch(i, { text: e.target.value })}
+                  <input value={block.text} onChange={(e) => write(i, { text: e.target.value })}
                     placeholder="Describe the photograph" className={inputClass} />
                 </Field>
                 {captions && (
                   <Field label="Caption" hint="What it shows — and what it does not" className="mt-2">
-                    <input value={block.caption ?? ""} onChange={(e) => patch(i, { caption: e.target.value })}
+                    <input value={block.caption ?? ""} onChange={(e) => write(i, { caption: e.target.value })}
                       className={inputClass} />
                   </Field>
                 )}
@@ -305,10 +376,10 @@ export const BlockEditor = forwardRef<
                     placeholder="https://…" inputMode="url" className={`${inputClass} font-mono`} />
                 </Field>
                 <Field label="Title" hint="Read aloud for the frame">
-                  <input value={block.text} onChange={(e) => patch(i, { text: e.target.value })} className={inputClass} />
+                  <input value={block.text} onChange={(e) => write(i, { text: e.target.value })} className={inputClass} />
                 </Field>
                 <Field label="Caption" hint="What a reader is looking at">
-                  <input value={block.caption ?? ""} onChange={(e) => patch(i, { caption: e.target.value })} className={inputClass} />
+                  <input value={block.caption ?? ""} onChange={(e) => write(i, { caption: e.target.value })} className={inputClass} />
                 </Field>
               </figure>
             ) : (
@@ -391,3 +462,32 @@ export const BlockEditor = forwardRef<
     </div>
   );
 });
+
+/** The line above a block that is not the author's own (PRD A1, A2). Shown
+ *  in the studio only; the page never marks single paragraphs. */
+function Origin({ block, onCheck }: { block: Block; onCheck: (checked: boolean) => void }) {
+  const who =
+    block.by === "claude" ? "Claude's draft"
+    : block.by === "edited" ? "Claude's draft, edited by you"
+    : "Written before origins were recorded";
+  const open = needsCheck(block);
+  return (
+    <div className="sm:col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-[12px] sm:text-[11px] leading-[1.5]">
+      <span className={open ? "text-fg font-medium" : "text-fg-muted"}>
+        {who}
+        {block.by !== "edited" && (open ? " · not read yet" : " · read and checked")}
+      </span>
+      {block.by !== "edited" && (
+        <button
+          type="button"
+          onClick={() => onCheck(open)}
+          className={`rounded-md border px-2 h-8 sm:h-6 text-[12px] sm:text-[11px] transition-colors duration-200 ${
+            open ? "border-fg text-fg hover:bg-bg-muted" : "border-border text-fg-muted hover:text-fg"
+          }`}
+        >
+          {open ? "I've read and checked this" : "Undo"}
+        </button>
+      )}
+    </div>
+  );
+}

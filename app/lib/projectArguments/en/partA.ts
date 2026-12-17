@@ -24,7 +24,7 @@ export const EN_PART_A: PreparedTranslation[] = [
     method: "Data · public energy statistics, 2000–2024, five ASEAN countries, Python and matplotlib",
     facts: ["Public data study", "Our World in Data energy data", "2000–2024"],
     made: [
-      { label: "Role", value: "Question, analysis, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Our World in Data energy dataset (compiled from the Energy Institute and Ember), downloaded 12 December 2026" },
       { label: "Tools", value: "Python, pandas, matplotlib" },
       PUBLIC,
@@ -108,7 +108,7 @@ export const EN_PART_A: PreparedTranslation[] = [
     method: "Data · public plant-level database (2021), mapped with Leaflet, checked by hand",
     facts: ["Public data study", "WRI power plant database", "Interactive map"],
     made: [
-      { label: "Role", value: "Data cleaning, location checks, map, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "WRI Global Power Plant Database v1.3.0 (2021), downloaded 12 December 2026" },
       { label: "Tools", value: "Python, pandas, matplotlib, a standalone Leaflet map" },
       PUBLIC,
@@ -178,7 +178,7 @@ export const EN_PART_A: PreparedTranslation[] = [
     method: "Data · World Bank consumer price index, 1990–2025, five ASEAN countries",
     facts: ["Public data study", "World Bank CPI", "2000–2025"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "World Bank consumer price index (annual average), via the datahub.io cpi dataset on GitHub, downloaded 12 December 2026" },
       { label: "Tools", value: "Python, pandas, matplotlib" },
       PUBLIC,

@@ -14,7 +14,7 @@ export const PART_C: ArgumentRewrite[] = [
     method: "Data · Penn World Table, Global Entrepreneurship Monitor, World Happiness Report, IHME, 120 tahun hasil Olimpiade, Python",
     facts: ["Studi data publik", "Lima dataset publik", "Hipotesis yang diuji, bukan dibuktikan"],
     made: [
-      { label: "Peran", value: "Pertanyaan, kerangka, perhitungan, grafik dan tulisan" },
+      { label: "Peran", value: "Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude" },
       { label: "Data", value: "Penn World Table 10.0 (jam kerja dan output per jam); Global Entrepreneurship Monitor (rencana membuka usaha); World Happiness Report 2022; IHME Global Burden of Disease (gangguan mental); 120 tahun sejarah Olimpiade, 1896–2016" },
       { label: "Alat", value: "Python, pandas, numpy, matplotlib" },
       { label: "Sumber", value: "Hanya data publik. Tidak ada data klien atau proyek pribadi" },
@@ -137,7 +137,7 @@ export const PART_C: ArgumentRewrite[] = [
     method: "Data · 462.463 catatan finis maraton (2010), hasil New York 1976–2013, angka undian London, Python",
     facts: ["Studi data publik", "Hasil maraton, 1976–2013", "Bisnis olahraga dan perilaku"],
     made: [
-      { label: "Peran", value: "Pertanyaan, perhitungan, grafik dan tulisan" },
+      { label: "Peran", value: "Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude" },
       { label: "Data", value: "Hasil maraton yang dikumpulkan Allen, Dechow, Pope dan Wu (Management Science, 2017), dibagikan sebagai paket data4marathons; angka undian London Marathon seperti dipublikasikan penyelenggara dan dilaporkan AFP" },
       { label: "Alat", value: "Python, pandas, matplotlib" },
       { label: "Sumber", value: "Hanya data publik. Tidak ada data klien atau proyek pribadi" },
@@ -236,7 +236,7 @@ export const PART_C: ArgumentRewrite[] = [
     method: "Data · jumlah toko dari Indomaret, Alfamart, Japan Franchise Association, Korea dan Taiwan, populasi Bank Dunia, survei pembelanja, Python",
     facts: ["Studi data publik", "Indonesia, Jepang, Korea, Taiwan, Thailand", "Ritel dan kebiasaan sehari-hari"],
     made: [
-      { label: "Peran", value: "Pertanyaan, perhitungan, grafik dan tulisan" },
+      { label: "Peran", value: "Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude" },
       { label: "Data", value: "Jumlah toko yang dilaporkan Bisnis.com dan Databoks/Katadata; statistik bulanan Japan Franchise Association; angka kementerian Korea seperti dilaporkan Asia Economy; kementerian ekonomi Taiwan melalui Focus Taiwan; CP ALL melalui Kaohoon; populasi Bank Dunia; survei pembelanja Snapcart melalui Databoks" },
       { label: "Alat", value: "Python, matplotlib" },
       { label: "Sumber", value: "Hanya data publik. Tidak ada data klien atau proyek pribadi" },

@@ -1,0 +1,281 @@
+// app/lib/authoring.ts
+// Who wrote what, and the checks that come before publishing (PRD, 17 Dec
+// 2026, phase 1 "Kamu memegang pena"). Shared by the studio, which shows it
+// while writing, the project route, which refuses a first publish that skips
+// it, and the article page, which sums it up in "How this article was made".
+//
+// Nothing here needs a new column. A block carries its own origin (Block.by)
+// inside `blocks`, and the article's notes ride in the `translations` jsonb
+// under the key "authoring", next to the Indonesian version ("id"). That
+// column is keyed by purpose already, and keeping the notes there means the
+// studio works on a database that has not run any new SQL.
+import type { Block } from "./writing";
+
+export type Origin = NonNullable<Block["by"]>;
+
+/** The author's own notes on one article. */
+export interface Authoring {
+  /** W2, the "investigate tension" frame. All three are needed to publish. */
+  unknown: string;
+  belief: string;
+  disprove: string;
+  /** A3, in the author's words: what I did, and what Claude helped with. */
+  did: string;
+  claude: string;
+}
+
+export const FRAME: { key: "unknown" | "belief" | "disprove"; label: string; hint: string }[] = [
+  { key: "unknown", label: "What I don't understand yet", hint: "The question that started this, before any answer" },
+  { key: "belief", label: "What people usually believe", hint: "The common view the data will test" },
+  { key: "disprove", label: "What data could prove me wrong", hint: "The number or source that would change the answer" },
+];
+
+export const emptyAuthoring = (): Authoring => ({ unknown: "", belief: "", disprove: "", did: "", claude: "" });
+
+const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+
+export function authoringOf(v: unknown): Authoring {
+  if (!v || typeof v !== "object") return emptyAuthoring();
+  const o = v as Record<string, unknown>;
+  return {
+    unknown: text(o.unknown, 600),
+    belief: text(o.belief, 600),
+    disprove: text(o.disprove, 600),
+    did: text(o.did, 600),
+    claude: text(o.claude, 600),
+  };
+}
+
+export const hasAuthoring = (a: Authoring) => Object.values(a).some((x) => x.trim());
+
+/** Blocks that hold something: a divider holds nothing, a figure its picture. */
+export const holds = (b: Block) =>
+  b.kind === "divider" ? false : b.kind === "image" || b.kind === "embed" ? Boolean(b.url) : Boolean(b.text.trim());
+
+/** A Claude draft, or a block saved before origins were recorded, that nobody
+ *  has changed or marked as read. Publishing waits on these (A2). */
+export const needsCheck = (b: Block) => holds(b) && b.by !== "me" && b.by !== "edited" && !b.checked;
+
+/** What a hand edit makes of a block's origin. */
+export const touched = (by: Block["by"]): Origin => (by === "me" ? "me" : "edited");
+
+/** Two blocks joined into one. */
+export const joined = (a: Block["by"], b: Block["by"]): Block["by"] =>
+  a === b ? a : a === "me" && !b ? "me" : "edited";
+
+const frameOk = (s: string) => s.trim().split(/\s+/).filter(Boolean).length >= 3;
+
+export interface Gate {
+  /** Frame questions still empty, by label. */
+  frame: string[];
+  /** Block indexes still waiting on a read. */
+  unchecked: number[];
+}
+
+export function publishGate(blocks: Block[], a: Authoring): Gate {
+  return {
+    frame: FRAME.filter((f) => !frameOk(a[f.key])).map((f) => f.label),
+    unchecked: blocks.flatMap((b, i) => (needsCheck(b) ? [i] : [])),
+  };
+}
+
+export const gateOpen = (g: Gate) => !g.frame.length && !g.unchecked.length;
+
+/** The gate as one sentence, for a refusal. */
+export function gateMessage(g: Gate): string {
+  const parts: string[] = [];
+  if (g.frame.length) parts.push(`answer ${g.frame.map((f) => `"${f}"`).join(", ")}`);
+  if (g.unchecked.length) {
+    const n = g.unchecked.length;
+    parts.push(`read and check ${n} block${n === 1 ? "" : "s"} from Claude's draft (first: block ${g.unchecked[0] + 1})`);
+  }
+  return parts.length ? `Before this goes live, ${parts.join(" and ")}.` : "";
+}
+
+const wordsIn = (b: Block) =>
+  b.kind === "divider" || b.kind === "image" || b.kind === "embed" ? 0 : b.text.trim().split(/\s+/).filter(Boolean).length;
+
+export interface Shares {
+  total: number;
+  me: number;
+  edited: number;
+  claude: number;
+  /** Saved before origins were recorded. */
+  unknown: number;
+}
+
+/** Words by who wrote them. */
+export function shares(blocks: Block[]): Shares {
+  const s: Shares = { total: 0, me: 0, edited: 0, claude: 0, unknown: 0 };
+  for (const b of blocks) {
+    const n = wordsIn(b);
+    s.total += n;
+    if (b.by === "me") s.me += n;
+    else if (b.by === "edited") s.edited += n;
+    else if (b.by === "claude") s.claude += n;
+    else s.unknown += n;
+  }
+  return s;
+}
+
+/** Whole percentages that add up to 100. */
+export function percents(s: Shares): { me: number; edited: number; claude: number; unknown: number } {
+  const keys = ["me", "edited", "claude", "unknown"] as const;
+  if (!s.total) return { me: 0, edited: 0, claude: 0, unknown: 0 };
+  const raw = keys.map((k) => (s[k] / s.total) * 100);
+  const out = raw.map(Math.floor);
+  let left = 100 - out.reduce((a, b) => a + b, 0);
+  raw
+    .map((r, i) => [r - Math.floor(r), i] as const)
+    .sort((a, b) => b[0] - a[0])
+    .forEach(([, i]) => { if (left > 0 && s[keys[i]] > 0) { out[i] += 1; left -= 1; } });
+  return { me: out[0], edited: out[1], claude: out[2], unknown: out[3] };
+}
+
+// ---------------------------------------------------------------------------
+// W1: the writing guide (guides/aturan-menulis-studi.md) as checks. Each
+// finding points at the block and the sentence it is about. These are hints;
+// none of them stops a publish.
+
+export interface Finding {
+  block: number;
+  rule: string;
+  note: string;
+  excerpt: string;
+}
+
+const PROSE = new Set(["paragraph", "quote", "bullet", "number", "subheading", "heading"]);
+
+const sentences = (t: string) =>
+  t.replace(/\s+/g, " ").split(/(?<=[.!?])\s+(?=[A-Z0-9"“(])/).map((s) => s.trim()).filter(Boolean);
+
+const cut = (s: string, n = 90) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+
+const CHAT = /\b(yg|dgn|krn|bgt|tdk|aja|sih|dong|kok|gw|gue|lo|lu|gak|nggak|udah|emang)\b/i;
+
+const LABELS = [
+  "sunk cost", "status quo bias", "normalcy bias", "loss aversion", "confirmation bias", "bystander effect",
+  "cognitive dissonance", "dunning-kruger", "herd mentality", "survivorship bias", "anchoring", "optimism bias",
+  "present bias", "hyperbolic discounting", "learned helplessness", "groupthink", "decision fatigue",
+  "impostor syndrome", "fomo", "availability bias", "hedonic treadmill",
+];
+const DEFINES = /\b(artinya|yaitu|yakni|adalah|berarti|maksudnya|didefinisikan|means|meaning|is when|refers to|defined as|definition|definisi)\b/i;
+
+const LESSON =
+  /\b(pelajaran( hidup)?|lesson|kita semua|we all|remember that|ingatlah|jangan pernah|never forget|in life|dalam hidup|the moral|moralnya|takeaway|ambil hikmah|hikmahnya)\b/i;
+
+// A number with nothing after it that says what it counts. Years, money and
+// percentages are fine; so is a number followed by a word, which is usually
+// the unit ("14 courts", "98,0 TWh").
+const BARE = /(?<![\w$€£¥.,/:#-])(?:Rp\s?)?(\d{2,}(?:[.,]\d+)*)(?=\s*(?:[.;:)]\s|[.;:)]?$|,\s|\s(?:and|or|to|dan|atau|ke|hingga|sampai|menjadi|jadi)\b))/g;
+const isYear = (n: string) => /^\d{4}$/.test(n) && +n >= 1800 && +n <= 2100;
+
+const COUNTED = /\b(of|from|out of|dari|n\s?=|orang|kasus|responden|ulasan|reviews?|people|cases|respondents|samples?|sampel)\b/i;
+
+export function lint(blocks: Block[]): Finding[] {
+  const out: Finding[] = [];
+  const defined = new Set<string>();
+  blocks.forEach((b, i) => {
+    if (!PROSE.has(b.kind) || !b.text.trim()) return;
+    for (const s of sentences(b.text)) {
+      const words = s.split(/\s+/).filter(Boolean).length;
+      if (words > 25 && b.kind !== "heading" && b.kind !== "subheading") {
+        out.push({ block: i, rule: "Long sentence", note: `${words} words. Try two sentences, one idea each (under 25).`, excerpt: cut(s) });
+      }
+      const chat = s.match(CHAT);
+      if (chat) {
+        out.push({ block: i, rule: "Chat word", note: `"${chat[1]}" is chat shorthand. Write the full word so it reads and translates cleanly.`, excerpt: cut(s) });
+      }
+      for (const m of s.matchAll(BARE)) {
+        if (isYear(m[1]) || m[0].startsWith("Rp")) continue;
+        out.push({ block: i, rule: "Number without a unit", note: `What does ${m[1]} count? Add the unit or the year next to it.`, excerpt: cut(s) });
+        break;
+      }
+      const pct = s.match(/\d+(?:[.,]\d+)?\s?%/g);
+      if (pct && pct.length === 1 && !COUNTED.test(s) && !/\d/.test(s.replace(pct[0], ""))) {
+        out.push({ block: i, rule: "Percent without a count", note: `If ${pct[0]} comes from fewer than 30 cases, say how many in this sentence.`, excerpt: cut(s) });
+      }
+      const low = s.toLowerCase();
+      for (const label of LABELS) {
+        if (!low.includes(label) || defined.has(label)) continue;
+        if (DEFINES.test(b.text)) { defined.add(label); continue; }
+        out.push({ block: i, rule: "Label without a definition", note: `"${label}" needs its definition, and a line on how well the evidence fits it.`, excerpt: cut(s) });
+        defined.add(label);
+      }
+    }
+  });
+  // The ending: the last two prose blocks.
+  const last = blocks.map((b, i) => [b, i] as const).filter(([b]) => PROSE.has(b.kind) && b.kind !== "heading" && b.text.trim()).slice(-2);
+  for (const [b, i] of last) {
+    const m = b.text.match(LESSON);
+    if (m) {
+      out.push({ block: i, rule: "Life-lesson ending", note: "Endings that hand out a lesson read as made up. Close on what you think is true and what is still unsure.", excerpt: cut(sentences(b.text).find((s) => LESSON.test(s)) ?? b.text) });
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// A3: the box at the end of every article.
+
+export interface MadeNote {
+  heading: string;
+  lead: string;
+  did?: { label: string; text: string };
+  claude?: { label: string; text: string };
+}
+
+const pctList = (parts: string[], and: string) =>
+  parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} ${and} ${parts[parts.length - 1]}`;
+
+export function madeNote(blocks: Block[], a: Authoring, lang: "en" | "id"): MadeNote {
+  const s = shares(blocks);
+  const p = percents(s);
+  const id = lang === "id";
+  const heading = id ? "Cara artikel ini dibuat" : "How this article was made";
+  // Only say "read and checked" when every one of them was.
+  const allRead = blocks.every((b) => b.by !== "claude" || b.checked);
+  let lead: string;
+  if (!s.total || s.unknown === s.total) {
+    lead = id
+      ? "Studi ini saya kerjakan bersama Claude, asisten AI dari Anthropic. Saya memilih pertanyaannya, lalu memeriksa dan menerbitkan hasilnya. Claude membantu hitungan, grafik dan draf pertama. Artikel ini terbit sebelum situs mencatat siapa menulis tiap paragraf, jadi belum ada angka pembagiannya."
+      : "I made this study with Claude, an AI assistant from Anthropic. I chose the question, then checked and published the result. Claude helped with the calculations, the charts and the first draft. It went live before the site recorded who wrote each paragraph, so there is no exact split for it.";
+  } else {
+    const parts = id
+      ? [
+          p.me ? `${p.me}% saya tulis sendiri` : "",
+          p.edited ? `${p.edited}% berawal dari draf Claude lalu saya tulis ulang` : "",
+          p.claude ? `${p.claude}% adalah draf Claude${allRead ? " yang sudah saya baca dan cek" : ""}` : "",
+          p.unknown ? `${p.unknown}% ditulis sebelum situs mencatat siapa menulis apa` : "",
+        ].filter(Boolean)
+      : [
+          p.me ? `${p.me}% I wrote myself` : "",
+          p.edited ? `${p.edited}% began as Claude's draft and I rewrote them` : "",
+          p.claude ? `${p.claude}% are Claude's draft${allRead ? ", which I read and checked" : ""}` : "",
+          p.unknown ? `${p.unknown}% were written before the site recorded who wrote what` : "",
+        ].filter(Boolean);
+    const total = s.total.toLocaleString(id ? "id-ID" : "en-US");
+    lead = id
+      ? `Dari ${total} kata di artikel ini, ${pctList(parts, "dan")}. Claude adalah asisten AI dari Anthropic.`
+      : `Of the ${total} words in this article, ${pctList(parts, "and")}. Claude is an AI assistant from Anthropic.`;
+  }
+  return {
+    heading,
+    lead,
+    ...(a.did.trim() ? { did: { label: id ? "Yang saya kerjakan" : "What I did", text: a.did.trim() } } : {}),
+    ...(a.claude.trim() ? { claude: { label: id ? "Yang dibantu Claude" : "What Claude helped with", text: a.claude.trim() } } : {}),
+  };
+}
+
+/** The box on a hand-written page (app/work/<name>), which has no blocks to
+ *  count. A study says what a study says; an app page says how it was built. */
+export function legacyNote(kind: "study" | "app", lang: "en" | "id"): MadeNote {
+  if (kind === "study") return madeNote([], emptyAuthoring(), lang);
+  const id = lang === "id";
+  return {
+    heading: id ? "Cara artikel ini dibuat" : "How this article was made",
+    lead: id
+      ? "Aplikasi ini saya bangun berpasangan dengan Claude Code, asisten AI dari Anthropic untuk menulis kode. Produk, desain dan keputusannya dari saya. Claude menulis sebagian besar kodenya dan ikut menulis halaman ini. Halaman ini terbit sebelum situs mencatat siapa menulis tiap paragraf, jadi belum ada angka pembagiannya."
+      : "I built this app with Claude Code, Anthropic's AI coding assistant, working as a pair. The product, the design and the decisions are mine. Claude wrote much of the code and helped write this page. It went live before the site recorded who wrote each paragraph, so there is no exact split for it.",
+  };
+}

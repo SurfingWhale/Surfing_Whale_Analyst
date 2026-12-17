@@ -24,7 +24,7 @@ export const EN_CATALOG: PreparedTranslation[] = [
     method: "Data · annual results of Nike, Deckers (Hoka) and On Holding, 2019–2026, ratio analysis, Python",
     facts: ["Public data study", "Financial reports of three companies", "Fiscal years 2019–2026"],
     made: [
-      { label: "Role", value: "Question, collecting the figures, ratio analysis, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Annual results releases of Nike and Deckers Brands attached to Form 8-K (SEC EDGAR), annual results releases of On Holding, accessed 12 December 2026" },
       { label: "Tools", value: "Python, matplotlib, a spreadsheet for reconciliation" },
       { label: "Source", value: "Public data only. No client or private project data" },
@@ -120,7 +120,7 @@ export const EN_CATALOG: PreparedTranslation[] = [
     method: "Data · synthetic double-entry ledger over 24 months, SQL (CTEs and window functions), Python",
     facts: ["Synthetic data study", "One made-up person, 24 months", "2,332 journal entries, SQL"],
     made: [
-      { label: "Role", value: "Schema design, data generator, SQL queries, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "A synthetic ledger I generated myself from written assumptions. No real person’s financial data" },
       { label: "Tools", value: "SQLite, SQL, Python, matplotlib" },
       { label: "Source", value: "Public data only. No client or private project data" },
@@ -233,7 +233,7 @@ export const EN_CATALOG: PreparedTranslation[] = [
     method: "Data · 44.3 million Citi Bike trips in 2024, hourly NOAA weather, negative binomial regression, Python",
     facts: ["44.3 million trips, 2024", "5,730 hours modelled", "1,474 stations"],
     made: [
-      { label: "Role", value: "Data processing, statistical model, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Public Citi Bike trip data and public NOAA weather data. This study is not affiliated with Citi Bike or NOAA" },
       { label: "Tools", value: "Python, pandas, statsmodels, matplotlib" },
       { label: "Source", value: "Public data only. No client or private project data" },
@@ -316,7 +316,7 @@ export const EN_CATALOG: PreparedTranslation[] = [
     method: "Data · 111,865 finishing results from ITRA 100-mile races 2012–2021, comparison by percentile, Python",
     facts: ["1,107 100-mile races", "111,865 finishers", "2012 to 2021"],
     made: [
-      { label: "Role", value: "Data processing, analysis, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Public ITRA race results compiled by Benjamin Nowak and published by TidyTuesday" },
       { label: "Tools", value: "Python, pandas, matplotlib" },
       { label: "Source", value: "Public data only. No client or private project data" },
@@ -396,7 +396,7 @@ export const EN_CATALOG: PreparedTranslation[] = [
     method: "Data · 16 Summer Olympic hosts 1948–2016, compared with their two nearest Olympics, Python",
     facts: ["16 Olympic hosts", "1948 to 2016", "Asian Games 2018"],
     made: [
-      { label: "Role", value: "Data processing, analysis, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Olympic results from sports-reference.com via Kaggle and TidyTuesday, and Wikipedia medal tables" },
       { label: "Tools", value: "Python, pandas, matplotlib" },
       { label: "Source", value: "Public data only. No client or private project data" },

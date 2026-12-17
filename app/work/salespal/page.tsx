@@ -58,6 +58,7 @@ import { SalesPalReelPlayer } from "@/app/components/SalesPalReelPlayer";
 import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { ShareRow } from "@/app/components/ShareRow";
+import { MadeBoxBoth } from "@/app/components/reading/MadeBox";
 import { ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
 import { Only } from "@/app/components/Lang";
 import { SalesPalGeoDemo } from "@/app/components/salespal/SalesPalGeoDemo";
@@ -1275,6 +1276,7 @@ export default function SalesPalPage() {
         </Only>
 
 
+        <MadeBoxBoth kind="app" />
         <ShareRow url={`${SITE}/work/salespal`} title={TITLE} />
       </article>
     </ReadPage>

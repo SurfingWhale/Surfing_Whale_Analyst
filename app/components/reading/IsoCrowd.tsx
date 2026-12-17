@@ -15,6 +15,11 @@
 // only the setting. One SVG, no library: figures move with CSS transitions,
 // passers-by with SMIL animateMotion. Everything pauses off screen, and
 // reduced motion gets a still picture.
+//
+// 17 Dec 2026 (PRD V1, V2): a movement that carries no number is gone. The
+// place is drawn still — no cars, smoke, waves, flicker or bobbing — and the
+// only things that move are the figures walking to their new groups and the
+// count pins, because those are the data. AMBIENT turns the old life back on.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { SceneZoom } from "./SceneZoom";
 import type { Lang } from "@/app/lib/ui-text";
@@ -796,6 +801,9 @@ const WORDS = {
   en: { next: "Next", back: "Back", again: "Start again", step: "Step" },
 };
 
+/** Background life in the place (cars, smoke, waves). Off: it carried no data. */
+const AMBIENT = false;
+
 export function IsoCrowd({ spec, lang, preview }: { spec: IconsScene; lang: Lang; /** Only for a still render in tests. */ preview?: number }) {
   const t = WORDS[lang];
   const [i, setI] = useState(preview ?? 0);
@@ -843,7 +851,7 @@ export function IsoCrowd({ spec, lang, preview }: { spec: IconsScene; lang: Lang
   const k = Math.max(0.42, Math.min(1, lay.d / 0.62));
 
   const draw = (where: "page" | "dialog") => (
-    <div className={`ic relative overflow-hidden ${where === "dialog" ? "" : "rounded-xl"} ${(where === "dialog" ? !still : play && !still && !zoomOpen) ? "" : "ic-paused"}`}>
+    <div className={`ic ${AMBIENT ? "" : "ic-still"} relative overflow-hidden ${where === "dialog" ? "" : "rounded-xl"} ${(where === "dialog" ? !still : play && !still && !zoomOpen) ? "" : "ic-paused"}`}>
       <svg ref={where === "page" ? svgRef : undefined} viewBox="0 0 340 236" className="block w-full h-auto" aria-hidden="true">
         <defs>
           <linearGradient id={`${gid}-${where}`} x1="0" y1="0" x2="0" y2="1">
@@ -864,7 +872,7 @@ export function IsoCrowd({ spec, lang, preview }: { spec: IconsScene; lang: Lang
         <polygon points={pts([P(12, 0), P(12, 12), P(12, 12, -0.5), P(12, 0, -0.5)])} fill={place.ground[2]} />
         <polygon points={pts([P(0, 0), P(12, 0), P(12, 12), P(0, 12)])} fill={place.ground[0]} />
         {place.back}
-        <Walkers list={place.walkers} still={still} />
+        <Walkers list={place.walkers} still={still || !AMBIENT} />
         {/* The figures */}
         {lay.slots.map((s, j) => {
           const [sx, sy] = P(s.x, s.y, s.z + lift);

@@ -24,7 +24,7 @@ export const EN_PART_D: PreparedTranslation[] = [
       "Data · BPS Greater Jakarta Commuter Survey 2023, TomTom Traffic Index 2025, published research on commuting and wellbeing, scenario calculations in Python",
     facts: ["Public data study", "BPS, TomTom", "Scenarios, not forecasts"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       {
         label: "Data",
         value:
@@ -121,7 +121,7 @@ export const EN_PART_D: PreparedTranslation[] = [
       "Data · WHO Global Status Report on Road Safety 2023 country profiles, a WHO study of Viet Nam’s helmet law, Python",
     facts: ["Public data study", "WHO road safety data, 2021", "Correlation, not cause and effect"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       {
         label: "Data",
         value:
@@ -214,7 +214,7 @@ export const EN_PART_D: PreparedTranslation[] = [
       "Data · Statistics Korea, Penn World Table 10.0, OECD Family Database, a Bank of Korea model, Python",
     facts: ["Public data study", "Statistics Korea, PWT, OECD, Bank of Korea", "Trends, not one cause"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       {
         label: "Data",
         value:

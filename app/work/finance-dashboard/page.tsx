@@ -13,6 +13,7 @@ import Link from "next/link";
 import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { ShareRow } from "@/app/components/ShareRow";
+import { MadeBoxBoth } from "@/app/components/reading/MadeBox";
 import { prose, ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
 import { Only } from "@/app/components/Lang";
 import { FinanceKit } from "@/app/components/AppKitSets";
@@ -1018,6 +1019,7 @@ export default function FinanceDashboardCaseStudy() {
 
 
 
+        <MadeBoxBoth kind="app" />
         <ShareRow url={`${SITE}/work/finance-dashboard`} title={TITLE} />
       </article>
     </ReadPage>
