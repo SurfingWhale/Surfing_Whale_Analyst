@@ -18,6 +18,10 @@ This is the `surfing-whale-data` branch of the site's repository. It holds only 
 
 Each study page on the site ends with "Method, sources and limits", which names the dataset, where it was downloaded and when. The scripts follow the same order.
 
+## New studies: one folder each
+
+From 17 December 2026, each new study gets its own folder, `studies/<slug>/`, named after the study's address on the site (`/work/p/<slug>`). The article's "How this article was made" box links straight to that folder; the studio's "Chart code on GitHub" field sets it. The batch folders above stay as they are.
+
 ## How to run one
 
 ```bash
@@ -39,7 +43,9 @@ Raw data is not committed. Most of it can be downloaded again from the source na
 
 ## How these were made
 
-I chose the questions, checked the numbers and published the studies. Most of the scripts were written with Claude, an AI assistant from Anthropic, working from my questions and the public datasets. Each article on the site ends with a "How this article was made" box that says the same for its text.
+I chose the questions, checked the numbers and published the studies. Most of the scripts were written with Claude, an AI assistant from Anthropic, working from my questions and the public datasets.
+
+The split I work by: I choose the question, find the tension, write my own guess before reading Claude's draft, judge whether the data makes sense, and write the final claim. Claude pulls and cleans the data, writes the chart code and a first draft, and checks numbers and sources. Newer articles show my guess next to what the data showed. Each article on the site ends with a "How this article was made" box that says the same for its text.
 
 ## License
 
