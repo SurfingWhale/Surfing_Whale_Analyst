@@ -68,6 +68,7 @@ export function CardFields({
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const cutInput = useRef<HTMLInputElement>(null);
+  const root = useRef<HTMLDivElement>(null);
 
   const look = (p: Partial<ParallaxSpec>) => patch({ card: { ...card, ...p } });
   const setCredit = (p: Partial<CardCredit>) => patch({ card: { ...card, credit: { ...credit, ...p } } });
@@ -96,6 +97,8 @@ export function CardFields({
         card: { ...card, credit: img.credit, ...(img.credit.year ? { tag: img.credit.year } : {}), cut: undefined },
       });
       setBrowsing(false);
+      // Show the finished card, not the bottom of the old results list.
+      requestAnimationFrame(() => root.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
     } catch (err) {
       setNote(err instanceof Error ? err.message : "Could not copy that photo.");
     }
@@ -121,7 +124,7 @@ export function CardFields({
   const [fx, fy] = (card.pos ?? "50% 35%").split(" ").map((v) => parseInt(v, 10));
 
   return (
-    <div className="space-y-5">
+    <div ref={root} className="space-y-5 scroll-mt-4">
       {block.url && !browsing && (
         <>
           <ParallaxCard block={{ ...block, card }} compact still />

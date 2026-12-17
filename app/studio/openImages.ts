@@ -30,6 +30,12 @@ export interface OpenImage {
 const strip = (html: unknown) =>
   String(html ?? "").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, " ").trim();
 
+// Commons often repeats the artist ("Unknown author Unknown author"); keep one copy.
+const authorOf = (html: unknown) => {
+  const a = strip(html).replace(/^(.+?)\s+\1$/, "$1").slice(0, 120);
+  return !a || /^unknown( author| photographer| artist)?$/i.test(a) ? "Unknown" : a;
+};
+
 const yearOf = (raw: unknown) => strip(raw).match(/\b(1[5-9]\d\d|20[0-2]\d)\b/)?.[1] ?? "";
 
 type CommonsInfo = {
@@ -71,7 +77,7 @@ async function commons(q: string): Promise<OpenImage[]> {
       width: ii.width,
       height: ii.height,
       credit: {
-        author: strip(m.Artist?.value).slice(0, 120) || "Unknown",
+        author: authorOf(m.Artist?.value),
         year: yearOf(m.DateTimeOriginal?.value),
         license,
         source: ii.descriptionurl,

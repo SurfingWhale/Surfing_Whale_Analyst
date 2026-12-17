@@ -49,7 +49,7 @@ export const ROOMS: Record<Room, { label: string; lede: string }> = {
 export function RoomHeader({ room, action }: { room: Room; action?: ReactNode }) {
   const { label, lede } = ROOMS[room];
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-4 lg:mb-6">
+    <header className="flex flex-wrap items-center justify-start lg:justify-between gap-x-6 gap-y-3 mb-4 lg:mb-6">
       {/* The room's name is in the bar on a phone; the line under it is for
           a computer, where there is room for it (17 Dec 2026). */}
       <div className="min-w-0 hidden lg:block">

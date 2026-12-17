@@ -57,7 +57,7 @@ export function DraftImport({ onDone }: { onDone: () => void }) {
 
   const n = pending.length;
   return (
-    <div className="flex flex-col items-end gap-2 max-w-[22rem]">
+    <div className="flex flex-col items-start lg:items-end gap-2 max-w-[22rem]">
       {armed ? (
         <div className="flex items-center gap-2">
           <Button variant="quiet" onClick={() => setArmed(false)} disabled={busy}>Cancel</Button>
@@ -70,7 +70,7 @@ export function DraftImport({ onDone }: { onDone: () => void }) {
           Import {plural(n, "prepared draft")}
         </Button>
       )}
-      <p className={`${hintClass} text-right`} role="status">
+      <p className={`${hintClass} lg:text-right`} role="status">
         {armed
           ? `${pending.map((s) => s.title).join(" · ")}. They go in unpublished; nothing you have written is changed.`
           : note?.text ?? "Case studies written from your repos, ready to read."}
