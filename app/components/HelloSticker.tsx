@@ -18,6 +18,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TailMark } from "./TailMark";
 
 const KEY = "sw-hello-sticker";
 
@@ -134,7 +135,9 @@ export function HelloSticker() {
         className="hello-sticker-hit"
       >
         <span className="hello-sticker-tail" aria-hidden="true">
-          <span className="hello-sticker-mark logo-mark" />
+          {/* The header's stop-motion tail: still most of the time, a flick
+              every few seconds, plain logo under reduced motion. */}
+          <TailMark className="hello-sticker-mark" />
         </span>
         <svg className="hello-sticker-spray" viewBox="0 0 24 30" aria-hidden="true">
           <path d="M14 3c-4 3 4 5 0 8s4 5 0 8" />
