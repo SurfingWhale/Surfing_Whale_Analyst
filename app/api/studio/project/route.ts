@@ -26,10 +26,12 @@ import {
   toSlug,
 } from "@/app/lib/projects";
 import { cleanDraw } from "@/app/lib/reading/drawBlock";
+import { httpsOnly, unitOf } from "@/app/lib/reading/blocks";
 
 const KINDS: BlockKind[] = [
   "paragraph", "heading", "subheading", "quote", "bullet", "number",
   "code", "divider", "image", "table", "embed",
+  "chart", "stat", "pull", "footnote", "sure", "guess", "dataset", "decisions",
 ];
 
 const str = (v: unknown, max: number) => String(v ?? "").slice(0, max);
@@ -48,7 +50,10 @@ function cleanBlocks(raw: unknown): Block[] {
     const tag = {
       ...(o.by === "me" || o.by === "claude" || o.by === "edited" ? { by: o.by } : {}),
       ...(o.checked === true ? { checked: true } : {}),
-    } as Pick<Block, "by" | "checked">;
+      // PRD M2: kept as sent when it looks like one; the studio gives them.
+      ...(typeof o.id === "string" && /^[a-z0-9]{6,16}$/.test(o.id) ? { id: o.id } : {}),
+    } as Pick<Block, "by" | "checked" | "id">;
+    const code = httpsOnly(o.code);
 
     if (kind === "image") {
       // Uploaded to the library, or committed under public/ — the ported
@@ -64,7 +69,35 @@ function cleanBlocks(raw: unknown): Block[] {
         width: Math.round(width), height: Math.round(height),
         ...(caption ? { caption } : {}),
         ...(draw ? { draw } : {}),
+        ...(code ? { code } : {}),
       });
+      continue;
+    }
+    if (kind === "chart") {
+      if (!text.trim()) continue;
+      const focus = str(o.focus, 80).trim();
+      out.push({
+        ...tag, kind, text, unit: unitOf(o.unit),
+        ...(caption ? { caption } : {}), ...(focus ? { focus } : {}), ...(code ? { code } : {}),
+      });
+      continue;
+    }
+    if (kind === "guess") {
+      const g = (o.guess ?? {}) as Record<string, unknown>;
+      const guess = { min: Number(g.min), max: Number(g.max), step: Number(g.step), answer: Number(g.answer) };
+      if (!text.trim() || !Object.values(guess).every(Number.isFinite)) continue;
+      out.push({ ...tag, kind, text: text.slice(0, 300), guess, unit: unitOf(o.unit), ...(caption ? { caption } : {}) });
+      continue;
+    }
+    if (kind === "dataset") {
+      if (!text.trim()) continue;
+      const url = httpsOnly(o.url);
+      out.push({ ...tag, kind, text: text.slice(0, 200), ...(url ? { url } : {}), ...(caption ? { caption } : {}) });
+      continue;
+    }
+    if (kind === "stat") {
+      if (!text.trim()) continue;
+      out.push({ ...tag, kind, text: text.slice(0, 40), ...(caption ? { caption } : {}) });
       continue;
     }
     if (kind === "embed") {

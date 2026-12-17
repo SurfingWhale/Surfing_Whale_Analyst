@@ -11,7 +11,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Block } from "@/app/lib/writing";
+import { withIds, type Block } from "@/app/lib/writing";
 import type { MadeRow, ProjectMeta, Sheet, Track } from "@/app/lib/projects";
 import { AssetPicker } from "./AssetPicker";
 import { BlockEditor, PROJECT_KINDS, countWords, emptyBody, type BlockEditorHandle } from "./BlockEditor";
@@ -37,6 +37,7 @@ import { HONEST_ROLE, emptyAuthoring, gateMessage, gateOpen, guessLocked, needsC
 import { rewriteFor } from "@/app/lib/projectRewrites";
 import { TranslationEditor, blankIdHead, idWritten, type IdHead } from "./TranslationEditor";
 import { preparedTranslationFor } from "@/app/lib/projectTranslations";
+import { PREVIEW_KEY } from "./preview/key";
 
 // Kept here rather than imported from app/lib/projects, which is server code.
 const TRACK_OPTIONS: { value: Track; label: string }[] = [
@@ -97,6 +98,10 @@ export function ProjectWriter() {
   const [idBlocks, setIdBlocks] = useState<Block[]>(emptyBody);
   const [editLang, setEditLang] = useState<"en" | "id">("en");
   const idEditor = useRef<BlockEditorHandle>(null);
+  // The header card folds away once it is written (PRD E6).
+  const [headOpen, setHeadOpen] = useState(true);
+  // "See as reader" (PRD E3): a phone or a computer, or closed.
+  const [preview, setPreview] = useState<"phone" | "wide" | null>(null);
 
   const editor = useRef<BlockEditorHandle>(null);
   const titleInput = useRef<HTMLInputElement>(null);
@@ -135,10 +140,15 @@ export function ProjectWriter() {
     idb: Block[] = emptyBody(),
     a: Authoring = emptyAuthoring(),
   ) => {
+    // Every block gets its id on the way in, so the first save is not a
+    // change (PRD M2). The Indonesian blocks keep theirs.
+    b = withIds(b);
+    idb = withIds(idb);
     setId(meta.id);
     setSlug(meta.slug ?? "");
     setPublished(meta.published);
     setHead(h);
+    setHeadOpen(!h.title.trim() || !h.claim.trim());
     setBlocks(b);
     setIdHead(idh);
     setIdBlocks(idb);
@@ -233,14 +243,18 @@ export function ProjectWriter() {
       setBusy(null);
       return;
     }
-    const sending = snap(head, blocks, idHead, idBlocks, authoring);
+    const sendBlocks = withIds(blocks);
+    const sendId = withIds(idBlocks);
+    if (sendBlocks.some((b, i) => b !== blocks[i])) setBlocks(sendBlocks);
+    if (sendId.some((b, i) => b !== idBlocks[i])) setIdBlocks(sendId);
+    const sending = snap(head, sendBlocks, idHead, sendId, authoring);
     const res = await fetch("/api/studio/project", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        id, ...head, facts: factsOf(head.facts), published: publish, blocks, authoring,
+        id, ...head, facts: factsOf(head.facts), published: publish, blocks: sendBlocks, authoring,
         translations: idOn
-          ? { id: { ...idHead, facts: factsOf(idHead.facts), made: idHead.made.filter((m) => m.label.trim() && m.value.trim()), blocks: idBlocks } }
+          ? { id: { ...idHead, facts: factsOf(idHead.facts), made: idHead.made.filter((m) => m.label.trim() && m.value.trim()), blocks: sendId } }
           : {},
       }),
     }).catch(() => null);
@@ -337,6 +351,23 @@ export function ProjectWriter() {
     setEditorKey((k) => k + 1);
   };
 
+  const leaveForPreview = useCallback(() => {
+    const lang = editLang;
+    const h = lang === "id" ? { title: idHead.title, kicker: idHead.kicker, claim: idHead.claim } : head;
+    try {
+      window.localStorage.setItem(PREVIEW_KEY, JSON.stringify({
+        title: h.title, kicker: h.kicker, claim: h.claim, blocks: lang === "id" ? idBlocks : blocks, lang,
+      }));
+      return true;
+    } catch {
+      setMessage({ tone: "error", text: "This browser would not hold the preview. Try again after saving." });
+      return false;
+    }
+  }, [editLang, head, idHead, blocks, idBlocks]);
+  const openPreview = (size: "phone" | "wide") => { if (leaveForPreview()) setPreview(size); };
+  // While it is open, the preview follows the writing.
+  useEffect(() => { if (preview) leaveForPreview(); }, [preview, leaveForPreview]);
+
   const setMade = (i: number, p: Partial<MadeRow>) =>
     set("made", head.made.map((m, k) => (k === i ? { ...m, ...p } : m)));
 
@@ -397,6 +428,18 @@ export function ProjectWriter() {
               onUseAll={useAll}
             />
           )}
+          <details open={headOpen} onToggle={(e) => setHeadOpen(e.currentTarget.open)}
+            className="group rounded-lg border border-border open:pb-4">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0">
+                <span className={labelClass}>Header card</span>
+                {!headOpen && (
+                  <span className="block truncate text-[14px] sm:text-[13px] text-fg">{head.title || "No title yet"}</span>
+                )}
+              </span>
+              <span className="text-[12px] text-fg-muted shrink-0">{headOpen ? "Fold" : "Open"}</span>
+            </summary>
+            <div className="space-y-4 px-4">
           <Field label="Kicker" hint="The small line above the title — “Spatial analysis · Bintaro”">
             <input value={head.kicker} onChange={(e) => set("kicker", e.target.value)} className={inputClass} />
           </Field>
@@ -505,12 +548,18 @@ export function ProjectWriter() {
               <input type="date" value={head.date} onChange={(e) => set("date", e.target.value)} className={inputClass} />
             </Field>
           </div>
+            </div>
+          </details>
         </div>
 
         )}
 
         {editLang === "en" && (
         <div className="mt-8">
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <Button onClick={() => openPreview("phone")}>See as reader · phone</Button>
+            <Button onClick={() => openPreview("wide")}>Computer</Button>
+          </div>
           <BlockEditor
             key={editorKey}
             ref={editor}
@@ -537,6 +586,26 @@ export function ProjectWriter() {
             onCheckAll={checkAll}
           />
         </div>
+        )}
+
+        {preview && (
+          <div role="dialog" aria-modal="true" aria-label="See as reader"
+            className="fixed inset-0 z-[80] bg-black/50 flex flex-col items-center p-3 sm:p-6"
+            onKeyDown={(e) => { if (e.key === "Escape") setPreview(null); }}>
+            <div className="flex w-full max-w-[1200px] items-center justify-between gap-2 mb-2">
+              <span className="text-[13px] text-white">As a reader sees it · {preview === "phone" ? "phone, 390px" : "computer"} · not saved, not published</span>
+              <span className="flex gap-2">
+                <button type="button" onClick={() => setPreview(preview === "phone" ? "wide" : "phone")}
+                  className="min-h-10 rounded-md bg-white/15 px-3 text-[13px] text-white hover:bg-white/25">
+                  {preview === "phone" ? "Computer" : "Phone"}
+                </button>
+                <button type="button" autoFocus onClick={() => setPreview(null)}
+                  className="min-h-10 rounded-md bg-white px-3 text-[13px] text-black">Close</button>
+              </span>
+            </div>
+            <iframe src="/studio/preview" title="The study as a reader sees it"
+              className={`flex-1 rounded-lg bg-white border-0 ${preview === "phone" ? "w-[390px] max-w-full" : "w-full max-w-[1200px]"}`} />
+          </div>
         )}
 
         <ActionBar

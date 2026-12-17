@@ -36,7 +36,7 @@ export const READING_WORDS: Record<Lang, {
   summary: string; minutes: (n: number) => string; jump: string; sections: string;
   related: string; progress: string; close: string; section: string;
   sure: string; solid: string; careful: string; hunch: string; test: string;
-  data: string;
+  data: string; notes: string; back: string; dataset: string; decisions: string; code: string;
 }> = {
   id: {
     summary: "Ringkasnya",
@@ -53,6 +53,11 @@ export const READING_WORDS: Record<Lang, {
     hunch: "Masih dugaan",
     test: "Cara membuktikan saya salah",
     data: "Data",
+    notes: "Catatan",
+    back: "Kembali ke teks",
+    dataset: "Data yang dipakai",
+    decisions: "Pilihan yang saya buat",
+    code: "Lihat data dan kodenya",
   },
   en: {
     summary: "In short",
@@ -69,6 +74,11 @@ export const READING_WORDS: Record<Lang, {
     hunch: "Still a hunch",
     test: "How to prove me wrong",
     data: "Data",
+    notes: "Notes",
+    back: "Back to the text",
+    dataset: "The data",
+    decisions: "Choices I made",
+    code: "View data and code",
   },
 };
 

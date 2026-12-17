@@ -45,7 +45,7 @@ export const DRAW_UNITS: { unit: Unit; label: string }[] = [
 const UNITS = new Set<string>(DRAW_UNITS.map((u) => u.unit));
 
 /** A number as typed: "226", "3.5", "3,5" (a comma alone as the decimal), "12,507" or "12.507" as thousands. */
-function readNumber(raw: string): number | null {
+export function readNumber(raw: string): number | null {
   let t = raw.trim().replace(/\s/g, "");
   if (!t) return null;
   if (/^-?\d{1,3}([.,]\d{3})+$/.test(t)) t = t.replace(/[.,]/g, "");

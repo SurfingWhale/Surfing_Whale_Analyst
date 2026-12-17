@@ -24,7 +24,29 @@ export type BlockKind =
   // route's whitelist drops them — but the type is shared so the one editor
   // in app/studio/BlockEditor.tsx can write both.
   | "table"
-  | "embed";
+  | "embed"
+  // PRD Phase 3 (17 Dec 2026): the reading pieces that used to live only in
+  // code (app/lib/reading/extras.ts), now written as blocks in the studio.
+  // Each keeps its content in `text` (and `caption`) so it translates the
+  // same way a paragraph does.
+  /** A line chart from a small table typed in the studio (E2). */
+  | "chart"
+  /** One big number and what it counts (text = the number, caption = the label). */
+  | "stat"
+  /** One line said large. */
+  | "pull"
+  /** A source note; [^1] in a paragraph points to the first one (E5). */
+  | "footnote"
+  /** "How sure I am": lines starting solid:, careful:, hunch:, test:. */
+  | "sure"
+  /** Guess a number before the answer (text = the question, caption = what
+   *  is said after, guess = the slider). */
+  | "guess"
+  /** The data behind the study (D3): text = its name, url = where it lives,
+   *  caption = what it covers and its licence. */
+  | "dataset"
+  /** The choices the author made, one per line, in their own words (A5). */
+  | "decisions";
 
 export interface Block {
   kind: BlockKind;
@@ -50,7 +72,35 @@ export interface Block {
   /** image, projects only: "draw the line first" before the chart, written
    *  in the studio (app/lib/reading/drawBlock.ts). */
   draw?: BlockDraw;
+  /** A short id that stays with the block when it moves or is translated
+   *  (PRD M2). Given in the studio; blocks saved before it have none. */
+  id?: string;
+  /** chart: how the figures read (a Unit in app/lib/reading/types.ts).
+   *  guess: the slider's unit. */
+  unit?: string;
+  /** chart: the one series the chart is about; the rest go grey. */
+  focus?: string;
+  /** guess: the slider. */
+  guess?: { min: number; max: number; step: number; answer: number };
+  /** image, chart: where its data and code live, shown as "View data and
+   *  code" under it (PRD D2). https only. */
+  code?: string;
 }
+
+/** A fresh block id (PRD M2). */
+export const blockId = () => Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+
+/** Every block with an id, the ones it has kept as they are (PRD M2). */
+export const withIds = (blocks: Block[]): Block[] => {
+  const seen = new Set<string>();
+  return blocks.map((b) => {
+    if (b.id && !seen.has(b.id)) { seen.add(b.id); return b; }
+    let id = blockId();
+    while (seen.has(id)) id = blockId();
+    seen.add(id);
+    return { ...b, id };
+  });
+};
 
 export interface PostMeta {
   id: string;

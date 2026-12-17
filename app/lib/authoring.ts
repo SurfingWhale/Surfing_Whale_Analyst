@@ -280,6 +280,19 @@ export function lint(blocks: Block[]): Finding[] {
       }
     }
   });
+  // Footnote marks that point past the last footnote (PRD E5).
+  const notes = blocks.filter((b) => b.kind === "footnote" && b.text.trim()).length;
+  blocks.forEach((b, i) => {
+    for (const m of b.text.matchAll(/\[\^(\d{1,2})\]/g)) {
+      if (Number(m[1]) > notes) {
+        out.push({ block: i, rule: "Footnote with no note", note: `[^${m[1]}] points to footnote ${m[1]}, but the study has ${notes}. Add a Footnote block.`, excerpt: cut(b.text) });
+        break;
+      }
+    }
+    if (b.kind === "chart" && b.text.trim() && !b.caption?.trim()) {
+      out.push({ block: i, rule: "Chart without its point", note: "Write what the chart shows as a sentence, as its title.", excerpt: cut(b.text.split("\n")[0]) });
+    }
+  });
   // The ending: the last two prose blocks.
   const last = blocks.map((b, i) => [b, i] as const).filter(([b]) => PROSE.has(b.kind) && b.kind !== "heading" && b.text.trim()).slice(-2);
   for (const [b, i] of last) {

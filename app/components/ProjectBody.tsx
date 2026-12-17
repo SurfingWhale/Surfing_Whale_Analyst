@@ -22,6 +22,8 @@ import { Scrolly } from "@/app/components/reading/Scrolly";
 import { Story } from "@/app/components/reading/Story";
 import { HowSure } from "@/app/components/reading/HowSure";
 import dynamic from "next/dynamic";
+import { chartSpec, guessOf, sureOf } from "@/app/lib/reading/blocks";
+import { READING_WORDS } from "@/app/lib/reading/summary";
 
 // Heavier interactive views are their own chunks, loaded only by the
 // studies that use them.
@@ -155,12 +157,12 @@ function Picture({ block, lang, extras }: { block: Block; lang?: Lang; extras?: 
   );
 }
 
-function Piece({ run, lang, extras }: { run: Run; lang?: Lang; extras?: ReadingExtras & { lang: Lang } }) {
+function Piece({ run, lang, extras, notes }: { run: Run; lang?: Lang; extras?: ReadingExtras & { lang: Lang }; notes?: string }) {
   if ("list" in run) {
     const Tag = run.list === "bullet" ? "ul" : "ol";
     return (
       <Tag className={`${run.list === "bullet" ? "list-disc" : "list-decimal"} pl-5 space-y-1.5 my-4 marker:text-fg-muted`}>
-        {run.items.map((b, i) => <li key={i}>{b.text}</li>)}
+        {run.items.map((b, i) => <li key={i}><InkText as="span" text={b.text} notes={notes} /></li>)}
       </Tag>
     );
   }
@@ -194,23 +196,121 @@ function Piece({ run, lang, extras }: { run: Run; lang?: Lang; extras?: ReadingE
         />
       );
     case "image":
-      return <Picture block={block} lang={lang} extras={extras} />;
+      return (
+        <>
+          <Picture block={block} lang={lang} extras={extras} />
+          {block.code && <CodeLink href={block.code} lang={lang} />}
+        </>
+      );
+    case "chart": {
+      const spec = chartSpec(block);
+      if (!spec) return null;
+      const l: Lang = lang ?? extras?.lang ?? "en";
+      return (
+        <>
+          <Rise><LineChart spec={spec} lang={l} /></Rise>
+          {block.code && <CodeLink href={block.code} lang={lang} />}
+        </>
+      );
+    }
+    case "stat":
+      return block.text.trim() ? <BigStat stat={{ value: block.text.trim(), label: block.caption ?? "" }} /> : null;
+    case "pull":
+      return <Rise><PullQuote text={block.text} /></Rise>;
+    case "footnote":
+      // Listed together at the end of the study (Notes, below).
+      return null;
+    case "sure": {
+      const sure = sureOf(block.text);
+      return sure ? <HowSure sure={sure} lang={lang ?? extras?.lang ?? "en"} /> : null;
+    }
+    case "guess": {
+      const guess = guessOf(block);
+      return guess ? <GuessBlock guess={guess} lang={lang ?? extras?.lang ?? "en"}>{null}</GuessBlock> : null;
+    }
+    case "dataset":
+      return <Dataset block={block} lang={lang ?? "en"} />;
+    case "decisions":
+      return <Decisions text={block.text} lang={lang ?? "en"} />;
     case "heading":
       // Only reached for a heading inside the opening, which cannot happen —
       // split() makes every heading a section. Kept so the switch is total.
       return <h2 className="read-title mt-10 mb-3">{block.text}</h2>;
     default: {
       const after = afterFor(block.text, extras);
-      if (!after) return <InkText text={block.text} />;
+      if (!after) return <InkText text={block.text} notes={notes} />;
       const l: Lang = extras?.lang ?? lang ?? "en";
       return (
         <>
-          <InkText text={block.text} />
+          <InkText text={block.text} notes={notes} />
           <ViewOf viz={after} lang={l} />
         </>
       );
     }
   }
+}
+
+/** "View data and code" under a chart (PRD D2). */
+function CodeLink({ href, lang }: { href: string; lang?: Lang }) {
+  return (
+    <p className="-mt-4 mb-8 text-[13px] leading-[1.6]">
+      <a href={href} target="_blank" rel="noopener noreferrer"
+        className="inline-flex min-h-11 items-center font-mono text-[12px] text-fg-muted underline underline-offset-2 hover:text-fg">
+        {READING_WORDS[lang ?? "en"].code} ↗
+      </a>
+    </p>
+  );
+}
+
+/** The data a study stands on, as a card (PRD D3). */
+function Dataset({ block, lang }: { block: Block; lang: Lang }) {
+  return (
+    <aside className="my-8 rounded-xl border border-border bg-bg-subtle px-5 py-4">
+      <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-fg-muted">{READING_WORDS[lang].dataset}</p>
+      <p className="mt-1.5 font-medium text-fg">
+        {block.url ? (
+          <a href={block.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 decoration-border-strong hover:decoration-fg">
+            {block.text}
+          </a>
+        ) : block.text}
+      </p>
+      {block.caption && <p className="mt-1 text-[14px] leading-[1.55] text-fg-body">{block.caption}</p>}
+    </aside>
+  );
+}
+
+/** The choices the author made, in their own words (PRD A5). */
+function Decisions({ text, lang }: { text: string; lang: Lang }) {
+  const lines = text.split(/\r?\n/).map((l) => l.replace(/^[-*•]\s*/, "").trim()).filter(Boolean);
+  if (!lines.length) return null;
+  return (
+    <aside className="my-8 rounded-xl border border-border px-5 py-4">
+      <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-fg-muted">{READING_WORDS[lang].decisions}</p>
+      <ul className="mt-2 list-disc pl-5 space-y-1.5 marker:text-fg-muted">
+        {lines.map((l, i) => <li key={i}><InkText as="span" text={l} /></li>)}
+      </ul>
+    </aside>
+  );
+}
+
+/** The study's footnotes, numbered in the order they were written (PRD E5). */
+function Notes({ notes, prefix, lang }: { notes: Block[]; prefix: string; lang: Lang }) {
+  const w = READING_WORDS[lang];
+  return (
+    <ReadBlock text className="mt-12">
+      <section aria-label={w.notes} className="border-t border-border pt-6">
+        <h2 className="font-mono text-[11px] uppercase tracking-[0.08em] text-fg-muted">{w.notes}</h2>
+        <ol className="mt-3 list-decimal pl-5 space-y-2 text-[14px] leading-[1.6] text-fg-body marker:text-fg-muted">
+          {notes.map((b, i) => (
+            <li key={i} id={`${prefix}-${i + 1}`}>
+              <InkText as="span" text={b.text} />{" "}
+              <a href={`#${prefix}-ref-${i + 1}`} aria-label={w.back} className="text-fg-muted no-underline hover:text-fg">↩</a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </ReadBlock>
+  );
 }
 
 /**
@@ -327,7 +427,12 @@ export function ProjectBody({
   extras?: ReadingExtras & { lang: Lang };
 }) {
   let n = 0;
-  const sure = extras?.sure ? <HowSure key="sure" sure={extras.sure} lang={extras.lang} /> : null;
+  const all = parts.flatMap((p) => (p.kind === "section" ? p.blocks : []));
+  const footnotes = all.filter((b) => b.kind === "footnote" && b.text.trim());
+  const notes = `${anchor ?? "s"}-fn`;
+  // A "How sure I am" written in the studio replaces the one in code.
+  const ownSure = all.some((b) => b.kind === "sure");
+  const sure = extras?.sure && !ownSure ? <HowSure key="sure" sure={extras.sure} lang={extras.lang} /> : null;
   const at = sure ? sureAt(parts) : -1;
   return (
     <>
@@ -336,13 +441,14 @@ export function ProjectBody({
         return i === at ? [sure, piece] : piece;
       })}
       {at === parts.length && sure}
+      {footnotes.length > 0 && <Notes notes={footnotes} prefix={notes} lang={lang ?? extras?.lang ?? "en"} />}
     </>
   );
 
   function renderPart(part: Part, i: number) {
     if (part.kind === "statement") return <Statement key={i} text={part.text} />;
     if (part.kind === "gallery") return <ProjectGallery key={i} images={part.images} />;
-    const body = group(part.blocks).map((run, k) => <Piece key={k} run={run} lang={lang} extras={extras} />);
+    const body = group(part.blocks).map((run, k) => <Piece key={k} run={run} lang={lang} extras={extras} notes={notes} />);
     if (!part.title) {
       return (
         <ReadBlock key={i} text className="mb-6 [&_p]:mb-5">

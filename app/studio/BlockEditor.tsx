@@ -21,6 +21,7 @@ import { size } from "@/app/darkroom/downscale";
 import { sendPhoto } from "@/app/darkroom/sendPhoto";
 import { LibraryPicker, type LibraryPhoto } from "./LibraryPicker";
 import { DrawGuessFields } from "./DrawGuessFields";
+import { DRAW_UNITS } from "@/app/lib/reading/drawBlock";
 import { Button, Field, Plus, hintClass, inputClass, labelClass } from "@/app/studio/ui";
 
 const KIND_LABEL: Record<BlockKind, string> = {
@@ -35,6 +36,31 @@ const KIND_LABEL: Record<BlockKind, string> = {
   image: "Image",
   table: "Table",
   embed: "Live embed",
+  chart: "Chart from data",
+  stat: "Big number",
+  pull: "Pull quote",
+  footnote: "Footnote",
+  sure: "How sure I am",
+  guess: "Guess first",
+  dataset: "Dataset",
+  decisions: "Choices I made",
+};
+
+/** What each kind is for, in the "/" menu (PRD E1). */
+const KIND_HINT: Partial<Record<BlockKind, string>> = {
+  paragraph: "Plain text",
+  heading: "Starts a numbered section",
+  quote: "One line said large, edge to edge",
+  table: "Rows split by |",
+  embed: "A live map or dashboard",
+  chart: "A line chart from a small table",
+  stat: "One number and what it counts",
+  pull: "A line from the text, said large",
+  footnote: "A source note; [^1] points to it",
+  sure: "solid:, careful:, hunch:, test: lines",
+  guess: "The reader guesses a number first",
+  dataset: "The data the study stands on",
+  decisions: "Your choices, in your own words",
 };
 
 // What a block looks like while it is being written — close enough to the
@@ -52,6 +78,27 @@ const KIND_CLASS: Record<BlockKind, string> = {
   divider: "",
   image: "",
   embed: "",
+  pull: "text-[16px] sm:text-[15px] leading-[1.5] font-medium text-fg border-l-[3px] border-[var(--brand-ink)] pl-4",
+  footnote: "text-[16px] sm:text-[12px] leading-[1.7] text-fg-body pl-4 border-l border-border",
+  sure: "text-[16px] sm:text-[13px] leading-[1.8] text-fg bg-bg-subtle rounded-md p-3",
+  decisions: "text-[16px] sm:text-[13px] leading-[1.8] text-fg bg-bg-subtle rounded-md p-3",
+  chart: "",
+  stat: "",
+  guess: "",
+  dataset: "",
+};
+
+/** Kinds written in fields of their own, not one textarea. */
+const FIELDS: BlockKind[] = ["divider", "image", "embed", "chart", "stat", "guess", "dataset"];
+/** Kinds where Enter is a new line inside the block, not a new block. */
+const MULTILINE: BlockKind[] = ["table", "code", "sure", "decisions"];
+
+const PLACEHOLDER: Partial<Record<BlockKind, string>> = {
+  table: "Region | Courts | Population\nPondok Aren | 14 | 180,000",
+  sure: "solid: What the data shows plainly\ncareful: True as far as it goes\nhunch: Fits, but not tested\ntest: One cheap check that would prove me wrong",
+  decisions: "One choice per line, in your own words: what you left out, which year you picked, why",
+  footnote: "Source: who published it, the year, and where",
+  pull: "One line from the study worth saying large",
 };
 
 /** Leading markers, checked longest-first so `### ` never matches `## `. */
@@ -67,18 +114,21 @@ const SHORTCUTS: [string, BlockKind][] = [
 ];
 
 /** Kinds that live in a textarea, as opposed to a figure with its own fields. */
-const typed = (k: BlockKind) => k !== "divider" && k !== "image" && k !== "embed";
+const typed = (k: BlockKind) => !FIELDS.includes(k);
 
 export const emptyBody = (): Block[] => [{ kind: "paragraph", text: "" }];
 
 export const POST_KINDS: BlockKind[] = [
   "paragraph", "heading", "subheading", "quote", "bullet", "number", "code", "divider",
 ];
-export const PROJECT_KINDS: BlockKind[] = [...POST_KINDS, "table", "embed"];
+export const PROJECT_KINDS: BlockKind[] = [
+  ...POST_KINDS, "table", "embed",
+  "chart", "stat", "pull", "footnote", "sure", "guess", "dataset", "decisions",
+];
 
 export function countWords(blocks: Block[]): number {
   return blocks.reduce(
-    (n, b) => n + (typed(b.kind) && b.kind !== "table" ? b.text.trim().split(/\s+/).filter(Boolean).length : 0),
+    (n, b) => n + (typed(b.kind) && b.kind !== "table" && b.kind !== "footnote" ? b.text.trim().split(/\s+/).filter(Boolean).length : 0),
     0
   );
 }
@@ -225,7 +275,17 @@ export const BlockEditor = forwardRef<
     // a table is its rows. Shift+Enter anywhere does the same. Enter on an
     // empty last line leaves the block — so pressing it twice at the end
     // gets out, the way it does in a list in most editors.
-    const multiline = blocks[i].kind === "table" || blocks[i].kind === "code";
+    const q = slashQuery(blocks[i]);
+    if (q !== null && e.key === "Enter") {
+      const hit = slashHits(q)[0];
+      if (hit) { e.preventDefault(); return pick(i, hit); }
+    }
+    if (q !== null && e.key === "Escape") {
+      e.preventDefault();
+      return write(i, { text: "" });
+    }
+
+    const multiline = MULTILINE.includes(blocks[i].kind);
     if (multiline && e.key === "Enter" && !e.shiftKey && el.selectionStart === el.value.length && el.value.endsWith("\n")) {
       e.preventDefault();
       wanted.current = { index: i + 1, caret: 0 };
@@ -285,6 +345,63 @@ export const BlockEditor = forwardRef<
 
   const setKind = (i: number, kind: BlockKind) =>
     patch(i, kind === "embed" ? { kind, text: blocks[i].text, url: "" } : { kind });
+
+  /** A block moved one place up or down (PRD E4). */
+  const move = (i: number, by: -1 | 1) => {
+    const j = i + by;
+    if (j < 0 || j >= blocks.length) return;
+    edit((b) => { [b[i], b[j]] = [b[j], b[i]]; return b; });
+    lastFocus.current = j;
+    requestAnimationFrame(() => rows.current[j]?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  };
+
+  // The "/" menu (PRD E1): a paragraph that is only "/" and a word opens a
+  // list of the blocks on offer; Enter takes the first, a tap takes any.
+  const slashQuery = (b: Block) => (b.kind === "paragraph" && /^\/[\p{L} ]{0,20}$/u.test(b.text) ? b.text.slice(1).trim().toLowerCase() : null);
+  const slashHits = (q: string) =>
+    kinds.filter((k) => !q || KIND_LABEL[k].toLowerCase().includes(q) || k.includes(q));
+  const pick = (i: number, kind: BlockKind) => {
+    wanted.current = typed(kind) ? { index: i, caret: 0 } : null;
+    edit((b) => {
+      b[i] = {
+        ...keep(b[i]), ...mine, kind, text: "",
+        ...(kind === "embed" ? { url: "" } : {}),
+        ...(kind === "guess" ? { guess: { min: 0, max: 100, step: 1, answer: 50 } } : {}),
+      };
+      if (kind === "divider") b.splice(i + 1, 0, { ...mine, kind: "paragraph", text: "" });
+      return b;
+    });
+  };
+
+  /** Bold, italic, a link or a footnote around what is selected (PRD E5). */
+  const mark = (i: number, how: "bold" | "italic" | "link" | "note") => {
+    const el = areas.current[i];
+    if (!el) return;
+    const { selectionStart: a, selectionEnd: z, value } = el;
+    const sel = value.slice(a, z);
+    let insert: string;
+    if (how === "note") {
+      const n = blocks.filter((b) => b.kind === "footnote").length + 1;
+      insert = `${sel}[^${n}]`;
+      edit((b) => {
+        b[i] = { ...b[i], text: value.slice(0, a) + insert + value.slice(z), ...typedInto(b[i]) };
+        b.push({ ...mine, kind: "footnote", text: "" });
+        return b;
+      });
+      wanted.current = { index: blocks.length, caret: 0 };
+      return;
+    }
+    if (how === "link") {
+      const url = window.prompt("Link to (https only)", "https://");
+      if (!url || !/^https:\/\/\S+$/.test(url.trim())) return;
+      insert = `[${sel || "link"}](${url.trim()})`;
+    } else {
+      const m = how === "bold" ? "**" : "*";
+      insert = `${m}${sel || (how === "bold" ? "bold" : "italic")}${m}`;
+    }
+    wanted.current = { index: i, caret: a + insert.length };
+    write(i, { text: value.slice(0, a) + insert + value.slice(z) });
+  };
 
   const removeBlock = (i: number) =>
     edit((b) => (b.length === 1 ? emptyBody() : b.filter((_, k) => k !== i)));
@@ -370,7 +487,15 @@ export const BlockEditor = forwardRef<
                   </Field>
                 )}
                 {captions && <DrawGuessFields draw={block.draw} onChange={(draw) => patch(i, { draw })} />}
+                {captions && (
+                  <Field label="Data and code" hint="Optional — where this chart's data and code live (https). Shown as “View data and code”" className="mt-2">
+                    <input value={block.code ?? ""} onChange={(e) => patch(i, { code: e.target.value.trim() || undefined })}
+                      inputMode="url" placeholder="https://github.com/…" className={`${inputClass} font-mono`} />
+                  </Field>
+                )}
               </figure>
+            ) : block.kind === "chart" || block.kind === "stat" || block.kind === "guess" || block.kind === "dataset" ? (
+              <FieldBlock block={block} blocks={blocks} write={(p) => write(i, p)} patch={(p) => patch(i, p)} />
             ) : block.kind === "embed" ? (
               <figure className="m-0 py-2 space-y-2 rounded-md border border-dashed border-border-strong p-3">
                 <Field label="Live page" hint="A map, a dashboard — https only">
@@ -402,15 +527,43 @@ export const BlockEditor = forwardRef<
                   onKeyDown={(e) => onKeyDown(i, e)}
                   placeholder={
                     i === 0 ? placeholder
-                    : block.kind === "table" ? "Region | Courts | Population\nPondok Aren | 14 | 180,000"
-                    : ""
+                    : PLACEHOLDER[block.kind] ?? (block.kind === "paragraph" && kinds.length > 9 ? "Type / for a block" : "")
                   }
                   spellCheck={block.kind !== "table" && block.kind !== "code"}
+                  aria-expanded={slashQuery(block) !== null ? true : undefined}
                   aria-label={`${KIND_LABEL[block.kind]} block ${i + 1}`}
                   className={`block w-full bg-transparent border-0 rounded-none p-0 resize-none overflow-hidden focus:outline-none placeholder:text-fg-muted ${KIND_CLASS[block.kind]}`}
                 />
                 {block.kind === "table" && (
                   <p className={`${hintClass} mt-1`}>One row per line, cells split by <span className="font-mono">|</span>. The first line is the header. Enter twice at the end to leave the table.</p>
+                )}
+                {block.kind === "footnote" && (
+                  <p className={`${hintClass} mt-1`}>Footnote {blocks.slice(0, i + 1).filter((b) => b.kind === "footnote").length}. Write [^{blocks.slice(0, i + 1).filter((b) => b.kind === "footnote").length}] in a paragraph to point to it. All notes are listed at the end of the study.</p>
+                )}
+                {block.kind === "decisions" && (
+                  <p className={`${hintClass} mt-1`}>Yours to write. Shown at the end as &ldquo;Choices I made&rdquo;.</p>
+                )}
+                {slashQuery(block) !== null && (
+                  <ul role="listbox" aria-label="Insert a block"
+                    className="mt-2 mb-1 max-h-[320px] overflow-y-auto rounded-lg border border-border bg-bg shadow-sm divide-y divide-border">
+                    {slashHits(slashQuery(block) ?? "").map((k, n) => (
+                      <li key={k} role="option" aria-selected={n === 0}>
+                        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(i, k)}
+                          className={`w-full min-h-11 px-3 py-2 text-left flex items-baseline gap-3 hover:bg-bg-muted ${n === 0 ? "bg-bg-subtle" : ""}`}>
+                          <span className="text-[14px] sm:text-[13px] text-fg">{KIND_LABEL[k]}</span>
+                          {KIND_HINT[k] && <span className="text-[12px] sm:text-[11px] text-fg-muted">{KIND_HINT[k]}</span>}
+                        </button>
+                      </li>
+                    ))}
+                    <li>
+                      <button type="button" onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => { write(i, { text: "" }); fileInput.current?.click(); }}
+                        className="w-full min-h-11 px-3 py-2 text-left flex items-baseline gap-3 hover:bg-bg-muted">
+                        <span className="text-[14px] sm:text-[13px] text-fg">Photo or chart image</span>
+                        <span className="text-[12px] sm:text-[11px] text-fg-muted">Upload a picture</span>
+                      </button>
+                    </li>
+                  </ul>
                 )}
               </div>
             )}
@@ -432,6 +585,25 @@ export const BlockEditor = forwardRef<
                     <option key={k} value={k}>{KIND_LABEL[k]}</option>
                   ))}
               </select>
+              {typed(block.kind) && block.kind !== "code" && block.kind !== "table" && (
+                <span className="flex items-center gap-1" aria-label="Format">
+                  {([["bold", "B", "Bold"], ["italic", "I", "Italic"], ["link", "↗", "Link"], ["note", "¹", "Footnote"]] as const).map(([how, glyph, name]) => (
+                    <button key={how} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => mark(i, how)}
+                      aria-label={`${name} — around the selected words`} title={name}
+                      className={`grid place-items-center w-10 h-10 sm:w-7 sm:h-7 rounded-md text-fg-muted hover:text-fg hover:bg-bg-muted text-[14px] sm:text-[12px] ${how === "bold" ? "font-semibold" : how === "italic" ? "italic font-serif" : ""}`}>
+                      {glyph}
+                    </button>
+                  ))}
+                </span>
+              )}
+              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move block ${i + 1} up`}
+                className="grid place-items-center w-10 h-10 sm:w-7 sm:h-7 rounded-md text-fg-muted hover:text-fg hover:bg-bg-muted disabled:opacity-30">
+                <svg viewBox="0 0 14 14" className="w-3 h-3 stroke-current stroke-[1.5] [stroke-linecap:round] [stroke-linejoin:round]" fill="none" aria-hidden="true"><path d="M3 8.5l4-4 4 4" /></svg>
+              </button>
+              <button type="button" onClick={() => move(i, 1)} disabled={i === blocks.length - 1} aria-label={`Move block ${i + 1} down`}
+                className="grid place-items-center w-10 h-10 sm:w-7 sm:h-7 rounded-md text-fg-muted hover:text-fg hover:bg-bg-muted disabled:opacity-30">
+                <svg viewBox="0 0 14 14" className="w-3 h-3 stroke-current stroke-[1.5] [stroke-linecap:round] [stroke-linejoin:round]" fill="none" aria-hidden="true"><path d="M3 5.5l4 4 4-4" /></svg>
+              </button>
               <button
                 type="button"
                 onClick={() => removeBlock(i)}
@@ -491,5 +663,108 @@ function Origin({ block, onCheck }: { block: Block; onCheck: (checked: boolean) 
         </button>
       )}
     </div>
+  );
+}
+
+/**
+ * The blocks written in fields of their own (PRD Phase 3): a chart from a
+ * small table, a big number, a guess and a dataset card. Each keeps its main
+ * content in `text` so it translates like any other block.
+ */
+function FieldBlock({
+  block,
+  blocks,
+  write,
+  patch,
+}: {
+  block: Block;
+  blocks: Block[];
+  write: (p: Partial<Block>) => void;
+  patch: (p: Partial<Block>) => void;
+}) {
+  const unitSelect = (
+    <Field label="Unit" hint="How the numbers read">
+      <select value={block.unit ?? "num0"} onChange={(e) => patch({ unit: e.target.value })} className={inputClass}>
+        {DRAW_UNITS.map((u) => <option key={u.unit} value={u.unit}>{u.label}</option>)}
+      </select>
+    </Field>
+  );
+  const box = "m-0 py-2 space-y-2 rounded-md border border-dashed border-border-strong p-3";
+  if (block.kind === "chart") {
+    const names = (block.text.split("\n")[0] ?? "").split("|").slice(1).map((c) => c.trim()).filter(Boolean);
+    return (
+      <figure className={box}>
+        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-fg-muted">Chart from data</p>
+        <Field label="The point, as a sentence" hint="The chart's title: what the reader should see">
+          <input value={block.caption ?? ""} onChange={(e) => write({ caption: e.target.value })} className={inputClass} />
+        </Field>
+        <Field label="Data" hint="First line names the columns (year first). One row per line, cells split by |">
+          <textarea value={block.text} onChange={(e) => write({ text: e.target.value })} rows={5} spellCheck={false}
+            placeholder={"Year | Indonesia | Malaysia\n2010 | 2.5 | 2.1\n2020 | 2.2 | 1.8"}
+            className={`${inputClass} font-mono h-auto py-2 leading-[1.7]`} />
+        </Field>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {unitSelect}
+          <Field label="The line it is about" hint="One strong colour, the rest grey">
+            <select value={block.focus ?? ""} onChange={(e) => patch({ focus: e.target.value || undefined })} className={inputClass}>
+              <option value="">Every line in colour</option>
+              {names.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </Field>
+        </div>
+        <Field label="Data and code" hint="Optional — https. Shown as “View data and code”">
+          <input value={block.code ?? ""} onChange={(e) => patch({ code: e.target.value.trim() || undefined })}
+            inputMode="url" placeholder="https://github.com/…" className={`${inputClass} font-mono`} />
+        </Field>
+      </figure>
+    );
+  }
+  if (block.kind === "stat") {
+    return (
+      <figure className={box}>
+        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-fg-muted">Big number</p>
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
+          <Field label="Number"><input value={block.text} onChange={(e) => write({ text: e.target.value })} placeholder="1 in 3" className={`${inputClass} font-medium`} /></Field>
+          <Field label="What it counts"><input value={block.caption ?? ""} onChange={(e) => write({ caption: e.target.value })} className={inputClass} /></Field>
+        </div>
+      </figure>
+    );
+  }
+  if (block.kind === "guess") {
+    const g = block.guess ?? { min: 0, max: 100, step: 1, answer: 50 };
+    const num = (k: keyof typeof g) => (
+      <Field label={k === "answer" ? "Answer" : k === "step" ? "Step" : k === "min" ? "From" : "To"}>
+        <input type="number" inputMode="decimal" value={Number.isFinite(g[k]) ? g[k] : ""}
+          onChange={(e) => patch({ guess: { ...g, [k]: Number(e.target.value) } })} className={`${inputClass} tabular-nums`} />
+      </Field>
+    );
+    return (
+      <figure className={box}>
+        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-fg-muted">Guess first</p>
+        <Field label="Question" hint="Ask for one number the reader can guess">
+          <input value={block.text} onChange={(e) => write({ text: e.target.value })} className={inputClass} />
+        </Field>
+        <div className="grid gap-2 grid-cols-2 sm:grid-cols-4">{num("min")}{num("max")}{num("step")}{num("answer")}</div>
+        {unitSelect}
+        <Field label="After the reveal" hint="One or two sentences">
+          <input value={block.caption ?? ""} onChange={(e) => write({ caption: e.target.value })} className={inputClass} />
+        </Field>
+      </figure>
+    );
+  }
+  // dataset
+  return (
+    <figure className={box}>
+      <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-fg-muted">Dataset {blocks.filter((b) => b.kind === "dataset").indexOf(block) + 1}</p>
+      <Field label="Name" hint="Who publishes it and what it is">
+        <input value={block.text} onChange={(e) => write({ text: e.target.value })} placeholder="BPS, Statistik Indonesia 2024" className={inputClass} />
+      </Field>
+      <Field label="Where it lives" hint="https">
+        <input value={block.url ?? ""} onChange={(e) => patch({ url: e.target.value.trim() })} inputMode="url" placeholder="https://…" className={`${inputClass} font-mono`} />
+      </Field>
+      <Field label="What it covers" hint="Years, places, rows, licence">
+        <input value={block.caption ?? ""} onChange={(e) => write({ caption: e.target.value })} className={inputClass} />
+      </Field>
+    </figure>
   );
 }
