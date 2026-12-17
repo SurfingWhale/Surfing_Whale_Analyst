@@ -26,7 +26,7 @@ import {
   hintClass,
   inputClass,
   labelClass,
-  textareaClass,
+  growTextareaClass,
   type Busy,
   type Item,
   type Message,
@@ -405,18 +405,18 @@ export function ProjectWriter() {
               className={`${inputClass} font-medium`} />
           </Field>
           <Field label="Claim" hint="The answer, in one or two sentences, before any of the working">
-            <textarea value={head.claim} onChange={(e) => set("claim", e.target.value)} rows={3} className={textareaClass} />
+            <textarea value={head.claim} onChange={(e) => set("claim", e.target.value)} rows={3} className={growTextareaClass} />
           </Field>
           <Field label="Facts" hint="One per line — year, place, method. Shown as a row under the title">
             <textarea value={head.facts} onChange={(e) => set("facts", e.target.value)} rows={3}
-              placeholder={"2026\nBintaro, 22 kelurahan\nPython · GeoPandas"} className={textareaClass} />
+              placeholder={"2026\nBintaro, 22 kelurahan\nPython · GeoPandas"} className={growTextareaClass} />
           </Field>
 
-          <fieldset className="space-y-2">
+          <fieldset className="min-w-0 space-y-2">
             <legend className={labelClass}>Made from</legend>
             <p className={hintClass}>What the work stands on: the data, the tools, the method.</p>
             {head.made.map((m, i) => (
-              <div key={i} className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)_auto] gap-2 items-center">
+              <div key={i} className="grid grid-cols-[minmax(0,5.5rem)_minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,8rem)_minmax(0,1fr)_auto] gap-2 items-center">
                 <input aria-label={`Row ${i + 1} label`} value={m.label} onChange={(e) => setMade(i, { label: e.target.value })}
                   placeholder="Data" className={inputClass} />
                 <div className="min-w-0">
@@ -477,7 +477,7 @@ export function ProjectWriter() {
               placeholder="/work/…" className={`${inputClass} font-mono`} />
           </Field>
 
-          <fieldset className="space-y-4 rounded-lg border border-border p-4">
+          <fieldset className="min-w-0 space-y-4 rounded-lg border border-border p-4">
             <legend className={`${labelClass} px-1`}>Card pictures</legend>
             <AssetPicker square label="Icon" hint="The logo or app icon beside the title"
               value={head.mark} onChange={(v) => set("mark", v)} />

@@ -21,7 +21,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { size } from "@/app/darkroom/downscale";
 import { sendPhoto } from "@/app/darkroom/sendPhoto";
-import { Button, DropZone, Field, PendingList, RoomHeader, hintClass, inputClass, labelClass, textareaClass, type Pending } from "./ui";
+import { Button, DropZone, Field, PendingList, RoomHeader, hintClass, inputClass, labelClass, growTextareaClass, type Pending } from "./ui";
 
 type Category = "portraits" | "everyday" | "landscapes";
 const CATEGORIES: Category[] = ["portraits", "everyday", "landscapes"];
@@ -348,7 +348,7 @@ export function Photos() {
                   hint="Optional — what a screen reader says, and what search can read"
                 >
                   <textarea
-                    className={textareaClass}
+                    className={growTextareaClass}
                     rows={2}
                     autoFocus
                     maxLength={300}

@@ -3,7 +3,18 @@ import { FIREBASE } from "./app/lib/firebaseConfig";
 
 const firebaseProject = FIREBASE.projectId;
 
+// The studio's test mode (app/studio/test/testMode.ts): sample content, no
+// sign-in, no database. "local" for a build started by hand with
+// STUDIO_TEST=1 off any host; "preview" on a Vercel preview deployment, where
+// it still waits for ?test in the address. Never on a production build, even
+// if someone sets the variable there.
+const vercelEnv = process.env.VERCEL_ENV;
+const hosted = Boolean(process.env.VERCEL || process.env.NETLIFY || process.env.CI);
+const studioTest =
+  vercelEnv === "preview" ? "preview" : process.env.STUDIO_TEST === "1" && !hosted ? "local" : "";
+
 const nextConfig: NextConfig = {
+  env: { STUDIO_TEST: studioTest },
   images: {
     remotePatterns: [
       // Photographs uploaded before the move to Supabase.
