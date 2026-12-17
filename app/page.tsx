@@ -1,4 +1,5 @@
 // app/page.tsx — Server Component, NO "use client"
+import { TailMark } from "@/app/components/TailMark";
 import { HeroSection } from "./components/sections/HeroSection";
 import { LangToggle } from "./components/LangToggle";
 import ProjectSectionWrapper from "./components/sections/ProjectSectionWrapper";
@@ -77,7 +78,9 @@ export default async function Home() {
         <div className="frame h-14 flex items-center justify-between gap-6">
           <AdminEntry>
             <span className="flex items-center gap-2 text-[13px] font-medium tracking-[-0.02em] whitespace-nowrap">
-              <span aria-hidden="true" className="logo-mark h-6 text-[var(--brand-ink)]" />
+              {/* The logo, which now and then flicks its tail and goes under
+                  (TailMark; still for anyone who asked for less motion). */}
+              <TailMark className="h-6 text-[var(--brand-ink)]" />
               Surfing Whale
             </span>
           </AdminEntry>
