@@ -5,9 +5,15 @@
 // tap or drag along it and read the value for any year. The title says the
 // point; the caption says what is drawn and where it came from. On a phone
 // it is a few hundred bytes of SVG, not a 1600px PNG.
+//
+// 17 Dec 2026, from the research on data stories (Burn-Murdoch, Muth): with
+// more than one line, each line carries its name at its end instead of a
+// legend; `focus` keeps one line in colour and greys the rest; `notes` put a
+// few words beside the points that matter. On a phone the notes would cover
+// the lines, so they become numbered dots with the words under the chart.
 import { useState } from "react";
 import type { Lang } from "@/app/lib/ui-text";
-import type { LineChartSpec } from "@/app/lib/reading/types";
+import type { LineChartSpec, Series } from "@/app/lib/reading/types";
 import { fmt, INK, niceTicks, tick } from "@/app/lib/reading/format";
 import { PAD, chartHeight, linePath, scale, useWidth, yearTicks } from "./chartKit";
 
@@ -20,7 +26,14 @@ export function LineChart({ spec, lang }: { spec: LineChartSpec; lang: Lang }) {
   const ys = spec.series.flatMap((s) => s.points.map((p) => p[1]));
   const y0 = spec.yMin ?? Math.min(...ys);
   const y1 = spec.yMax ?? Math.max(...ys);
-  const x = scale(xs[0], xs[xs.length - 1], PAD.l, width - PAD.r);
+  const multi = spec.series.length > 1;
+  const dim = (s: Series) => !!spec.focus && s.key !== spec.focus;
+  const colorOf = (s: Series) => (dim(s) ? INK.grey : s.color);
+  // Room on the right for the names at the line ends.
+  const longest = multi ? Math.max(...spec.series.map((s) => s.label.length)) : 0;
+  const right = multi ? Math.min(Math.round(width * 0.32), Math.max(PAD.r, Math.round(longest * 6.6) + 12 + (width < 480 && spec.notes?.length ? 9 : 0))) : PAD.r;
+  const xEnd = width - right;
+  const x = scale(xs[0], xs[xs.length - 1], PAD.l, xEnd);
   const y = scale(y0, y1, height - PAD.b, PAD.t);
   const yt = niceTicks(y0, y1, 4);
   const xt = yearTicks(xs[0], xs[xs.length - 1], width);
@@ -39,6 +52,15 @@ export function LineChart({ spec, lang }: { spec: LineChartSpec; lang: Lang }) {
     .map((s) => ({ s, p: s.points.find((p) => p[0] === at) }))
     .filter((r): r is { s: typeof spec.series[number]; p: [number, number] } => !!r.p);
   const tipLeft = at === null ? 0 : (x(at) / width) * 100;
+
+  // Notes on a phone would cover the lines: numbered dots, words below.
+  const small = width < 480;
+  const notes = (spec.notes ?? []).flatMap((n) => {
+    const s = spec.series.find((q) => q.key === n.series) ?? spec.series[0];
+    const i = s.points.findIndex((p) => p[0] === n.x);
+    if (i < 0) return [];
+    return [{ text: n.text, p: s.points[i], pos: markLabel(s.points, i, x, y) }];
+  });
 
   return (
     <figure className="my-8" data-chart-figure>
@@ -66,7 +88,7 @@ export function LineChart({ spec, lang }: { spec: LineChartSpec; lang: Lang }) {
         >
           {yt.map((v) => (
             <g key={v}>
-              <line x1={PAD.l} x2={width - PAD.r} y1={y(v)} y2={y(v)} stroke="var(--border-strong)" strokeWidth={1} />
+              <line x1={PAD.l} x2={xEnd} y1={y(v)} y2={y(v)} stroke="var(--border-strong)" strokeWidth={1} />
               <text x={PAD.l - 8} y={y(v) + 4} textAnchor="end" fontSize={11} className="fill-[var(--fg-muted)]">{tick(v, spec.unit, lang)}</text>
             </g>
           ))}
@@ -75,16 +97,39 @@ export function LineChart({ spec, lang }: { spec: LineChartSpec; lang: Lang }) {
           ))}
           {spec.ref && (
             <g>
-              <line x1={PAD.l} x2={width - PAD.r} y1={y(spec.ref.y)} y2={y(spec.ref.y)} stroke={INK.greyDark} strokeDasharray="4 4" strokeWidth={1.2} />
-              <text x={width - PAD.r} y={y(spec.ref.y) - 6} textAnchor="end" fontSize={11} className="fill-[var(--fg-muted)]">{spec.ref.label}</text>
+              <line x1={PAD.l} x2={xEnd} y1={y(spec.ref.y)} y2={y(spec.ref.y)} stroke={INK.greyDark} strokeDasharray="4 4" strokeWidth={1.2} />
+              <text x={xEnd} y={y(spec.ref.y) - 6} textAnchor="end" fontSize={11} className="fill-[var(--fg-muted)]">{spec.ref.label}</text>
             </g>
           )}
-          {spec.series.map((s) => (
+          {/* Grey lines first, so the line the chart is about sits on top. */}
+          {[...spec.series].sort((a, b) => Number(!dim(a)) - Number(!dim(b))).map((s) => (
             <g key={s.key}>
-              <path d={linePath(s.points, x, y)} pathLength={1} className="sw-draw" fill="none" stroke={s.color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+              <path d={linePath(s.points, x, y)} pathLength={1} className="sw-draw" fill="none" stroke={colorOf(s)} strokeWidth={dim(s) ? 1.6 : 2.5} strokeLinejoin="round" strokeLinecap="round" />
               {spec.dots && s.points.map(([px, py]) => (
-                <circle key={px} cx={x(px)} cy={y(py)} r={3.5} fill={s.color} />
+                <circle key={px} cx={x(px)} cy={y(py)} r={dim(s) ? 2.5 : 3.5} fill={colorOf(s)} />
               ))}
+            </g>
+          ))}
+          {multi && endLabels(spec.series, y).map(({ s, ly, py }) => (
+            <g key={s.key}>
+              {Math.abs(ly - py) > 3 && (
+                <line x1={x(s.points[s.points.length - 1][0]) + 3} x2={xEnd + 5} y1={py} y2={ly - 4} stroke={colorOf(s)} strokeWidth={1} />
+              )}
+              <text x={xEnd + 7 + (small && notes.some((n) => n.p === s.points[s.points.length - 1]) ? 9 : 0)} y={ly} fontSize={12} fontWeight={dim(s) ? 400 : 600}
+                className={dim(s) ? "fill-[var(--fg-muted)]" : undefined} style={dim(s) ? undefined : { fill: s.color }}>
+                {s.label}
+              </text>
+            </g>
+          ))}
+          {notes.map((n, k) => (
+            <g key={`note-${k}`}>
+              <circle cx={x(n.p[0])} cy={y(n.p[1])} r={small ? 8 : 4} fill={small ? "var(--fg)" : "var(--bg)"} stroke="var(--fg)" strokeWidth={1.5} />
+              {small ? (
+                <text x={x(n.p[0])} y={y(n.p[1]) + 3.5} textAnchor="middle" fontSize={10} fontWeight={600} className="fill-[var(--bg)]">{k + 1}</text>
+              ) : (
+                <text x={x(n.p[0]) + n.pos.dx} y={y(n.p[1]) + n.pos.dy} textAnchor={n.pos.anchor} fontSize={12} className="fill-[var(--fg)]"
+                  paintOrder="stroke" stroke="var(--bg)" strokeWidth={4} strokeLinejoin="round">{n.text}</text>
+              )}
             </g>
           ))}
           {placeMarks(spec.marks ?? [], spec.series[0].points, x, y, (v) => fmt(v, spec.unit, lang)).map(({ m, i, pos }) => {
@@ -118,16 +163,41 @@ export function LineChart({ spec, lang }: { spec: LineChartSpec; lang: Lang }) {
             <p className="font-mono text-[11px] text-fg-muted">{at}</p>
             {rows.map(({ s, p }) => (
               <p key={s.key} className="text-[13px] font-medium text-fg tabular-nums whitespace-nowrap">
-                {spec.series.length > 1 && <span style={{ color: s.color }}>● </span>}
+                {multi && <span style={{ color: colorOf(s) }}>● </span>}
+                {multi && <span className="font-normal text-fg-muted">{s.label} </span>}
                 {fmt(p[1], spec.unit, lang)}
               </p>
             ))}
           </div>
         )}
       </div>
+      {small && notes.length > 0 && (
+        <ol className="mt-2 space-y-1 text-[13px] leading-[1.5] text-fg">
+          {notes.map((n, k) => (
+            <li key={k} className="flex gap-2">
+              <span aria-hidden="true" className="mt-[1px] inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[var(--fg)] text-[10px] font-semibold text-[var(--bg)]">{k + 1}</span>
+              <span>{n.text}</span>
+            </li>
+          ))}
+        </ol>
+      )}
       {spec.caption && <figcaption className="text-[13px] sm:text-[12px] leading-[1.6] text-fg-muted mt-2.5">{spec.caption}</figcaption>}
     </figure>
   );
+}
+
+/**
+ * Where each line's name goes at its right end: level with its last point,
+ * then pushed apart so two names never sit on top of each other.
+ */
+function endLabels(series: Series[], y: (v: number) => number) {
+  const gap = 14;
+  const rows = series
+    .filter((s) => s.points.length > 0)
+    .map((s) => { const py = y(s.points[s.points.length - 1][1]); return { s, py, ly: py + 4 }; })
+    .sort((a, b) => a.ly - b.ly);
+  for (let i = 1; i < rows.length; i++) rows[i].ly = Math.max(rows[i].ly, rows[i - 1].ly + gap);
+  return rows;
 }
 
 type MarkPos = { dx: number; dy: number; anchor: "start" | "middle" | "end" };

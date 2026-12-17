@@ -4,6 +4,7 @@
 // One row per post in surfingwhale_posts (supabase/surfing-whale.sql), the
 // blocks as jsonb.
 import { dbConfigured, isUuid, table, today, unwrap } from "./db";
+import type { BlockDraw } from "./reading/drawBlock";
 
 export { toSlug } from "./db";
 
@@ -46,6 +47,9 @@ export interface Block {
   by?: "me" | "claude" | "edited";
   /** A Claude draft the author marked "I have read and checked this". */
   checked?: boolean;
+  /** image, projects only: "draw the line first" before the chart, written
+   *  in the studio (app/lib/reading/drawBlock.ts). */
+  draw?: BlockDraw;
 }
 
 export interface PostMeta {

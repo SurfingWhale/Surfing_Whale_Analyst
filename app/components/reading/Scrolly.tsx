@@ -154,7 +154,7 @@ export function Scrolly({ spec, lang }: { spec: ScrollySpec; lang: Lang }) {
             key={i}
             ref={(el) => { steps.current[i] = el; }}
             data-step={i}
-            className="min-h-[70vh] flex items-center first:min-h-[45vh] last:min-h-[55vh]"
+            className="min-h-[70svh] flex items-center first:min-h-[45svh] last:min-h-[55svh]"
           >
             <p
               className={`w-full rounded-xl border px-5 py-4 text-[15px] sm:text-[16px] leading-[1.55] bg-bg shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)] transition-colors duration-300 ${

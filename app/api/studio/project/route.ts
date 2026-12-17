@@ -25,6 +25,7 @@ import {
   saveProject,
   toSlug,
 } from "@/app/lib/projects";
+import { cleanDraw } from "@/app/lib/reading/drawBlock";
 
 const KINDS: BlockKind[] = [
   "paragraph", "heading", "subheading", "quote", "bullet", "number",
@@ -57,10 +58,12 @@ function cleanBlocks(raw: unknown): Block[] {
       const width = Number(o.width);
       const height = Number(o.height);
       if (!Number.isFinite(width) || !Number.isFinite(height)) continue;
+      const draw = cleanDraw(o.draw);
       out.push({
         ...tag, kind: "image", url, text: text.slice(0, 300),
         width: Math.round(width), height: Math.round(height),
         ...(caption ? { caption } : {}),
+        ...(draw ? { draw } : {}),
       });
       continue;
     }

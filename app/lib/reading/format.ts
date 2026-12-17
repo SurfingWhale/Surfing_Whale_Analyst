@@ -59,7 +59,9 @@ export function fmt(v: number, unit: Unit, lang: Lang): string {
 
 /** A shorter label for an axis tick. */
 export function tick(v: number, unit: Unit, lang: Lang): string {
-  if (unit === "rupiah") return v >= 1_000_000 ? (lang === "id" ? "1 jt" : "1m") : `${num(v / 1000, lang)}${lang === "id" ? " rb" : "k"}`;
+  if (unit === "rupiah") return v >= 1_000_000
+    ? `${num(v / 1_000_000, lang, v % 1_000_000 ? 1 : 0)}${lang === "id" ? " jt" : "m"}`
+    : `${num(v / 1000, lang)}${lang === "id" ? " rb" : "k"}`;
   if (unit === "minutes") return fmt(v, unit, lang);
   if (unit === "twh") return num(v, lang);
   if (unit === "tfr") return num(v, lang, 1);

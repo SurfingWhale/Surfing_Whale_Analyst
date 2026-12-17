@@ -808,6 +808,7 @@ export function IsoCrowd({ spec, lang, preview }: { spec: IconsScene; lang: Lang
   const t = WORDS[lang];
   const [i, setI] = useState(preview ?? 0);
   const step = spec.steps[i];
+  const unitNow = step.unit ?? spec.unit;
   const last = i === spec.steps.length - 1;
   const svgRef = useRef<SVGSVGElement>(null);
   const wrapRef = useRef<HTMLElement>(null);
@@ -873,7 +874,10 @@ export function IsoCrowd({ spec, lang, preview }: { spec: IconsScene; lang: Lang
         <polygon points={pts([P(0, 0), P(12, 0), P(12, 12), P(0, 12)])} fill={place.ground[0]} />
         {place.back}
         <Walkers list={place.walkers} still={still || !AMBIENT} />
-        {/* The figures */}
+        {/* The figures. When the step changes what one picture stands for,
+            they are new things, not the same ones moved: the group swaps
+            with a short fade instead of sliding (object constancy). */}
+        <g key={unitNow ?? ""} className="sw-story-in">
         {lay.slots.map((s, j) => {
           const [sx, sy] = P(s.x, s.y, s.z + lift);
           const shown = s.on && seen;
@@ -892,6 +896,7 @@ export function IsoCrowd({ spec, lang, preview }: { spec: IconsScene; lang: Lang
             </g>
           );
         })}
+        </g>
         {place.front}
         {/* Count pins over each group */}
         {seen && placePins(lay.pins, lift, lang).map((p, j) => {
@@ -918,7 +923,7 @@ export function IsoCrowd({ spec, lang, preview }: { spec: IconsScene; lang: Lang
           </li>
         ))}
       </ul>
-      {spec.unit && <p className="mt-2 text-[12px] text-fg-muted">{spec.unit}</p>}
+      {unitNow && <p className="mt-2 text-[12px] text-fg-muted">{unitNow}</p>}
       <p className="mt-3 min-h-[72px] text-[15px] leading-[1.6] text-fg-body" aria-live="polite">{step.text}</p>
       <div className="mt-3 flex items-center gap-2">
         <button type="button" onClick={() => setI((v) => Math.max(0, v - 1))} disabled={i === 0} className="min-h-[40px] rounded-full border px-4 text-[14px] font-medium transition-colors disabled:opacity-40 border-border text-fg">

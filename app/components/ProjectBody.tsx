@@ -16,6 +16,7 @@ import type { ReadingExtras, Viz } from "@/app/lib/reading/types";
 import { BigStat, PullQuote } from "@/app/components/reading/Callouts";
 import { Rise } from "@/app/components/reading/Rise";
 import { GuessBlock } from "@/app/components/reading/Guess";
+import { drawGuess } from "@/app/lib/reading/drawBlock";
 import { LineChart } from "@/app/components/reading/LineChart";
 import { Scrolly } from "@/app/components/reading/Scrolly";
 import { Story } from "@/app/components/reading/Story";
@@ -109,7 +110,10 @@ function Picture({ block, lang, extras }: { block: Block; lang?: Lang; extras?: 
   const l: Lang = extras?.lang ?? lang ?? "en";
   const scrolly = extras?.scrolly?.[url];
   const chart = extras?.chart?.[url];
-  const guess = extras?.guess?.[url];
+  // A guess written in the studio wins over one in code: it is the newer
+  // word, and it is in the language of the copy it was written in.
+  const drawn = drawGuess(block.draw);
+  const guess = drawn ? undefined : extras?.guess?.[url];
   const stat = extras?.stat?.[url];
   const pull = extras?.pull?.[url];
   const story = extras?.story?.[url];
@@ -136,7 +140,8 @@ function Picture({ block, lang, extras }: { block: Block; lang?: Lang; extras?: 
       title={extras?.title?.[url]}
     />
   );
-  if (guess) figure = <GuessBlock guess={guess} lang={l}>{figure}</GuessBlock>;
+  if (drawn) figure = <GuessBlock guess={drawn} lang={lang ?? l}>{figure}</GuessBlock>;
+  else if (guess) figure = <GuessBlock guess={guess} lang={l}>{figure}</GuessBlock>;
   return (
     <>
       {scene && <Rise><Scene spec={scene} lang={l} /></Rise>}

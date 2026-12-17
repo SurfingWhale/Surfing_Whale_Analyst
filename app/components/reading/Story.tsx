@@ -263,7 +263,7 @@ export function Story({ spec, lang }: { spec: StorySpec; lang: Lang }) {
             key={i}
             ref={(el) => { steps.current[i] = el; }}
             data-step={i}
-            className="min-h-[65vh] flex items-center first:min-h-[40vh] last:min-h-[50vh]"
+            className="min-h-[65svh] flex items-center first:min-h-[40svh] last:min-h-[50svh]"
           >
             <p
               className={`w-full rounded-xl border px-5 py-4 text-[15px] sm:text-[16px] leading-[1.55] bg-bg shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)] transition-colors duration-300 ${

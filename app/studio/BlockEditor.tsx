@@ -20,6 +20,7 @@ import { holds, joined, needsCheck } from "@/app/lib/authoring";
 import { size } from "@/app/darkroom/downscale";
 import { sendPhoto } from "@/app/darkroom/sendPhoto";
 import { LibraryPicker, type LibraryPhoto } from "./LibraryPicker";
+import { DrawGuessFields } from "./DrawGuessFields";
 import { Button, Field, Plus, hintClass, inputClass, labelClass } from "@/app/studio/ui";
 
 const KIND_LABEL: Record<BlockKind, string> = {
@@ -368,6 +369,7 @@ export const BlockEditor = forwardRef<
                       className={inputClass} />
                   </Field>
                 )}
+                {captions && <DrawGuessFields draw={block.draw} onChange={(draw) => patch(i, { draw })} />}
               </figure>
             ) : block.kind === "embed" ? (
               <figure className="m-0 py-2 space-y-2 rounded-md border border-dashed border-border-strong p-3">

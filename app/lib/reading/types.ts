@@ -45,6 +45,20 @@ export interface LineChartSpec {
   ref?: { y: number; label: string };
   /** Dots on the known years, for a series with gaps between them. */
   dots?: boolean;
+  /** The one series the chart is about (research, 17 Dec 2026: one strong
+   *  colour, the rest grey). Without it every series keeps its colour. */
+  focus?: string;
+  /** Short sentences written on the chart beside a point: a turning point,
+   *  an outlier, a rule that changed. They say what the reader is looking
+   *  at, so keep each to a few words. */
+  notes?: ChartNote[];
+}
+
+/** A note on a chart at one x, on one series (the first by default). */
+export interface ChartNote {
+  x: number;
+  text: string;
+  series?: string;
 }
 
 /** Guess a number on a slider before the chart that answers it. */
@@ -340,7 +354,9 @@ export interface IconsScene {
   /** When set, the pictures stand as little figures in this living
    *  isometric place instead of a flat grid. */
   world?: IsoWorld;
-  steps: { text: string; groups: SceneGroup[] }[];
+  /** A step's own unit overrides the scene's; the pictures then swap
+   *  instead of moving, since they stand for something else. */
+  steps: { text: string; groups: SceneGroup[]; unit?: string }[];
 }
 
 /** A slider the reader drags; each output is read off a table by straight

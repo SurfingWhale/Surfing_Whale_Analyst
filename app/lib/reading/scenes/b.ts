@@ -229,8 +229,10 @@ const pool = (l: L): Scene => ({
   source: t(l, "Sumber: data medali Olimpiade dan jadwal nomor Paris 2024, seperti di studi ini.", "Source: Olympic medal data and the Paris 2024 event list, as in this study."),
   steps: [
     { text: t(l, "Semua 40 medali Olimpiade Indonesia. 38 datang dari bulu tangkis dan angkat besi.", "All 40 of Indonesia's Olympic medals. 38 came from badminton and weightlifting."),
+      unit: t(l, "Satu medali = satu medali Indonesia", "One medal = one of Indonesia's medals"),
       groups: [{ n: 22, tone: "point", label: t(l, "Bulu tangkis 22", "Badminton 22") }, { n: 16, tone: "second", label: t(l, "Angkat besi 16", "Weightlifting 16") }, { n: 2, tone: "grey", label: t(l, "Lainnya 2", "Other 2") }] },
     { text: t(l, "Sekarang lihat berapa medali yang dibagikan di Paris. Satu gambar = 5 medali. Bulu tangkis dan angkat besi bersama-sama hanya sekitar 45. Empat cabang bela diri membagikan sekitar 216.", "Now see how many medals Paris handed out. One picture = 5 medals. Badminton and weightlifting together gave about 45. Four combat sports gave about 216."),
+      unit: t(l, "Satu medali = 5 medali yang dibagikan di Paris 2024", "One medal = 5 medals handed out in Paris 2024"),
       groups: [{ n: 3, tone: "point", label: t(l, "Bulu tangkis ±15", "Badminton ±15") }, { n: 6, tone: "second", label: t(l, "Angkat besi ±30", "Weightlifting ±30") }, { n: 43, tone: "green", label: t(l, "Empat cabang bela diri ±216", "Four combat sports ±216") }] },
   ],
 });
