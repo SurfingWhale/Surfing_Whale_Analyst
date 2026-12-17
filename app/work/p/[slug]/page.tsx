@@ -196,7 +196,7 @@ export default async function ProjectPage({ params }: Params) {
 
         {!withheld && shown.length > 0 && (
           // Counted from the study's own blocks, whichever language this is.
-          <MadeBox note={madeNote(project.blocks, project.authoring, v.lang)} />
+          <MadeBox note={madeNote(project.blocks, project.authoring, v.lang)} code={project.track === "data" ? v.lang : undefined} />
         )}
 
         {withheld && (

@@ -6,7 +6,11 @@ import { ReadBlock } from "@/app/components/Read";
 import { Only } from "@/app/components/Lang";
 import { legacyNote, type MadeNote } from "@/app/lib/authoring";
 
-export function MadeBox({ note }: { note: MadeNote }) {
+// The chart scripts live on their own branch of the site's repository
+// (17 Dec 2026, Fauzy's pick over a separate repo).
+export const CODE_BRANCH = "https://github.com/SurfingWhale/Surfing_Whale_Analyst/tree/surfing-whale-data";
+
+export function MadeBox({ note, code }: { note: MadeNote; code?: "en" | "id" }) {
   return (
     <ReadBlock className="mt-12">
       <aside className="rounded-lg border border-border bg-bg-subtle px-5 py-5 max-w-[36rem]">
@@ -21,6 +25,14 @@ export function MadeBox({ note }: { note: MadeNote }) {
               </div>
             ))}
           </dl>
+        )}
+        {code && (
+          <p className="mt-4 text-[13px] leading-[1.6] text-fg-muted">
+            <a href={CODE_BRANCH} target="_blank" rel="noopener noreferrer"
+              className="underline underline-offset-2 decoration-border hover:text-fg transition-colors duration-200">
+              {code === "id" ? "Kode grafik studi di situs ini, di GitHub ↗" : "The chart code for the studies on this site, on GitHub ↗"}
+            </a>
+          </p>
         )}
       </aside>
     </ReadBlock>
