@@ -63,6 +63,11 @@ import { ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read
 import { Only } from "@/app/components/Lang";
 import { SalesPalGeoDemo } from "@/app/components/salespal/SalesPalGeoDemo";
 import { SalesPalKit } from "@/app/components/AppKitSets";
+import { BuildTimeline, TapDumbbell } from "@/app/components/salespal/SalesPalStory";
+import { GuessBlock } from "@/app/components/reading/Guess";
+import { HowSure } from "@/app/components/reading/HowSure";
+import { PullQuote } from "@/app/components/reading/Callouts";
+import type { SliderGuess, Sure } from "@/app/lib/reading/types";
 
 const TITLE = "The CRM opens with a form. This one opens with today.";
 const DESCRIPTION =
@@ -250,6 +255,104 @@ const SIGNALS_ID: typeof SIGNALS = [
   { signal: "Kontak terakhir", max: "20", field: "lastContact", how: "Dihubungi hari ini 20, turun sampai 0 setelah tiga belas hari", by: "“Mereka bales hari ini”, menandai follow-up selesai, atau tarik dari WhatsApp" },
 ];
 
+// ── Sections 09–11: what happened after 9 October ─────────────────────────
+// Sections 01–08 describe the app as it stood on 9 October 2026. The
+// repository kept going to 1 December. Every number below is from its git
+// history and its own documents: PRD-022 "Satu hari kerja", the 31 October
+// audit (docs/qa-reviews/2026-10-31-audit-satu-hari-kerja.md), the decision
+// log (docs/interaction/decisions.md) and docs/prd/ROADMAP.md.
+
+const GUESS_EN: SliderGuess = {
+  kind: "slider",
+  question:
+    "By 30 October, 18 PRDs mentioned Hunting, the mode for finding and messaging new prospects. How many of them walk through one working day of it, from start to finish?",
+  min: 0,
+  max: 18,
+  step: 1,
+  start: 9,
+  answer: 0,
+  unit: "count",
+  near: 1,
+  explain:
+    "None. PRD-022 counts it itself: PRD-002 planned the Threads DMs, PRD-012 added businesses from Google Maps, and the two were never joined.",
+};
+
+const GUESS_ID: SliderGuess = {
+  ...GUESS_EN,
+  question:
+    "Sampai 30 Oktober, 18 PRD menyebut Hunting, mode untuk mencari dan menghubungi prospek baru. Berapa yang menulis satu hari kerja Hunting dari awal sampai akhir?",
+  explain:
+    "Tidak ada. PRD-022 menghitungnya sendiri: PRD-002 merancang DM Threads, PRD-012 menambah bisnis dari Google Maps, dan keduanya tidak pernah disambung.",
+};
+
+const SURE_EN: Sure = {
+  solid: [
+    "145 commits to main between 28 April and 1 December 2026, and 26 PRDs, each dated by the commit that first added it.",
+    "PRD-022, the first to write down a whole working day, is the 22nd of the 26, added on 31 October.",
+    "Saving 20 businesses from Maps went from 15 taps to 6, counted by the same automated flow before and after.",
+  ],
+  careful: [
+    "Taps are not time. The flow counts presses on a test account, at 1280px, not a person on a phone between shoots.",
+    "The intro row is an estimate: 16 taps for 5 leads, written as about 36 for 12. The 27 after it is the limit the test fails above, not a count.",
+  ],
+  hunch: [
+    "That a shorter day turns into more deals. Nothing in the repository measures replies, quotes or payments yet.",
+  ],
+  test:
+    "Count the first 100 intros confirmed as sent, then how many got a reply, a quote and a payment. PRD-022 asks for exactly this, 100 to 200 sends, before any forecast.",
+};
+
+const SURE_ID: Sure = {
+  solid: [
+    "145 commit ke main antara 28 April dan 1 Desember 2026, dan 26 PRD, masing-masing bertanggal commit yang pertama menambahkannya.",
+    "PRD-022, yang pertama menulis satu hari kerja utuh, adalah PRD ke-22 dari 26, ditambahkan 31 Oktober.",
+    "Menyimpan 20 bisnis dari Maps turun dari 15 tap jadi 6, dihitung alur otomatis yang sama sebelum dan sesudah.",
+  ],
+  careful: [
+    "Tap bukan waktu. Alurnya menghitung tekanan tombol di akun tes, di lebar 1280px, bukan orang di HP di sela pemotretan.",
+    "Baris intro adalah perkiraan: 16 tap untuk 5 lead, ditulis sekitar 36 untuk 12. Angka 27 sesudahnya adalah batas yang membuat tes gagal, bukan hitungan.",
+  ],
+  hunch: [
+    "Bahwa hari yang lebih pendek menghasilkan lebih banyak deal. Belum ada yang di repositori mengukur balasan, penawaran, atau pembayaran.",
+  ],
+  test:
+    "Hitung 100 intro pertama yang dikonfirmasi terkirim, lalu berapa yang dibalas, dikirimi penawaran, dan membayar. PRD-022 meminta persis ini, 100 sampai 200 kiriman, sebelum ada ramalan.",
+};
+
+// FROM_FAUZY: the parts only the owner can write. Each field stays null until
+// he gives his own words; nothing here is to be filled in on his behalf.
+//   why        why SalesPal was built, and for whom
+//   firstSends the first real sends: how many, how many replies, any deal
+//   pause      why the commits nearly stop after 11 November
+const FROM_FAUZY: Record<"en" | "id", { why: string | null; firstSends: string | null; pause: string | null }> = {
+  en: { why: null, firstSends: null, pause: null },
+  id: { why: null, firstSends: null, pause: null },
+};
+
+function FauzySays({ lang }: { lang: "en" | "id" }) {
+  const said = FROM_FAUZY[lang];
+  const parts = [said.why, said.firstSends, said.pause].filter((s): s is string => !!s);
+  if (parts.length === 0) {
+    return (
+      <p className="text-[12px] leading-[1.7] text-fg-muted border-l-2 border-border pl-3">
+        {lang === "id"
+          ? "Angka kiriman pertama akan ditambahkan di sini kalau sudah ada."
+          : "The first real sends will be added here once there are numbers to add."}
+      </p>
+    );
+  }
+  return (
+    <div className="my-6 border-l-2 border-border-strong pl-4">
+      <p className="font-mono text-[11px] uppercase tracking-wide text-fg-muted mb-2">
+        {lang === "id" ? "Kata Fauzy" : "In Fauzy’s words"}
+      </p>
+      {parts.map((p) => (
+        <p key={p}>{p}</p>
+      ))}
+    </div>
+  );
+}
+
 export default function SalesPalPage() {
   return (
     <ReadPage>
@@ -263,7 +366,7 @@ export default function SalesPalPage() {
         <ReadBlock>
           <CaseHeader
             scale="display"
-            kicker="Product · Sept–Oct 2026"
+            kicker="Product · Apr–Dec 2026"
             title="SalesPal"
             facts={["Product + build", "PWA · Indonesia", "2026"]}
             claim="Selling services in Indonesia happens in WhatsApp and DMs, not in a CRM — so this one reads the chat that already exists, and opens on the handful of things that need doing today."
@@ -271,8 +374,8 @@ export default function SalesPalPage() {
               { label: "Role", value: "Product owner, design and build, with Claude Code as a pair" },
               { label: "Specified", value: "A 14-artboard design canvas: five screens, a screen-and-flow map, a screen-against-collection data matrix, six per-button sheets totalling 96 rows, and the 78-row deploy check" },
               { label: "Stack", value: "Next.js 14 App Router and TypeScript; Firebase Auth and Firestore with per-role rules; Vercel for deploys and cron; Web Push over VAPID; a service worker for the Android share target" },
-              { label: "Tested", value: "12 Playwright flows against the Firebase emulator at 390px and 1280px, every screen re-checked at 320px; 123 Firestore rules tests" },
-              { label: "Span", value: "Late September to 9 October 2026 — 41 pull requests to main" },
+              { label: "Tested, by 9 October", value: "12 Playwright flows against the Firebase emulator at 390px and 1280px, every screen re-checked at 320px; 123 Firestore rules tests" },
+              { label: "Span", value: "28 April to 1 December 2026, 145 commits to main. Sections 01–08 cover the build up to 9 October (41 pull requests); 09–11 cover what came after" },
             ]}
           />
         </ReadBlock>
@@ -670,7 +773,7 @@ export default function SalesPalPage() {
               ["Firestore rules", "123 tests, one per role per path"],
               ["Interface audit", "2 HIGH and 5 MEDIUM findings, all fixed; 130 UI strings raised to 12px or more"],
               ["Per-deploy checklist", "78 lines, of which a 6-line smoke test is mandatory"],
-              ["Shipped", "41 pull requests to main in about two weeks"],
+              ["Shipped", "41 pull requests to main in about two weeks, by 9 October"],
             ]}
           />
           <p>
@@ -700,10 +803,11 @@ export default function SalesPalPage() {
             checklist nobody can finish is a checklist nobody runs.
           </p>
           <p>
-            Eight PRDs sit in the repository under{" "}
+            By 9 October, eight PRDs sat in the repository under{" "}
             <code className="font-mono text-[12px]">docs/prd/</code>, each
             naming what it covers and whether it is built, partly built, or
-            waiting on something outside the project.
+            waiting on something outside the project. By December there were
+            26, and section 09 is about why.
           </p>
           <Shot
             src="stages"
@@ -712,7 +816,154 @@ export default function SalesPalPage() {
           />
         </ReadSection>
 
-        <ReadSection number="09" title="See it">
+        <ReadSection number="09" title="Every button was written down. A working day wasn’t.">
+          <p>
+            Sections 01 to 08 describe SalesPal as it stood on 9 October 2026.
+            The repository kept going. By 1 December it had 145 commits to
+            main, pull requests numbered up to #117, and 26 PRDs instead of
+            eight. Most of that came in October, and one document in the
+            middle of it changes how the rest reads.
+          </p>
+          <p>
+            On 30 October, three weeks after the spec-first build above, the
+            owner put this line at the top of a new PRD:
+          </p>
+          <PullQuote text="“Hunting ini belom dipikirkan dengan baik PRD-nya. Kayanya masalah tiap fitur ga ditulis dengan baik.”" />
+          <p>
+            In English: the PRD for Hunting hasn&rsquo;t been thought through,
+            and the trouble seems to be that no feature was written down well.
+            That is a strange thing to say about an app where every button had
+            its own spec row. The question below is where the gap was.
+          </p>
+          <GuessBlock guess={GUESS_EN} lang="en">
+            <BuildTimeline lang="en" />
+          </GuessBlock>
+          <p>
+            The spec in section 07 was written per button: what each control
+            does, what it shows, where it leads. That is a good way to make
+            sure every control works. It says nothing about whether one person
+            can get through a morning with them. The audit run on 31 October
+            measured exactly that, with an automated flow on a production
+            build and a test account of 142 leads, counting taps per job.
+          </p>
+          <Rows
+            head={["Job in one day", "What the audit found"]}
+            rows={[
+              ["Send intros to 5 leads", "16 taps, written as about 36 for the 12 a day the plan wants"],
+              ["Find a lead from Hunting", "Search found nothing, and Enter created a new prospect instead"],
+              ["Mark that someone replied", "7 taps, with the button folded inside the score panel"],
+              ["Import 20 rows from Excel", "5 taps, with no check for duplicates"],
+              ["Save 20 businesses from Maps", "15 taps"],
+              ["Price a Rp 300,000 package", "With a Rp 15 million camera as its cost, the margin read −4,900%, with no warning"],
+              ["End-of-day count", "A WhatsApp intro was logged as a note, and Hunting showed 0 sent"],
+            ]}
+          />
+          <p>
+            The last row matters most. SalesPal sends WhatsApp messages by
+            opening a <code className="font-mono text-[12px]">wa.me</code> link,
+            and <code className="font-mono text-[12px]">wa.me</code> tells the
+            app nothing about what happens next. So the app logged a message
+            when the button was pressed, not when anything left the phone. The
+            audit&rsquo;s own words: &ldquo;Tercatat saat tombol dipencet, bukan
+            saat terkirim&rdquo;, recorded when the button is pressed, not when
+            it is sent. Every count built on &ldquo;sent&rdquo; was counting
+            intentions.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="10" title="One working day became the test">
+          <p>
+            PRD-022, &ldquo;Satu hari kerja&rdquo; (one working day), went in on
+            31 October. It starts from one person, a small photo studio selling
+            between shoots, and writes their day in six rows.
+          </p>
+          <Rows
+            head={["When", "What they do, and how it should feel"]}
+            rows={[
+              ["Morning", "Open Hunting, see who replied, answer them first. One screen, no searching"],
+              ["Midday", "Add new businesses from Maps, Excel or pasted text. What’s already there shows, no duplicates"],
+              ["Midday", "Send intros one by one, 10 to 12 people. Straight from one person to the next"],
+              ["Any time", "Send a quote to whoever is interested. The right price, a cost that makes sense"],
+              ["After a deal", "Make the invoice, record the deposit and the final payment. From the quote, no retyping"],
+              ["Late afternoon", "See how many went out and got a reply today. One honest number"],
+            ]}
+          />
+          <p>
+            It also sets a rule for every feature after it: start from the
+            owner&rsquo;s scenario with real numbers, question it hard before
+            building, and make the scenario the test. The test exists as a
+            Playwright flow called{" "}
+            <code className="font-mono text-[12px]">sehari kerja</code>. It runs
+            the day above on an account the size of the owner&rsquo;s, and it
+            fails on a dead end or on any job that goes over its tap limit.
+          </p>
+          <TapDumbbell lang="en" />
+          <p>
+            Two decisions from the same week are about honesty more than
+            features. The first is that &ldquo;sent&rdquo; now means the seller
+            confirmed it went (DEC-001 in the decision log), and one function,{" "}
+            <code className="font-mono text-[12px]">sentIn</code>, gives the same
+            number on the home screen, in Hunting, on the session bar and in the
+            activity log. The log is open about how far this got: eight places
+            in the app send a message, and Hunting, conversations and lead
+            messages ask first, while the home screen, quotes and invoices still
+            don&rsquo;t.
+          </p>
+          <p>
+            The second is the daily target: 12 new chats a working day, not 20.
+            There is no official safe number. One vendor reports warnings at 300
+            unanswered chats a month, so the plan stays at 10 to 14 a day and
+            every message goes out by hand. The budget was set at Rp 0 on 31
+            October, which is why there is no paid AI in the flow (DEC-013): a
+            rules engine fills the script and guesses what a reply means, and the
+            seller confirms with one tap. The roadmap approved on 5 November puts
+            the aim in one sentence, here translated:
+          </p>
+          <PullQuote text="Don’t optimise for sending more messages. Optimise for more profitable deals from each prospect found." />
+        </ReadSection>
+
+        <ReadSection number="11" title="What came of it, and what hasn’t been measured">
+          <p>
+            What is measured is the tool. After the rework on 5 November, the
+            same flow that found the problems counts 6 taps to save 20 businesses
+            from Maps and 6 to import 20 rows from Excel, now with a duplicate
+            check. That says the day got shorter on a test account. It
+            doesn&rsquo;t say anyone sold more.
+          </p>
+          <p>
+            One phase isn&rsquo;t built. Phase 3, the cost of equipment, has no
+            commit. Depreciation per job has existed in the component catalog and
+            on a quote&rsquo;s internal costs since 29 October, but the
+            package&rsquo;s own cost field is the one that produced the
+            −4,900% margin, and the roadmap lists fixing it as a step to finish
+            before quotes are used seriously.
+          </p>
+          <p>
+            Sales aren&rsquo;t measured at all. PRD-022 does its own sums and
+            labels them as guesses: at 12 chats a working day, about 260 contacts
+            a month, a Rp 450,000 package, and 1 in 3 interested people becoming
+            a deal:
+          </p>
+          <Rows
+            head={["If this share is interested", "Deals and revenue a month"]}
+            rows={[
+              ["1%", "About 1 deal, about Rp 450,000"],
+              ["3%", "About 3 deals, about Rp 1,350,000"],
+              ["5%", "About 4 deals, about Rp 1,800,000"],
+            ]}
+          />
+          <p>
+            Its own note under the table: no local benchmark was found, so the
+            first 100 to 200 sends are a measurement, not a forecast. That
+            measurement isn&rsquo;t in the repository. After 11 November, when
+            the decision log went in as pull request #117, there is one more
+            commit, on 1 December.
+          </p>
+          <FauzySays lang="en" />
+          <HowSure sure={SURE_EN} lang="en" />
+        </ReadSection>
+
+        <ReadSection number="12" title="See it">
           <p>
             <a
               href="https://salespal-alpha.vercel.app"
@@ -738,7 +989,7 @@ export default function SalesPalPage() {
               rel="noopener noreferrer"
               className={linkish}
             >
-              The eight PRDs
+              The 26 PRDs
             </a>
           </p>
           <p className="text-[11px] leading-[1.7] text-fg-muted">
@@ -749,7 +1000,7 @@ export default function SalesPalPage() {
           </p>
         </ReadSection>
 
-        <ReadSection number="10" title="Related">
+        <ReadSection number="13" title="Related">
           <p>
             The other thing on this site built around a question rather than a
             dataset is{" "}
@@ -766,7 +1017,7 @@ export default function SalesPalPage() {
           <CaseHeader
             scale="display"
             lang="id"
-            kicker="Produk · Sep–Okt 2026"
+            kicker="Produk · Apr–Des 2026"
             title="SalesPal"
             facts={["Produk + build", "PWA · Indonesia", "2026"]}
             claim="Jualan jasa di Indonesia terjadi di WhatsApp dan DM, bukan di CRM. Jadi aplikasi ini membaca chat yang sudah ada, dan begitu dibuka langsung menunjukkan beberapa hal yang perlu dikerjakan hari ini."
@@ -774,8 +1025,8 @@ export default function SalesPalPage() {
               { label: "Peran", value: "Product owner, desain dan build, berpasangan dengan Claude Code" },
               { label: "Spesifikasi", value: "Kanvas desain 14 artboard: lima layar, peta layar dan alur, matriks layar terhadap koleksi data, enam lembar spesifikasi per tombol dengan total 96 baris, dan daftar cek deploy 78 baris" },
               { label: "Teknologi", value: "Next.js 14 App Router dan TypeScript; Firebase Auth dan Firestore dengan aturan per peran; Vercel untuk deploy dan cron; Web Push lewat VAPID; service worker untuk share target Android" },
-              { label: "Pengujian", value: "12 alur Playwright terhadap emulator Firebase di 390px dan 1280px, setiap layar dicek ulang di 320px; 123 tes aturan Firestore" },
-              { label: "Periode", value: "Akhir September sampai 9 Oktober 2026, 41 pull request ke main" },
+              { label: "Pengujian, per 9 Oktober", value: "12 alur Playwright terhadap emulator Firebase di 390px dan 1280px, setiap layar dicek ulang di 320px; 123 tes aturan Firestore" },
+              { label: "Periode", value: "28 April sampai 1 Desember 2026, 145 commit ke main. Bagian 01–08 membahas pembangunan sampai 9 Oktober (41 pull request); 09–11 membahas sesudahnya" },
             ]}
           />
         </ReadBlock>
@@ -1182,7 +1433,7 @@ export default function SalesPalPage() {
               ["Aturan Firestore", "123 tes, satu per peran per jalur"],
               ["Audit antarmuka", "2 temuan HIGH dan 5 MEDIUM, semuanya diperbaiki; 130 teks UI dinaikkan ke 12px atau lebih"],
               ["Daftar cek tiap deploy", "78 baris, dengan 6 baris smoke test yang wajib"],
-              ["Rilis", "41 pull request ke main dalam sekitar dua minggu"],
+              ["Rilis", "41 pull request ke main dalam sekitar dua minggu, sampai 9 Oktober"],
             ]}
           />
           <p>
@@ -1213,10 +1464,11 @@ export default function SalesPalPage() {
             adalah daftar cek yang tidak akan pernah dijalankan.
           </p>
           <p>
-            Delapan PRD ada di repositori di{" "}
+            Sampai 9 Oktober, delapan PRD ada di repositori di{" "}
             <code className="font-mono text-[12px]">docs/prd/</code>, masing-masing
             menyebut apa yang dicakupnya dan apakah sudah dibangun, baru
-            sebagian, atau menunggu sesuatu di luar proyek.
+            sebagian, atau menunggu sesuatu di luar proyek. Sampai Desember
+            jumlahnya 26, dan bagian 09 membahas alasannya.
           </p>
           <Shot
             src="stages"
@@ -1225,7 +1477,154 @@ export default function SalesPalPage() {
           />
         </ReadSection>
 
-        <ReadSection number="09" title="Lihat langsung">
+        <ReadSection number="09" title="Setiap tombol ditulis. Satu hari kerja tidak.">
+          <p>
+            Bagian 01 sampai 08 menggambarkan SalesPal per 9 Oktober 2026.
+            Repositorinya jalan terus. Sampai 1 Desember ada 145 commit ke main,
+            pull request bernomor sampai #117, dan 26 PRD, bukan delapan.
+            Kebanyakan datang di bulan Oktober, dan satu dokumen di tengahnya
+            mengubah cara membaca sisanya.
+          </p>
+          <p>
+            Pada 30 Oktober, tiga minggu setelah pembangunan berbasis spesifikasi
+            di atas, pemiliknya menaruh kalimat ini di awal PRD baru:
+          </p>
+          <PullQuote text="“Hunting ini belom dipikirkan dengan baik PRD-nya. Kayanya masalah tiap fitur ga ditulis dengan baik.”" />
+          <p>
+            Kalimat itu aneh untuk aplikasi yang setiap tombolnya punya baris
+            spesifikasi sendiri. Pertanyaan di bawah ini menunjukkan di mana
+            celahnya.
+          </p>
+          <GuessBlock guess={GUESS_ID} lang="id">
+            <BuildTimeline lang="id" />
+          </GuessBlock>
+          <p>
+            Spesifikasi di bagian 07 ditulis per tombol: apa yang dilakukan, apa
+            yang ditampilkan, ke mana arahnya. Cara itu bagus untuk memastikan
+            setiap tombol bekerja. Cara itu tidak memeriksa apakah satu orang
+            bisa melewati satu pagi dengan tombol-tombol itu. Audit tanggal 31
+            Oktober mengukur persis hal itu, dengan alur otomatis di production
+            build dan akun tes berisi 142 lead, sambil menghitung tap per
+            pekerjaan.
+          </p>
+          <Rows
+            head={["Pekerjaan dalam sehari", "Temuan audit"]}
+            rows={[
+              ["Kirim intro ke 5 lead", "16 tap, ditulis sekitar 36 untuk 12 orang sehari yang direncanakan"],
+              ["Cari lead dari Hunting", "Pencarian tidak menemukan apa-apa, dan Enter malah membuat prospek baru"],
+              ["Tandai ada yang membalas", "7 tap, tombolnya terlipat di dalam panel skor"],
+              ["Impor 20 baris dari Excel", "5 tap, tanpa cek data dobel"],
+              ["Simpan 20 bisnis dari Maps", "15 tap"],
+              ["Hitung harga paket Rp 300.000", "Dengan kamera Rp 15 juta sebagai biaya, marginnya −4.900%, tanpa peringatan"],
+              ["Hitungan sore", "Intro WhatsApp tercatat sebagai catatan, dan Hunting menunjukkan 0 terkirim"],
+            ]}
+          />
+          <p>
+            Baris terakhir paling penting. SalesPal mengirim pesan WhatsApp
+            dengan membuka tautan <code className="font-mono text-[12px]">wa.me</code>,
+            dan <code className="font-mono text-[12px]">wa.me</code> tidak
+            memberi tahu aplikasi apa yang terjadi sesudahnya. Jadi aplikasi
+            mencatat pesan saat tombol dipencet, bukan saat ada yang benar-benar
+            terkirim. Kata audit itu sendiri: &ldquo;Tercatat saat tombol
+            dipencet, bukan saat terkirim&rdquo;. Setiap hitungan yang berdiri di
+            atas kata &ldquo;terkirim&rdquo; sebenarnya menghitung niat.
+          </p>
+        </ReadSection>
+
+        <ReadSection number="10" title="Satu hari kerja jadi tesnya">
+          <p>
+            PRD-022, &ldquo;Satu hari kerja&rdquo;, masuk pada 31 Oktober. Dokumen
+            ini berangkat dari satu orang, pemilik studio foto kecil yang
+            berjualan di sela pemotretan, dan menulis harinya dalam enam baris.
+          </p>
+          <Rows
+            head={["Kapan", "Yang dilakukan, dan harus terasa seperti apa"]}
+            rows={[
+              ["Pagi", "Buka Hunting, lihat siapa yang membalas, balas dulu. Satu layar, tanpa mencari"],
+              ["Siang", "Tambah bisnis baru dari Maps, Excel, atau teks tempelan. Yang sudah ada kelihatan, tanpa dobel"],
+              ["Siang", "Kirim intro satu per satu, 10 sampai 12 orang. Dari satu orang langsung ke orang berikutnya"],
+              ["Kapan saja", "Kirim penawaran ke yang tertarik. Harga benar, biaya masuk akal"],
+              ["Sesudah deal", "Buat invoice, catat DP dan pelunasan. Dari penawaran, tanpa mengetik ulang"],
+              ["Sore", "Lihat berapa yang terkirim dan dibalas hari ini. Satu angka jujur"],
+            ]}
+          />
+          <p>
+            Dokumen ini juga membuat aturan untuk setiap fitur sesudahnya: mulai
+            dari skenario pemilik dengan angka aslinya, uji pertanyaannya dengan
+            keras sebelum membangun, dan jadikan skenario itu tesnya. Tes itu ada
+            sebagai alur Playwright bernama{" "}
+            <code className="font-mono text-[12px]">sehari kerja</code>. Alur ini
+            menjalankan hari di atas dengan akun seukuran milik pemiliknya, dan
+            gagal kalau ada jalan buntu atau kalau satu pekerjaan melewati batas
+            tapnya.
+          </p>
+          <TapDumbbell lang="id" />
+          <p>
+            Dua keputusan dari minggu yang sama lebih soal kejujuran daripada
+            fitur. Yang pertama, &ldquo;terkirim&rdquo; sekarang berarti penjual
+            mengonfirmasi pesannya sudah terkirim (DEC-001 di log keputusan), dan
+            satu fungsi, <code className="font-mono text-[12px]">sentIn</code>,
+            memberi angka yang sama di Beranda, di Hunting, di bar sesi, dan di
+            Log aktivitas. Log keputusan itu terbuka soal sejauh mana ini jalan:
+            ada delapan tempat di aplikasi yang mengirim pesan, dan Hunting,
+            Percakapan, serta Pesan lead sudah bertanya dulu, sementara Beranda,
+            penawaran, dan invoice belum.
+          </p>
+          <p>
+            Yang kedua adalah target harian: 12 chat baru per hari kerja, bukan
+            20. Tidak ada angka aman resmi. Satu vendor melaporkan peringatan di
+            300 chat tak terbalas per bulan, jadi rencananya tetap 10 sampai 14
+            per hari dan setiap pesan dikirim manual. Anggarannya ditetapkan Rp 0
+            pada 31 Oktober, karena itu tidak ada AI berbayar di alurnya
+            (DEC-013): mesin aturan mengisi script dan menebak maksud balasan,
+            lalu penjual mengonfirmasi dengan satu tap. Roadmap yang disetujui 5
+            November merangkum tujuannya dalam satu kalimat:
+          </p>
+          <PullQuote text="Jangan optimalkan untuk mengirim lebih banyak pesan. Optimalkan untuk lebih banyak transaksi yang menguntungkan dari tiap prospek yang ditemukan." />
+        </ReadSection>
+
+        <ReadSection number="11" title="Hasilnya, dan yang belum diukur">
+          <p>
+            Yang sudah terukur adalah alatnya. Setelah dirombak pada 5 November,
+            alur yang sama yang menemukan masalahnya menghitung 6 tap untuk
+            menyimpan 20 bisnis dari Maps dan 6 tap untuk mengimpor 20 baris dari
+            Excel, sekarang dengan cek data dobel. Artinya harinya jadi lebih
+            pendek di akun tes. Itu belum berarti ada yang menjual lebih banyak.
+          </p>
+          <p>
+            Satu fase belum dibangun. Fase 3, biaya alat, tidak punya commit.
+            Penyusutan per job sudah ada di katalog komponen dan di biaya
+            internal penawaran sejak 29 Oktober, tetapi kolom biaya di paket
+            itulah yang menghasilkan margin −4.900%, dan roadmap menulis
+            perbaikannya sebagai langkah yang harus selesai sebelum penawaran
+            dipakai serius.
+          </p>
+          <p>
+            Penjualan belum diukur sama sekali. PRD-022 membuat hitungannya
+            sendiri dan menyebutnya asumsi: 12 chat per hari kerja, sekitar 260
+            kontak sebulan, paket Rp 450.000, dan 1 dari 3 orang yang tertarik
+            jadi deal:
+          </p>
+          <Rows
+            head={["Kalau yang tertarik sebanyak", "Deal dan omzet per bulan"]}
+            rows={[
+              ["1%", "Sekitar 1 deal, sekitar Rp 450.000"],
+              ["3%", "Sekitar 3 deal, sekitar Rp 1.350.000"],
+              ["5%", "Sekitar 4 deal, sekitar Rp 1.800.000"],
+            ]}
+          />
+          <p>
+            Catatannya sendiri di bawah tabel itu: tolok ukur lokal tidak
+            ditemukan, jadi 100 sampai 200 kiriman pertama adalah pengukuran,
+            bukan ramalan. Pengukuran itu belum ada di repositori. Setelah 11
+            November, saat log keputusan masuk sebagai pull request #117, hanya
+            ada satu commit lagi, pada 1 Desember.
+          </p>
+          <FauzySays lang="id" />
+          <HowSure sure={SURE_ID} lang="id" />
+        </ReadSection>
+
+        <ReadSection number="12" title="Lihat langsung">
           <p>
             <a
               href="https://salespal-alpha.vercel.app"
@@ -1251,7 +1650,7 @@ export default function SalesPalPage() {
               rel="noopener noreferrer"
               className={linkish}
             >
-              Delapan PRD-nya
+              26 PRD-nya
             </a>
           </p>
           <p className="text-[11px] leading-[1.7] text-fg-muted">
@@ -1263,7 +1662,7 @@ export default function SalesPalPage() {
           </p>
         </ReadSection>
 
-        <ReadSection number="10" title="Terkait">
+        <ReadSection number="13" title="Terkait">
           <p>
             Hal lain di situs ini yang dibangun dari sebuah pertanyaan, bukan
             dari dataset, adalah{" "}
