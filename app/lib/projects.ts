@@ -11,6 +11,7 @@ import { dbConfigured, isUuid, table, today, unwrap } from "./db";
 import { countWords, type Block } from "./writing";
 import { carriesSecret } from "./scrub";
 import { authoringOf, emptyAuthoring, hasAuthoring, type Authoring } from "./authoring";
+import { historyOf, nextHistory, type Version } from "./versions";
 import { PROJECT_DRAFTS, type ProjectDraft } from "./projectDrafts";
 import type { Lang } from "./ui-text";
 
@@ -147,6 +148,17 @@ export const hasTranslation = (t: Translations) => Boolean(t.id);
  * after the table (supabase/surfing-whale.sql); on a database that has not
  * run that line yet the read fails, and the study is simply English only.
  */
+/** A study's earlier versions, for the studio only (PRD M3). */
+export async function readHistory(slug: string): Promise<Version[]> {
+  if (!configured() || !slug) return [];
+  try {
+    const res = await table("surfingwhale_projects").select("translations").eq("slug", slug).maybeSingle();
+    return res.error || !res.data ? [] : historyOf((res.data as { translations?: unknown }).translations);
+  } catch {
+    return [];
+  }
+}
+
 export async function readTranslations(slug: string): Promise<{ translations: Translations; authoring: Authoring }> {
   try {
     const res = await table("surfingwhale_projects").select("translations").eq("slug", slug).maybeSingle();
@@ -366,6 +378,19 @@ export async function getProject(slug: string, { published = false }: { publishe
 export async function saveProject(p: Omit<Project, "id" | "words" | "authoring"> & { id?: string; authoring?: Authoring }): Promise<{ id: string }> {
 
   const firstImage = p.blocks.find((b) => b.kind === "image")?.url;
+  // PRD M3: the version this save replaces is kept, under "history".
+  let history: Version[] = [];
+  if (p.id && isUuid(p.id)) {
+    const was = await table("surfingwhale_projects").select("title, claim, words, blocks, translations").eq("id", p.id).maybeSingle();
+    if (!was.error && was.data) {
+      const d = was.data as { title?: string; claim?: string; words?: number; blocks?: unknown; translations?: unknown };
+      history = nextHistory(
+        { title: d.title ?? "", claim: d.claim ?? "", words: Number(d.words) || 0, blocks: Array.isArray(d.blocks) ? (d.blocks as Block[]) : [] },
+        { title: p.title, claim: p.claim, blocks: p.blocks },
+        historyOf(d.translations)
+      );
+    }
+  }
   const row = {
     slug: p.slug,
     title: p.title.slice(0, 200),
@@ -389,7 +414,11 @@ export async function saveProject(p: Omit<Project, "id" | "words" | "authoring">
     words: countWords(p.blocks),
     blocks: p.blocks,
     // The author's notes ride along under their own key (app/lib/authoring.ts).
-    translations: p.authoring && hasAuthoring(p.authoring) ? { ...p.translations, authoring: p.authoring } : p.translations,
+    translations: {
+      ...p.translations,
+      ...(p.authoring && hasAuthoring(p.authoring) ? { authoring: p.authoring } : {}),
+      ...(history.length ? { history } : {}),
+    },
   };
 
   // A database that has not added the translations column yet

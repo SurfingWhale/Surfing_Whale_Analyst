@@ -23,6 +23,7 @@ import { Story } from "@/app/components/reading/Story";
 import { HowSure } from "@/app/components/reading/HowSure";
 import dynamic from "next/dynamic";
 import { chartSpec, guessOf, sureOf } from "@/app/lib/reading/blocks";
+import { ownedExtras } from "@/app/lib/reading/toBlocks";
 import { READING_WORDS } from "@/app/lib/reading/summary";
 
 // Heavier interactive views are their own chunks, loaded only by the
@@ -428,6 +429,8 @@ export function ProjectBody({
 }) {
   let n = 0;
   const all = parts.flatMap((p) => (p.kind === "section" ? p.blocks : []));
+  // Pieces moved from code into blocks (PRD M1) are not drawn twice.
+  extras = extras && trimmed(extras, all);
   const footnotes = all.filter((b) => b.kind === "footnote" && b.text.trim());
   const notes = `${anchor ?? "s"}-fn`;
   // A "How sure I am" written in the studio replaces the one in code.
@@ -463,6 +466,15 @@ export function ProjectBody({
       </ReadSection>
     );
   }
+}
+
+/** The study's code extras without the pieces it now holds as blocks. */
+function trimmed(extras: ReadingExtras & { lang: Lang }, blocks: Block[]): ReadingExtras & { lang: Lang } {
+  const own = ownedExtras(blocks);
+  if (!own.guess.size && !own.stat.size && !own.pull.size) return extras;
+  const drop = <T,>(rec: Record<string, T> | undefined, keys: Set<string>) =>
+    rec && Object.fromEntries(Object.entries(rec).filter(([k]) => !keys.has(k)));
+  return { ...extras, guess: drop(extras.guess, own.guess), stat: drop(extras.stat, own.stat), pull: drop(extras.pull, own.pull) };
 }
 
 const LIMITS = /^(apa yang |yang )?tidak bisa dijawab|^what this data can|^metode(,| dan)|^method(,| and)/i;

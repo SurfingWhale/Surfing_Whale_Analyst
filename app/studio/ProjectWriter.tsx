@@ -38,6 +38,9 @@ import { rewriteFor } from "@/app/lib/projectRewrites";
 import { TranslationEditor, blankIdHead, idWritten, type IdHead } from "./TranslationEditor";
 import { preparedTranslationFor } from "@/app/lib/projectTranslations";
 import { PREVIEW_KEY } from "./preview/key";
+import { Versions } from "./Versions";
+import { Interview } from "./Interview";
+import type { Version } from "@/app/lib/versions";
 
 // Kept here rather than imported from app/lib/projects, which is server code.
 const TRACK_OPTIONS: { value: Track; label: string }[] = [
@@ -100,6 +103,8 @@ export function ProjectWriter() {
   const idEditor = useRef<BlockEditorHandle>(null);
   // The header card folds away once it is written (PRD E6).
   const [headOpen, setHeadOpen] = useState(true);
+  // Earlier versions of the open study (PRD M3).
+  const [history, setHistory] = useState<Version[]>([]);
   // "See as reader" (PRD E3): a phone or a computer, or closed.
   const [preview, setPreview] = useState<"phone" | "wide" | null>(null);
 
@@ -149,6 +154,7 @@ export function ProjectWriter() {
     setPublished(meta.published);
     setHead(h);
     setHeadOpen(!h.title.trim() || !h.claim.trim());
+    setHistory([]);
     setBlocks(b);
     setIdHead(idh);
     setIdBlocks(idb);
@@ -173,7 +179,7 @@ export function ProjectWriter() {
     if (item.id === id || !leave()) return;
     const res = await fetch(`/api/studio/project?slug=${encodeURIComponent(item.slug)}`).catch(() => null);
     if (!res?.ok) return setMessage({ tone: "error", text: "Unable to open that one. Try again in a moment." });
-    const { project: p } = await res.json();
+    const { project: p, history: kept } = await res.json();
     const t = p.translations?.id;
     load(
       {
@@ -192,6 +198,40 @@ export function ProjectWriter() {
       t?.blocks?.length ? t.blocks : emptyBody(),
       { ...emptyAuthoring(), ...(p.authoring ?? {}) },
     );
+    setHistory(Array.isArray(kept) ? kept : []);
+  };
+
+  const reloadHistory = (at: string) =>
+    fetch(`/api/studio/project?slug=${encodeURIComponent(at)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d && Array.isArray(d.history)) setHistory(d.history); })
+      .catch(() => {});
+
+  /** PRD M1: the pieces still in code, moved into this side's blocks. */
+  const moveFromCode = async () => {
+    if (!slug) return;
+    const lang = editLang;
+    const res = await fetch("/api/studio/project/extras", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug, lang, blocks: lang === "id" ? idBlocks : blocks }),
+    }).catch(() => null);
+    const d = res?.ok ? await res.json().catch(() => null) : null;
+    if (!d) return setMessage({ tone: "error", text: "Unable to read the pieces in code. Try again in a moment." });
+    const left = d.left?.length ? ` Still in code: ${d.left.join("; ")}.` : "";
+    if (!d.moved?.length) return setMessage({ tone: "done", text: `Nothing in code that a block can hold.${left}` });
+    if (!window.confirm(`Move ${d.moved.length} piece${d.moved.length === 1 ? "" : "s"} from code into the ${lang === "id" ? "Indonesian" : "English"} body?\n\n${d.moved.join("\n")}\n\nNothing is saved until you press Save or Update.`)) return;
+    (lang === "id" ? setIdBlocks : setBlocks)(withIds(d.blocks));
+    setEditorKey((k) => k + 1);
+    setMessage({ tone: "done", text: `Moved ${d.moved.length} piece${d.moved.length === 1 ? "" : "s"} into blocks, marked as Claude's for you to read. Save or Update to keep them.${left}` });
+  };
+
+  const restore = (v: Version) => {
+    setHead((h) => ({ ...h, title: v.title || h.title, claim: v.claim }));
+    setBlocks(withIds(v.blocks.length ? v.blocks : emptyBody()));
+    setEditLang("en");
+    setEditorKey((k) => k + 1);
+    setMessage({ tone: "done", text: "That version is in the editor. Save or Update to keep it; the version it replaces is kept too." });
   };
 
   const words = countWords(blocks);
@@ -262,6 +302,7 @@ export function ProjectWriter() {
     if (res?.ok) {
       setId(data.id);
       setSlug(data.slug);
+      if (data.slug) reloadHistory(data.slug);
       setPublished(publish);
       setSavedAs(sending);
       setSavedHere(true);
@@ -559,6 +600,11 @@ export function ProjectWriter() {
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <Button onClick={() => openPreview("phone")}>See as reader · phone</Button>
             <Button onClick={() => openPreview("wide")}>Computer</Button>
+            {slug && <Button onClick={moveFromCode}>Move code pieces into blocks</Button>}
+            <Interview onInsert={(list) => {
+              const at = editor.current?.insert(list.map((b) => ({ ...b })));
+              if (typeof at === "number") requestAnimationFrame(() => editor.current?.focusBlock(at));
+            }} />
           </div>
           <BlockEditor
             key={editorKey}
@@ -577,6 +623,7 @@ export function ProjectWriter() {
             Every heading starts a numbered section. Keys, passwords and private repo links are refused on
             publish — keep them out of the study.
           </p>
+          <Versions history={history} blocks={blocks} onRestore={restore} />
           <BeforeLive
             blocks={blocks}
             authoring={authoring}

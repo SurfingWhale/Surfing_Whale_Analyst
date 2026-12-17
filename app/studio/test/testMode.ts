@@ -24,6 +24,7 @@
 // studio in a 390px frame.
 import { publishGate, gateOpen, gateMessage, authoringOf } from "@/app/lib/authoring";
 import type { Block } from "@/app/lib/writing";
+import { nextHistory, type Version } from "@/app/lib/versions";
 import { ACCESS, COPY_FIELDS, DRAFTS, ESSAYS, NOTES, PHOTOS, POSTS, PROJECTS } from "./sampleData";
 import { testModeOn } from "./gate";
 
@@ -32,6 +33,9 @@ const json = (body: unknown, status = 200) =>
 
 // Copies, so an edit in one room never changes the samples behind it.
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+/** Earlier versions per test project id (PRD M3), as the real save keeps them. */
+const histories = new Map<string, Version[]>();
+
 const store = {
   projects: clone(PROJECTS),
   posts: clone(POSTS),
@@ -76,6 +80,14 @@ async function answer(url: URL, init?: RequestInit): Promise<Response | null> {
   }
   if (path === "/api/studio/google-ready") return json({ ready: false });
 
+  if (path === "/api/studio/project/extras" && method === "POST") {
+    const b = await bodyOf(init);
+    const [{ readingFor }, { extrasToBlocks }] = await Promise.all([
+      import("@/app/lib/reading/extras"),
+      import("@/app/lib/reading/toBlocks"),
+    ]);
+    return json(extrasToBlocks((b.blocks as Block[]) ?? [], readingFor(String(b.slug ?? ""), b.lang === "id" ? "id" : "en")));
+  }
   if (path === "/api/studio/project/import") {
     if (method === "POST") return json({ added: [], filled: [], kept: [], refused: [] });
     return json({ drafts: DRAFTS });
@@ -84,7 +96,7 @@ async function answer(url: URL, init?: RequestInit): Promise<Response | null> {
     if (method === "GET") {
       if (slug) {
         const p = store.projects.find((x) => x.slug === slug);
-        return p ? json({ project: clone(p) }) : json({ error: "Not found." }, 404);
+        return p ? json({ project: clone(p), history: clone(histories.get(p.id) ?? []) }) : json({ error: "Not found." }, 404);
       }
       return json({ projects: store.projects.map(metaOf) });
     }
@@ -115,6 +127,13 @@ async function answer(url: URL, init?: RequestInit): Promise<Response | null> {
         published: Boolean(b.published),
         words: blocks.reduce((n, x) => n + (x.text?.split(/\s+/).filter(Boolean).length ?? 0), 0),
       } as (typeof store.projects)[number];
+      if (old) {
+        histories.set(old.id, nextHistory(
+          { title: old.title, claim: old.claim ?? "", words: old.words ?? 0, blocks: old.blocks ?? [] },
+          { title: row.title, claim: row.claim ?? "", blocks },
+          histories.get(old.id) ?? []
+        ));
+      }
       store.projects = old ? store.projects.map((p) => (p.id === old.id ? row : p)) : [row, ...store.projects];
       return json({ id: row.id, slug: row.slug });
     }

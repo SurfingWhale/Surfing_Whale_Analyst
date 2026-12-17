@@ -22,6 +22,7 @@ import {
   embedSrc,
   getProject,
   listProjects,
+  readHistory,
   saveProject,
   toSlug,
 } from "@/app/lib/projects";
@@ -175,7 +176,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   if (slug) {
     const project = await getProject(slug);
     return project
-      ? NextResponse.json({ project })
+      ? NextResponse.json({ project, history: await readHistory(slug) })
       : NextResponse.json({ error: "Not found." }, { status: 404 });
   }
   return NextResponse.json({ projects: await listProjects({ includeDrafts: true }) });
