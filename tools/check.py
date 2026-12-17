@@ -7,9 +7,12 @@
    charts*.py runs and writes at least one PNG. Raw data is not committed, so on GitHub
    this step is skipped until a folder's data is committed or fetched first.
 
+5. Every research note in research/ has its six sections, names only scripts that exist,
+   gives each claim a known status, and is linked from research/README.md.
+
 Run it yourself from the branch root:  python3 tools/check.py
 """
-import ast, pathlib, subprocess, sys
+import ast, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STUDIES = ROOT / 'studies'
@@ -69,6 +72,35 @@ for d in sorted(p for p in STUDIES.iterdir() if p.is_dir() and (p / 'data').is_d
         after = set((d / 'out').glob('*.png')) if (d / 'out').exists() else set()
         if not after:
             problems.append(f'{f.relative_to(ROOT)} ran but wrote no PNG to out/')
+
+# 5. research notes (research/<site folder>.md, see research/README.md)
+RESEARCH = ROOT / 'research'
+SECTIONS = ('## The question', '## Data and sources', '## Claims and where they come from',
+            '## How the data was cleaned', '## Caveats', '## Open questions')
+STATUSES = {'recomputed', 'checked at source', 'from script', 'interpretation', 'unverified'}
+if RESEARCH.is_dir():
+    index = (RESEARCH / 'README.md').read_text() if (RESEARCH / 'README.md').exists() else ''
+    for f in sorted(RESEARCH.glob('*.md')):
+        if f.name in ('README.md', '_TEMPLATE.md'):
+            continue
+        rel = f.relative_to(ROOT)
+        text = f.read_text()
+        for sec in SECTIONS:
+            if sec not in text:
+                problems.append(f'{rel} has no "{sec}" section')
+        for path in sorted(set(re.findall(r'`(studies/[^`\s]+)`', text))):
+            if '<' not in path and not (ROOT / path).exists():
+                problems.append(f'{rel} names {path}, which does not exist')
+        claims = text.split('## Claims and where they come from', 1)[-1].split('\n## ', 1)[0]
+        rows = [l for l in claims.splitlines() if re.match(r'\|\s*C\d+\s*\|', l)]
+        if not rows:
+            problems.append(f'{rel} lists no claims (rows starting | C1 |)')
+        for l in rows:
+            status = l.rstrip().rstrip('|').rsplit('|', 1)[-1].strip().strip('`')
+            if status not in STATUSES:
+                problems.append(f'{rel}: claim row has status "{status}"; use one of {sorted(STATUSES)}')
+        if f'({f.name})' not in index:
+            problems.append(f'{rel} is not linked from research/README.md')
 
 for w in warnings:
     print('warning:', w)

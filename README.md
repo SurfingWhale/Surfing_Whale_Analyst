@@ -38,6 +38,10 @@ Charts made before this date keep their legends until their data is downloaded a
 
 `tools/check.py` runs on GitHub for every push to this branch (`.github/workflows/check.yml`). It fails when a script no longer compiles or a study folder has no README that names its source and how to rerun it, and it warns when a chart title reads like a label. When a folder has its data in `data/`, it also reruns that folder's chart scripts and fails if one breaks or writes no PNG. Raw data is not committed, so on GitHub that last part waits until a folder's data is.
 
+## Research notes
+
+`research/` holds one note per study: the question, every dataset with its link, licence and date, every number the article states and where it comes from (source and the script that computes it), how the data was cleaned, caveats and open questions. Each claim carries a status: `recomputed`, `checked at source`, `from script`, `interpretation` or `unverified`. Start at [`research/README.md`](research/README.md). The check on every push fails if a note names a script that does not exist or leaves a claim without a status.
+
 ## How to run one
 
 ```bash
