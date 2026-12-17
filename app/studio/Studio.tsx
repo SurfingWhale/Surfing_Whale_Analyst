@@ -30,8 +30,21 @@ export function Studio({ start = "write" }: { start?: Room }) {
   const [room, setRoom] = useState<Room>(start);
   const [opened, setOpened] = useState<Room[]>([start]);
 
+  // Test mode (./test/testMode.ts) answers the studio's calls with sample
+  // content. The flag is "" in every hosted build, so this branch and its
+  // import are dropped from the live bundle.
+  const [test, setTest] = useState(false);
+
   useEffect(() => {
-    fetch("/api/darkroom/session")
+    const ready: Promise<boolean> =
+      process.env.STUDIO_TEST
+        ? import("./test/testMode").then((m) => m.installTestMode())
+        : Promise.resolve(false);
+    ready
+      .then((on) => {
+        setTest(on);
+        return fetch("/api/darkroom/session");
+      })
       .then((r) => r.json())
       .then((d) => {
         setUnlocked(Boolean(d.unlocked));
@@ -76,7 +89,15 @@ export function Studio({ start = "write" }: { start?: Room }) {
     <main className="min-h-screen bg-bg text-fg">
       <header className="sticky top-0 z-20 bg-bg border-b border-border">
         <div className="mx-auto max-w-[1080px] px-6 h-12 flex items-center justify-between gap-4">
-          <h1 className="text-[13px] leading-[1.5] font-medium text-fg">Studio</h1>
+          <h1 className="text-[13px] leading-[1.5] font-medium text-fg flex items-center gap-2 min-w-0">
+            Studio
+            {process.env.STUDIO_TEST && test && (
+              <span className="px-2 py-0.5 rounded-md bg-bg-muted text-[11px] font-medium text-fg-body whitespace-nowrap"
+                title="Sample content in this tab only. Nothing is saved to the site.">
+                Test mode · nothing saved
+              </span>
+            )}
+          </h1>
           <div className="flex items-center -mr-3">
             <Link
               href="/"
