@@ -6,13 +6,22 @@
 //    block at a time, instead of one button that replaces the whole study.
 //  - BeforeLive (A1, A2, A3, W1): who wrote what, the blocks still to read,
 //    the writing-guide checks, and the box that closes the article.
+//  - Roles and GuessFirst (W5, 17 Dec 2026): who does which part of a
+//    study, and the author's own guess, locked before Claude's draft opens.
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Block } from "@/app/lib/writing";
 import {
   FRAME,
+  GUESS_MIN_WORDS,
+  ROLES,
+  cleanCodePath,
+  codeUrl,
   gateOpen,
+  guessLocked,
+  hasClaudeBlocks,
+  wordCount,
   lint,
   madeNote,
   needsCheck,
@@ -22,7 +31,7 @@ import {
   type Authoring,
 } from "@/app/lib/authoring";
 import type { ProjectRewrite } from "@/app/lib/projectRewrites";
-import { Button, Field, hintClass, labelClass, textareaClass } from "@/app/studio/ui";
+import { Button, Field, hintClass, inputClass, labelClass, textareaClass } from "@/app/studio/ui";
 
 const panel = "rounded-lg border border-border p-4 space-y-4";
 const preview = (b: Block) =>
@@ -30,6 +39,138 @@ const preview = (b: Block) =>
   : b.kind === "embed" ? `Live embed: ${b.caption || b.text}`
   : b.kind === "divider" ? "Divider"
   : b.text;
+
+/** Who does which part of a study. Open on a draft, a line on a live one. */
+export function Roles({ live }: { live: boolean }) {
+  return (
+    <details open={!live} className={`${panel} [&_summary]:cursor-pointer`}>
+      <summary className={`${labelClass} select-none`}>Who does what in a study</summary>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <p className="text-[13px] font-medium text-fg">Your part</p>
+          <p className={hintClass}>The parts that build your judgement, and that you answer for.</p>
+          <ol className="mt-2 space-y-1 list-decimal pl-5 text-[14px] sm:text-[13px] leading-[1.6] text-fg-body">
+            {ROLES.me.map((r) => <li key={r}>{r}</li>)}
+          </ol>
+        </div>
+        <div>
+          <p className="text-[13px] font-medium text-fg">Claude&apos;s part</p>
+          <p className={hintClass}>The labour. Everything it makes comes in marked as its draft, for you to read.</p>
+          <ul className="mt-2 space-y-1 list-disc pl-5 text-[14px] sm:text-[13px] leading-[1.6] text-fg-body">
+            {ROLES.claude.map((r) => <li key={r}>{r}</li>)}
+          </ul>
+        </div>
+      </div>
+    </details>
+  );
+}
+
+const lockedAt = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+};
+
+/** W5: the author's own guess, written and locked before Claude's draft is
+ *  read. Locking records the time, and whether any of Claude's draft was in
+ *  the study yet; the box at the end of the article says which. */
+export function GuessFirst({
+  authoring,
+  setAuthoring,
+  blocks,
+  hasDraft,
+}: {
+  authoring: Authoring;
+  setAuthoring: (f: (a: Authoring) => Authoring) => void;
+  blocks: Block[];
+  /** True when Claude has a prepared version waiting behind the lock. */
+  hasDraft: boolean;
+}) {
+  const words = wordCount(authoring.guess);
+  const locked = guessLocked(authoring);
+  const lock = () =>
+    setAuthoring((a) => ({
+      ...a,
+      guess: a.guess.trim(),
+      guessAt: new Date().toISOString(),
+      guessBefore: hasClaudeBlocks(blocks) ? "" : "1",
+    }));
+  const unlock = () => {
+    if (!window.confirm(
+      "Change your guess? It will be unlocked, and when you lock it again the box says when it was written. " +
+      (hasClaudeBlocks(blocks) ? "Claude's draft is in the study already, so it will say the guess was written after the analysis had started." : "")
+    )) return;
+    setAuthoring((a) => ({ ...a, guessAt: "", guessBefore: "" }));
+  };
+  return (
+    <fieldset id="guess-first" className={panel}>
+      <legend className={`${labelClass} px-1`}>Your guess, before Claude&apos;s draft</legend>
+      {locked ? (
+        <>
+          <p className="text-[14px] sm:text-[13px] leading-[1.6] text-fg whitespace-pre-line">{authoring.guess}</p>
+          <p className={hintClass}>
+            Locked {lockedAt(authoring.guessAt)}
+            {authoring.guessBefore === "1" ? ", before any of Claude's draft was in the study." : ", after Claude's draft was already in the study."}
+            {" "}Readers see it in the box at the end, next to what the data showed.
+          </p>
+          <Button onClick={unlock}>Change my guess</Button>
+        </>
+      ) : (
+        <>
+          <p className={hintClass}>
+            Two or three sentences: what do you expect the data to show, and why? Write it before you read anything
+            from Claude. Afterwards you compare it with what the data showed; the gap between the two is what trains
+            your instinct. Readers see both in the box at the end of the article.
+          </p>
+          <textarea
+            value={authoring.guess}
+            onChange={(e) => setAuthoring((a) => ({ ...a, guess: e.target.value }))}
+            rows={3}
+            className={textareaClass}
+            aria-describedby="guess-count"
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button onClick={lock} disabled={words < GUESS_MIN_WORDS}>
+              {hasDraft ? "Lock my guess and open Claude's version" : "Lock my guess"}
+            </Button>
+            <span id="guess-count" className={hintClass}>
+              {words < GUESS_MIN_WORDS ? `${words} of at least ${GUESS_MIN_WORDS} words` : `${words} words`}
+            </span>
+          </div>
+        </>
+      )}
+    </fieldset>
+  );
+}
+
+/** Where Claude's version waits while the guess is not locked yet. */
+export function ClaudeMaterialLocked() {
+  return (
+    <div className={`${panel} bg-bg-subtle`}>
+      <p className="text-[13px] leading-[1.6] text-fg-secondary max-w-prose">
+        Claude prepared another version of this study. It opens once your guess above is written and locked, so
+        your own read comes first.
+      </p>
+    </div>
+  );
+}
+
+/** Folders and files on the chart-code branch, read once from GitHub's public
+ *  API in the browser, to offer as choices. Empty if GitHub does not answer. */
+function useCodePaths() {
+  const [paths, setPaths] = useState<string[]>([]);
+  useEffect(() => {
+    let off = false;
+    fetch("https://api.github.com/repos/SurfingWhale/Surfing_Whale_Analyst/git/trees/surfing-whale-data?recursive=1")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { tree?: { path: string; type: string }[] } | null) => {
+        if (off || !d?.tree) return;
+        setPaths(d.tree.map((t) => t.path).filter((p) => p.startsWith("studies/") && !p.includes("__pycache__")));
+      })
+      .catch(() => {});
+    return () => { off = true; };
+  }, []);
+  return paths;
+}
 
 export function TensionFrame({
   authoring,
@@ -142,6 +283,7 @@ export function BeforeLive({
   const [showAll, setShowAll] = useState(false);
   const note = madeNote(blocks, authoring, "en");
   const unchecked = blocks.filter(needsCheck).length;
+  const codePaths = useCodePaths();
 
   return (
     <section aria-labelledby="before-live" className={`${panel} mt-6`}>
@@ -196,6 +338,14 @@ export function BeforeLive({
             <a href="#tension-frame" className="underline underline-offset-2">{gate.frame.join(", ")}</a>.
           </p>
         )}
+        {gate.own.length > 0 && (
+          <p className="text-[13px] leading-[1.6] text-fg">
+            {live ? "Not written yet: " : "Before it goes live, fill in: "}
+            <a href={gate.own[0].startsWith("Your guess") ? "#guess-first" : "#what-data-showed"} className="underline underline-offset-2">
+              {gate.own.join(" and ")}
+            </a>.
+          </p>
+        )}
         {!live && gateOpen(gate) && <p className="text-[13px] leading-[1.6] text-fg-body">Ready to publish.</p>}
       </div>
 
@@ -230,16 +380,54 @@ export function BeforeLive({
 
       <div className="space-y-3">
         <p className={labelClass}>How this article was made</p>
-        <p className={hintClass}>The box at the end of the article. The first line is counted for you; the two fields are yours.</p>
+        <p className={hintClass}>The box at the end of the article. The first line is counted for you; the fields are yours.</p>
+        <div id="what-data-showed" className="space-y-2">
+          {authoring.guess.trim() ? (
+            <div className="rounded-md border border-border p-3">
+              <p className={labelClass}>Your guess{guessLocked(authoring) ? "" : " (not locked yet)"}</p>
+              <p className="mt-1 text-[13px] leading-[1.6] text-fg-body whitespace-pre-line">{authoring.guess}</p>
+            </div>
+          ) : (
+            <p className={hintClass}>
+              <a href="#guess-first" className="underline underline-offset-2">Write your guess</a> first; it shows here for comparison.
+            </p>
+          )}
+          <Field label="What the data showed" hint="Next to your guess: what turned out true, what didn't, and where you were off">
+            <textarea value={authoring.found} onChange={(e) => set("found", e.target.value)} rows={3} className={textareaClass} />
+          </Field>
+        </div>
         <Field label="What I did" hint="In your words: the question, the checks, the choices you made">
           <textarea value={authoring.did} onChange={(e) => set("did", e.target.value)} rows={2} className={textareaClass} />
         </Field>
         <Field label="What Claude helped with" hint="The calculations, the charts, a first draft, a translation">
           <textarea value={authoring.claude} onChange={(e) => set("claude", e.target.value)} rows={2} className={textareaClass} />
         </Field>
+        <Field label="Chart code on GitHub" hint="This study's folder on the surfing-whale-data branch, like studies/titanic. Empty: the box links to the whole branch">
+          <input
+            value={authoring.code}
+            onChange={(e) => set("code", e.target.value)}
+            onBlur={(e) => set("code", cleanCodePath(e.target.value))}
+            list="code-paths"
+            placeholder="studies/…"
+            className={inputClass}
+          />
+        </Field>
+        <datalist id="code-paths">
+          {codePaths.map((p) => <option key={p} value={p} />)}
+        </datalist>
+        {authoring.code && (
+          <p className={hintClass}>
+            {codePaths.length && !codePaths.includes(cleanCodePath(authoring.code)) ? "Not on the branch yet. " : ""}
+            <a href={codeUrl(cleanCodePath(authoring.code))} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+              Open it on GitHub ↗
+            </a>
+          </p>
+        )}
         <div className="rounded-md bg-bg-subtle p-3">
           <p className="text-[12px] font-medium text-fg">{note.heading}</p>
           <p className="mt-1 text-[13px] leading-[1.6] text-fg-body">{note.lead}</p>
+          {note.guess && <p className="mt-2 text-[12px] leading-[1.6] text-fg-muted">{note.guess.label}: {note.guess.text}</p>}
+          {note.found && <p className="mt-1 text-[12px] leading-[1.6] text-fg-muted">{note.found.label}: {note.found.text}</p>}
         </div>
       </div>
     </section>

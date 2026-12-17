@@ -32,8 +32,8 @@ import {
   type Message,
 } from "@/app/studio/ui";
 import { DraftImport } from "./DraftImport";
-import { BeforeLive, ClaudeMaterial, TensionFrame } from "./AuthoringPanel";
-import { HONEST_ROLE, emptyAuthoring, gateMessage, gateOpen, needsCheck, oldRole, publishGate, roleLang, type Authoring } from "@/app/lib/authoring";
+import { BeforeLive, ClaudeMaterial, ClaudeMaterialLocked, GuessFirst, Roles, TensionFrame } from "./AuthoringPanel";
+import { HONEST_ROLE, emptyAuthoring, gateMessage, gateOpen, guessLocked, needsCheck, oldRole, publishGate, roleLang, type Authoring } from "@/app/lib/authoring";
 import { rewriteFor } from "@/app/lib/projectRewrites";
 import { TranslationEditor, blankIdHead, idWritten, type IdHead } from "./TranslationEditor";
 import { preparedTranslationFor } from "@/app/lib/projectTranslations";
@@ -211,6 +211,7 @@ export function ProjectWriter() {
         setEditLang("en");
         setMessage({ tone: "error", text: gateMessage(gate) });
         if (gate.frame.length) document.getElementById("tension-frame")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        else if (gate.own.length) document.getElementById(gate.own[0].startsWith("Your guess") ? "guess-first" : "what-data-showed")?.scrollIntoView({ behavior: "smooth", block: "center" });
         else editor.current?.focusBlock(gate.unchecked[0]);
         return;
       }
@@ -384,8 +385,11 @@ export function ProjectWriter() {
 
         {editLang === "en" && (
         <div className="space-y-4">
+          <Roles live={published} />
           <TensionFrame authoring={authoring} set={setNote} required={!published} />
-          {rewrite && (
+          <GuessFirst authoring={authoring} setAuthoring={setAuthoring} blocks={blocks} hasDraft={Boolean(rewrite)} />
+          {rewrite && !guessLocked(authoring) && <ClaudeMaterialLocked />}
+          {rewrite && guessLocked(authoring) && (
             <ClaudeMaterial
               rewrite={rewrite}
               onInsert={insertClaude}

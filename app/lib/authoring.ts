@@ -22,7 +22,57 @@ export interface Authoring {
   /** A3, in the author's words: what I did, and what Claude helped with. */
   did: string;
   claude: string;
+  /** W5, "guess first" (17 Dec 2026). Two or three sentences in the author's
+   *  own words on what the data will show, locked before Claude's draft is
+   *  opened. Readers see it in the box, next to what the data showed. */
+  guess: string;
+  /** When the guess was locked (ISO time), and "1" if no block from Claude's
+   *  draft was in the study at that moment. Both empty until it is locked. */
+  guessAt: string;
+  guessBefore: string;
+  /** What the data showed, and where the guess was off. Shown under the guess. */
+  found: string;
+  /** Where this study's chart code sits on the surfing-whale-data branch,
+   *  like "studies/titanic". Empty: the box links to the whole branch. */
+  code: string;
 }
+
+/** The split of the work, said the same way in the studio, the writing guide
+ *  and the box (17 Dec 2026). The author keeps the parts that build judgement
+ *  and that they must answer for; Claude takes the parts that are labour. */
+export const ROLES = {
+  me: [
+    "Choose the question",
+    "Find the tension that makes you curious",
+    "Write your guess before reading Claude's draft",
+    "Judge whether the data makes sense",
+    "Write the final claim, in your words",
+  ],
+  claude: [
+    "Pull and clean the data",
+    "Write the chart code",
+    "Write a first draft",
+    "Check the numbers and the sources",
+  ],
+} as const;
+
+/** A guess worth locking: two or three sentences, so about 15 words. */
+export const GUESS_MIN_WORDS = 15;
+export const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+export const guessLocked = (a: Authoring) => Boolean(a.guess.trim() && a.guessAt);
+
+// The chart scripts live on their own branch of the site's repository
+// (17 Dec 2026, Fauzy's pick over a separate repo).
+export const CODE_BRANCH = "https://github.com/SurfingWhale/Surfing_Whale_Analyst/tree/surfing-whale-data";
+/** One study's folder (or file) on the branch. GitHub sends a file's /tree/
+ *  address on to its /blob/ page, so one form serves both. */
+export const codeUrl = (path: string) => `${CODE_BRANCH}/${path.split("/").map(encodeURIComponent).join("/")}`;
+
+/** A path on the chart-code branch: letters, digits, dots, dashes, slashes. */
+export const cleanCodePath = (v: string) => {
+  const s = v.trim().replace(/^\/+|\/+$/g, "");
+  return /^[\w.-]+(\/[\w.-]+)*$/.test(s) && !s.split("/").includes("..") ? s.slice(0, 200) : "";
+};
 
 export const FRAME: { key: "unknown" | "belief" | "disprove"; label: string; hint: string }[] = [
   { key: "unknown", label: "What I don't understand yet", hint: "The question that started this, before any answer" },
@@ -30,7 +80,10 @@ export const FRAME: { key: "unknown" | "belief" | "disprove"; label: string; hin
   { key: "disprove", label: "What data could prove me wrong", hint: "The number or source that would change the answer" },
 ];
 
-export const emptyAuthoring = (): Authoring => ({ unknown: "", belief: "", disprove: "", did: "", claude: "" });
+export const emptyAuthoring = (): Authoring => ({
+  unknown: "", belief: "", disprove: "", did: "", claude: "",
+  guess: "", guessAt: "", guessBefore: "", found: "", code: "",
+});
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
 
@@ -43,10 +96,18 @@ export function authoringOf(v: unknown): Authoring {
     disprove: text(o.disprove, 600),
     did: text(o.did, 600),
     claude: text(o.claude, 600),
+    guess: text(o.guess, 800),
+    guessAt: /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(text(o.guessAt, 40)) ? text(o.guessAt, 40) : "",
+    guessBefore: o.guessBefore === "1" ? "1" : "",
+    found: text(o.found, 800),
+    code: cleanCodePath(text(o.code, 200)),
   };
 }
 
 export const hasAuthoring = (a: Authoring) => Object.values(a).some((x) => x.trim());
+
+/** True while the study holds a block that came from Claude's draft. */
+export const hasClaudeBlocks = (blocks: Block[]) => blocks.some((b) => holds(b) && (b.by === "claude" || b.by === "edited"));
 
 /** Blocks that hold something: a divider holds nothing, a figure its picture. */
 export const holds = (b: Block) =>
@@ -68,6 +129,8 @@ const frameOk = (s: string) => s.trim().split(/\s+/).filter(Boolean).length >= 3
 export interface Gate {
   /** Frame questions still empty, by label. */
   frame: string[];
+  /** The guess-first steps still missing, by label (W5). */
+  own: string[];
   /** Block indexes still waiting on a read. */
   unchecked: number[];
 }
@@ -75,16 +138,21 @@ export interface Gate {
 export function publishGate(blocks: Block[], a: Authoring): Gate {
   return {
     frame: FRAME.filter((f) => !frameOk(a[f.key])).map((f) => f.label),
+    own: [
+      ...(guessLocked(a) ? [] : ["Your guess (written and locked)"]),
+      ...(frameOk(a.found) ? [] : ["What the data showed"]),
+    ],
     unchecked: blocks.flatMap((b, i) => (needsCheck(b) ? [i] : [])),
   };
 }
 
-export const gateOpen = (g: Gate) => !g.frame.length && !g.unchecked.length;
+export const gateOpen = (g: Gate) => !g.frame.length && !g.own.length && !g.unchecked.length;
 
 /** The gate as one sentence, for a refusal. */
 export function gateMessage(g: Gate): string {
   const parts: string[] = [];
   if (g.frame.length) parts.push(`answer ${g.frame.map((f) => `"${f}"`).join(", ")}`);
+  if (g.own.length) parts.push(`fill in ${g.own.map((f) => `"${f}"`).join(" and ")}`);
   if (g.unchecked.length) {
     const n = g.unchecked.length;
     parts.push(`read and check ${n} block${n === 1 ? "" : "s"} from Claude's draft (first: block ${g.unchecked[0] + 1})`);
@@ -223,6 +291,11 @@ export interface MadeNote {
   lead: string;
   did?: { label: string; text: string };
   claude?: { label: string; text: string };
+  /** The author's guess and what the data showed, side by side (W5). */
+  guess?: { label: string; text: string };
+  found?: { label: string; text: string };
+  /** This study's folder on the chart-code branch. */
+  code?: string;
 }
 
 const pctList = (parts: string[], and: string) =>
@@ -264,6 +337,20 @@ export function madeNote(blocks: Block[], a: Authoring, lang: "en" | "id"): Made
     lead,
     ...(a.did.trim() ? { did: { label: id ? "Yang saya kerjakan" : "What I did", text: a.did.trim() } } : {}),
     ...(a.claude.trim() ? { claude: { label: id ? "Yang dibantu Claude" : "What Claude helped with", text: a.claude.trim() } } : {}),
+    // Say when the guess was written only as far as the studio saw it: before
+    // any of Claude's draft was in the study, or later.
+    ...(guessLocked(a)
+      ? {
+          guess: {
+            label: a.guessBefore === "1"
+              ? id ? "Tebakan saya, ditulis sebelum membaca draf Claude" : "My guess, written before I read Claude's draft"
+              : id ? "Tebakan saya, ditulis setelah analisis dimulai" : "My guess, written after the analysis had started",
+            text: a.guess.trim(),
+          },
+        }
+      : {}),
+    ...(a.found.trim() ? { found: { label: id ? "Yang ternyata ditunjukkan data" : "What the data showed", text: a.found.trim() } } : {}),
+    ...(a.code ? { code: a.code } : {}),
   };
 }
 
