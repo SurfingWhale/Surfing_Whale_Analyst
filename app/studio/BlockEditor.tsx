@@ -424,7 +424,7 @@ export const BlockEditor = forwardRef<
                 id={`kind-${bodyLabel}-${i}`}
                 value={block.kind}
                 onChange={(e) => setKind(i, e.target.value as BlockKind)}
-                className="h-8 sm:h-7 bg-bg text-[16px] sm:text-[11px] text-fg-body border border-border rounded-md px-2 hover:border-border-strong"
+                className="h-10 sm:h-7 bg-bg text-[16px] sm:text-[11px] text-fg-body border border-border rounded-md px-2 hover:border-border-strong"
               >
                 {(Object.keys(KIND_LABEL) as BlockKind[])
                   .filter((k) => (k === "image" ? block.kind === "image" : offered(k) || k === block.kind))
@@ -436,7 +436,7 @@ export const BlockEditor = forwardRef<
                 type="button"
                 onClick={() => removeBlock(i)}
                 aria-label={`Remove block ${i + 1}`}
-                className="grid place-items-center w-8 h-8 sm:w-7 sm:h-7 rounded-md text-fg-muted hover:text-fg hover:bg-bg-muted transition-colors duration-200"
+                className="grid place-items-center w-10 h-10 sm:w-7 sm:h-7 rounded-md text-fg-muted hover:text-fg hover:bg-bg-muted transition-colors duration-200"
               >
                 <svg viewBox="0 0 14 14" className="w-3 h-3 stroke-current stroke-[1.5] [stroke-linecap:round]" fill="none" aria-hidden="true">
                   <path d="M3 3l8 8M11 3l-8 8" />
@@ -483,7 +483,7 @@ function Origin({ block, onCheck }: { block: Block; onCheck: (checked: boolean) 
         <button
           type="button"
           onClick={() => onCheck(open)}
-          className={`rounded-md border px-2 h-8 sm:h-6 text-[12px] sm:text-[11px] transition-colors duration-200 ${
+          className={`rounded-md border px-3 h-10 sm:h-6 sm:px-2 text-[12px] sm:text-[11px] transition-colors duration-200 ${
             open ? "border-fg text-fg hover:bg-bg-muted" : "border-border text-fg-muted hover:text-fg"
           }`}
         >

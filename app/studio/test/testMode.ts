@@ -39,7 +39,11 @@ const store = {
   notes: clone(NOTES),
   access: clone(ACCESS),
   photos: clone(PHOTOS),
-  copy: {} as Record<string, string>,
+  // Each field starts at its original, as the real room does; the tagline
+  // starts changed, so "Back to the original" has something to show.
+  copy: Object.fromEntries(
+    COPY_FIELDS.map((f) => [f.key, f.key.endsWith("tagline") ? "I build things that explain a number, not just report it." : f.default])
+  ) as Record<string, string>,
 };
 
 const toSlug = (s: string) =>
@@ -163,10 +167,10 @@ async function answer(url: URL, init?: RequestInit): Promise<Response | null> {
   }
 
   if (path === "/api/studio/access") {
-    if (method === "GET") return json({ requests: store.access, mailConfigured: false, whatsappConfigured: false });
+    if (method === "GET") return json({ requests: store.access, mailConfigured: true, whatsappConfigured: true });
     const b = await bodyOf(init);
     store.access = store.access.map((r) => (r.id === b.id ? { ...r, approved: Boolean(b.approved) } : r));
-    return json({ ok: true, link: "http://localhost:3000/cv?token=test" });
+    return json({ ok: true, link: "http://localhost:3000/cv?token=test", mail: { sent: false, reason: "test mode, no email goes out" } });
   }
 
   if (path === "/api/studio/copy") {

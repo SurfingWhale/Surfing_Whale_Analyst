@@ -104,7 +104,7 @@ const BASE =
 
 // A chip's hit area, kept apart so the confirming chip below shares it.
 const CHIP_BOX =
-  "relative min-w-7 px-2 py-1 rounded-md border bg-bg text-[11px] leading-[1.6] disabled:opacity-30 after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-['']";
+  "relative min-w-7 px-2 py-1 rounded-md border bg-bg text-[11px] leading-[1.6] disabled:opacity-30 after:absolute after:inset-x-0 after:-inset-y-2 sm:after:-inset-y-1.5 after:content-['']";
 
 const VARIANT: Record<Variant, string> = {
   // The one action a screen is for. There is at most one of these in view.
@@ -116,7 +116,7 @@ const VARIANT: Record<Variant, string> = {
     "h-11 px-3 rounded-lg text-fg-body text-[13px] font-medium hover:text-fg hover:bg-bg-muted disabled:opacity-50",
   // Small controls on a row. The box is 28px, the same as the hold-to-approve
   // chip it sits beside; the pseudo-element takes the part a thumb lands on
-  // most of the way to 44px without making the row any taller.
+  // to 44px on a phone without making the row any taller.
   chip: `${CHIP_BOX} border-border text-fg-body hover:text-fg hover:border-border-strong`,
   // The second press of something that cannot be undone: same size as the
   // chip it replaces, drawn in ink so it is plainly not the first press.
