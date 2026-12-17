@@ -116,9 +116,9 @@ export function HelloSticker() {
     // opening it mid-scroll would strand them halfway down.
     if ("onscrollend" in window) {
       window.addEventListener("scrollend", open, { once: true });
-      window.setTimeout(open, 2400);
+      setTimeout(open, 2400);
     } else {
-      window.setTimeout(open, 1100);
+      setTimeout(open, 1100);
     }
   };
 
