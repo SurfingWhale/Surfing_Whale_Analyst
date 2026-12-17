@@ -336,7 +336,7 @@ export const PREPARED_TRANSLATIONS: PreparedTranslation[] = [
     method: 'Data · statistik energi publik, 2000–2024, lima negara ASEAN, Python dan matplotlib',
     facts: ['Studi data publik', 'Data energi Our World in Data', '2000–2024'],
     made: [
-      { label: 'Peran', value: 'Pertanyaan, analisis, grafik dan tulisan' },
+      { label: 'Peran', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Dataset energi Our World in Data (dihimpun dari Energy Institute dan Ember), diunduh 12 Desember 2026' },
       { label: 'Alat', value: 'Python, pandas, matplotlib' },
       PUBLIC,
@@ -399,7 +399,7 @@ export const PREPARED_TRANSLATIONS: PreparedTranslation[] = [
     method: 'Data · basis data publik per pembangkit (2021), dipetakan dengan Leaflet, dicek manual',
     facts: ['Studi data publik', 'Basis data pembangkit WRI', 'Peta interaktif'],
     made: [
-      { label: 'Peran', value: 'Pembersihan data, cek lokasi, peta, grafik dan tulisan' },
+      { label: 'Peran', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'WRI Global Power Plant Database v1.3.0 (2021), diunduh 12 Desember 2026' },
       { label: 'Alat', value: 'Python, pandas, matplotlib, peta Leaflet yang berdiri sendiri' },
       PUBLIC,
@@ -448,7 +448,7 @@ export const PREPARED_TRANSLATIONS: PreparedTranslation[] = [
     method: 'Data · indeks harga konsumen Bank Dunia, 1990–2025, lima negara ASEAN',
     facts: ['Studi data publik', 'IHK Bank Dunia', '2000–2025'],
     made: [
-      { label: 'Peran', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Peran', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Indeks harga konsumen Bank Dunia (rata-rata tahunan), lewat dataset cpi datahub.io di GitHub, diunduh 12 Desember 2026' },
       { label: 'Alat', value: 'Python, pandas, matplotlib' },
       PUBLIC,
@@ -504,7 +504,7 @@ export const PREPARED_TRANSLATIONS: PreparedTranslation[] = [
     method: 'Data · emisi Global Carbon Budget dan PDB Maddison, 1990–2025',
     facts: ['Studi data publik', 'Data CO₂ Our World in Data', '1990–2025'],
     made: [
-      { label: 'Peran', value: 'Pertanyaan, analisis, grafik dan tulisan' },
+      { label: 'Peran', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Dataset CO₂ Our World in Data (emisi Global Carbon Budget, PDB Maddison Project), diunduh 12 Desember 2026' },
       { label: 'Alat', value: 'Python, pandas, matplotlib' },
       PUBLIC,
@@ -556,7 +556,7 @@ export const PREPARED_TRANSLATIONS: PreparedTranslation[] = [
     method: 'Data · tabel sekoci dan penyintas dari penyelidikan Inggris 1912, dengan perkiraan modern per sekoci, Python',
     facts: ['Studi data publik', 'Catatan penyelidikan 1912', 'Tafsiran perilaku'],
     made: [
-      { label: 'Peran', value: 'Pertanyaan, membaca catatan, grafik dan tulisan' },
+      { label: 'Peran', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Laporan British Wreck Commissioner’s Inquiry (1912): sekoci, jumlah yang selamat, awak dan penumpang; perkiraan modern dari Wormstedt dan Fitch (2011)' },
       { label: 'Alat', value: 'Python, pandas, matplotlib' },
       PUBLIC,
@@ -631,7 +631,7 @@ export const PREPARED_TRANSLATIONS: PreparedTranslation[] = [
     method: 'Data · angka harapan hidup sehat WHO, statistik upah dan pemuda BPS, harga rumah Bank Indonesia, hitungan skenario dengan Python',
     facts: ['Studi data publik', 'WHO, BPS, Bank Indonesia', 'Skenario, bukan ramalan'],
     made: [
-      { label: 'Peran', value: 'Pertanyaan, perhitungan, grafik dan tulisan' },
+      { label: 'Peran', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'WHO Global Health Observatory (Indonesia, 2023); statistik upah dan pemuda BPS; survei harga properti residensial Bank Indonesia; batas harga rumah subsidi yang diberitakan' },
       { label: 'Alat', value: 'Python, numpy, matplotlib' },
       PUBLIC,
@@ -701,7 +701,7 @@ export const PREPARED_TRANSLATIONS: PreparedTranslation[] = [
     method: 'Data · statistik penyediaan makanan dan minuman BPS, prospektus Fore Kopi, data ketahanan usaha Biro Statistik Tenaga Kerja Amerika Serikat, hitungan industri, Python',
     facts: ['Studi data publik', 'BPS, prospektus perusahaan terbuka, data ketahanan usaha AS', 'Angka balik modal adalah model yang diberi label'],
     made: [
-      { label: 'Peran', value: 'Pertanyaan, pengumpulan data, perhitungan, grafik, kalkulator dan tulisan' },
+      { label: 'Peran', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'BPS Statistik Penyediaan Makanan dan Minuman 2023 dan 2024; PDRB BPS (penyediaan makan minum, 2025) dan penduduk pertengahan 2025; prospektus ringkas PT Fore Kopi Indonesia (Maret 2025); US Bureau of Labor Statistics, Business Employment Dynamics; hitungan industri TOFFIN, GapMaps dan Growell seperti diberitakan media' },
       { label: 'Alat', value: 'Python, numpy, matplotlib; kalkulatornya HTML dan JavaScript biasa' },
       PUBLIC,
@@ -816,7 +816,7 @@ export const PREPARED_TRANSLATIONS: PreparedTranslation[] = [
     method: 'Data · data latihan Titanic berisi 891 penumpang, regresi logistik, Python',
     facts: ['Studi data publik', 'Data penumpang Titanic', 'Regresi logistik'],
     made: [
-      { label: 'Peran', value: 'Kerangka, analisis, grafik dan tulisan' },
+      { label: 'Peran', value: 'Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude' },
       { label: 'Data', value: 'Data penumpang Titanic, 891 penumpang, salinan seaborn-data dari data latihan yang banyak dipakai, diunduh 12 Desember 2026' },
       { label: 'Alat', value: 'Python, pandas, numpy (regresi logistik ditulis sendiri), matplotlib' },
       PUBLIC,

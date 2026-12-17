@@ -16,7 +16,7 @@ export const PART_A: ArgumentRewrite[] = [
     method: "Data · statistik energi publik, 2000–2024, lima negara ASEAN, Python dan matplotlib",
     facts: ["Studi data publik", "Data energi Our World in Data", "2000–2024"],
     made: [
-      { label: "Peran", value: "Pertanyaan, analisis, grafik dan tulisan" },
+      { label: "Peran", value: "Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude" },
       { label: "Data", value: "Dataset energi Our World in Data (dihimpun dari Energy Institute dan Ember), diunduh 12 Desember 2026" },
       { label: "Alat", value: "Python, pandas, matplotlib" },
       PUBLIC,
@@ -95,7 +95,7 @@ export const PART_A: ArgumentRewrite[] = [
     method: "Data · basis data publik per pembangkit (2021), dipetakan dengan Leaflet, dicek manual",
     facts: ["Studi data publik", "Basis data pembangkit WRI", "Peta interaktif"],
     made: [
-      { label: "Peran", value: "Pembersihan data, cek lokasi, peta, grafik dan tulisan" },
+      { label: "Peran", value: "Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude" },
       { label: "Data", value: "WRI Global Power Plant Database v1.3.0 (2021), diunduh 12 Desember 2026" },
       { label: "Alat", value: "Python, pandas, matplotlib, peta Leaflet yang berdiri sendiri" },
       PUBLIC,
@@ -160,7 +160,7 @@ export const PART_A: ArgumentRewrite[] = [
     method: "Data · indeks harga konsumen Bank Dunia, 1990–2025, lima negara ASEAN",
     facts: ["Studi data publik", "IHK Bank Dunia", "2000–2025"],
     made: [
-      { label: "Peran", value: "Pertanyaan, perhitungan, grafik dan tulisan" },
+      { label: "Peran", value: "Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude" },
       { label: "Data", value: "Indeks harga konsumen Bank Dunia (rata-rata tahunan), lewat dataset cpi datahub.io di GitHub, diunduh 12 Desember 2026" },
       { label: "Alat", value: "Python, pandas, matplotlib" },
       PUBLIC,

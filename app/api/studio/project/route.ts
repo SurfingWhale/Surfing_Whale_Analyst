@@ -9,6 +9,7 @@ import { isOwnImage } from "@/app/lib/storage";
 import { SetupError, publishedSlug } from "@/app/lib/db";
 import type { Block, BlockKind } from "@/app/lib/writing";
 import { carriesSecret } from "@/app/lib/scrub";
+import { authoringOf, gateMessage, gateOpen, publishGate } from "@/app/lib/authoring";
 import {
   TRACKS,
   siteImage,
@@ -42,6 +43,11 @@ function cleanBlocks(raw: unknown): Block[] {
     if (typeof kind !== "string" || !KINDS.includes(kind as BlockKind)) continue;
     const text = str(o.text, 6000);
     const caption = str(o.caption, 400).trim();
+    // Who wrote it (PRD A1), kept as sent: the studio is the only writer.
+    const tag = {
+      ...(o.by === "me" || o.by === "claude" || o.by === "edited" ? { by: o.by } : {}),
+      ...(o.checked === true ? { checked: true } : {}),
+    } as Pick<Block, "by" | "checked">;
 
     if (kind === "image") {
       // Uploaded to the library, or committed under public/ — the ported
@@ -52,7 +58,7 @@ function cleanBlocks(raw: unknown): Block[] {
       const height = Number(o.height);
       if (!Number.isFinite(width) || !Number.isFinite(height)) continue;
       out.push({
-        kind: "image", url, text: text.slice(0, 300),
+        ...tag, kind: "image", url, text: text.slice(0, 300),
         width: Math.round(width), height: Math.round(height),
         ...(caption ? { caption } : {}),
       });
@@ -61,14 +67,14 @@ function cleanBlocks(raw: unknown): Block[] {
     if (kind === "embed") {
       const url = embedSrc(o.url);
       if (!url) continue;
-      out.push({ kind: "embed", url, text: text.slice(0, 200), ...(caption ? { caption } : {}) });
+      out.push({ ...tag, kind: "embed", url, text: text.slice(0, 200), ...(caption ? { caption } : {}) });
       continue;
     }
     if (kind === "divider") {
       out.push({ kind: "divider", text: "" });
       continue;
     }
-    if (text.trim()) out.push({ kind: kind as BlockKind, text });
+    if (text.trim()) out.push({ ...tag, kind: kind as BlockKind, text });
   }
   return out;
 }
@@ -185,7 +191,22 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     published: Boolean(body.published),
     blocks: cleanBlocks(body.blocks),
     translations: cleanTranslations(body.translations),
+    authoring: authoringOf(body.authoring),
   };
+
+  // PRD A2 and W2: a study goes live for the first time only once every
+  // block from Claude's draft has been changed or read, and the three
+  // tension questions are answered. A study that is already live can still
+  // be saved and fixed; the studio shows the same list as a reminder.
+  if (project.published && !existing?.published) {
+    const gate = publishGate(project.blocks, project.authoring);
+    if (!gateOpen(gate)) {
+      return NextResponse.json(
+        { error: gateMessage(gate), ...(gate.unchecked.length ? { block: gate.unchecked[0] } : {}) },
+        { status: 422 }
+      );
+    }
+  }
 
   // The rule that used to be a Notion property: nothing that looks like a key
   // goes public. A draft may hold one while it is being written; publishing

@@ -15,7 +15,7 @@ export const PART_D: ArgumentRewrite[] = [
       "Data · Survei Komuter Jabodetabek BPS 2023, TomTom Traffic Index 2025, riset terbitan tentang perjalanan kerja dan kesejahteraan, hitungan skenario dengan Python",
     facts: ["Studi data publik", "BPS, TomTom", "Skenario, bukan ramalan"],
     made: [
-      { label: "Peran", value: "Pertanyaan, perhitungan, grafik dan tulisan" },
+      { label: "Peran", value: "Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude" },
       {
         label: "Data",
         value:
@@ -107,7 +107,7 @@ export const PART_D: ArgumentRewrite[] = [
       "Data · profil negara WHO Global Status Report on Road Safety 2023, studi WHO tentang undang-undang helm Vietnam, Python",
     facts: ["Studi data publik", "Data keselamatan jalan WHO, 2021", "Korelasi bukan sebab-akibat"],
     made: [
-      { label: "Peran", value: "Pertanyaan, perhitungan, grafik dan tulisan" },
+      { label: "Peran", value: "Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude" },
       {
         label: "Data",
         value:
@@ -195,7 +195,7 @@ export const PART_D: ArgumentRewrite[] = [
       "Data · Statistics Korea, Penn World Table 10.0, OECD Family Database, model Bank of Korea, Python",
     facts: ["Studi data publik", "Statistics Korea, PWT, OECD, Bank of Korea", "Tren, bukan satu penyebab"],
     made: [
-      { label: "Peran", value: "Pertanyaan, perhitungan, grafik dan tulisan" },
+      { label: "Peran", value: "Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude" },
       {
         label: "Data",
         value:

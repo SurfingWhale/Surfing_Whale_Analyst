@@ -6,7 +6,7 @@
 // means the same thing wherever it appears: the thing this screen is for.
 "use client";
 
-import { useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 // ── rooms ──────────────────────────────────────────────────────────────────
 export type Room = "write" | "projects" | "copy" | "darkroom" | "photos" | "notes" | "access";
@@ -296,7 +296,17 @@ export interface Item {
   title: string;
   date: string;
   published: boolean;
+  /** When it was last saved (ISO). Lists sort by it when it is there. */
+  updated?: string;
+  /** Projects: the shelf, for the filter. */
+  track?: string;
+  /** Extra words the search box looks in: the claim, the kicker. */
+  find?: string;
 }
+
+type Sort = "edited" | "date" | "title";
+const PAGE = 20;
+const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 /** "2026-10-01" or an ISO timestamp → "1 Oct 2026". */
 export function when(iso: string) {
@@ -327,6 +337,7 @@ export function ItemList({
   draftTitle,
   onOpen,
   onNew,
+  tracks,
 }: {
   noun: string;
   items: Item[] | null;
@@ -336,14 +347,47 @@ export function ItemList({
   draftTitle: string;
   onOpen: (item: Item) => void;
   onNew: () => void;
+  /** Shelves to filter by (projects), value → label. */
+  tracks?: { value: string; label: string }[];
 }) {
   const [open, setOpen] = useState(false);
   const listId = useId();
+  // PRD N1, N2 (17 Dec 2026): 66 projects in one long column was the thing
+  // he scrolled through on his phone to find one study. Search, filter and
+  // sort sit above the list, and it shows 20 at a time.
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<"all" | "draft" | "live">("all");
+  const [track, setTrack] = useState("all");
+  const [sort, setSort] = useState<Sort>("edited");
+  const [shown, setShown] = useState(PAGE);
+
+  const found = useMemo(() => {
+    if (!items) return null;
+    const words = fold(query).split(/\s+/).filter(Boolean);
+    const out = items.filter((it) => {
+      if (status === "draft" && it.published) return false;
+      if (status === "live" && !it.published) return false;
+      if (track !== "all" && it.track !== track) return false;
+      if (!words.length) return true;
+      const hay = fold(`${it.title} ${it.slug} ${it.find ?? ""}`);
+      return words.every((w) => hay.includes(w));
+    });
+    const key = (it: Item) => (sort === "edited" ? it.updated || it.date : it.date) || "";
+    return sort === "title"
+      ? [...out].sort((a, b) => a.title.localeCompare(b.title))
+      : [...out].sort((a, b) => key(b).localeCompare(key(a)));
+  }, [items, query, status, track, sort]);
+
   const count = items && !error ? ` · ${items.length}` : "";
+  const filtering = query.trim() !== "" || status !== "all" || track !== "all";
 
   const row = (active: boolean) =>
     `block w-full text-left rounded-lg px-3 py-3 transition-colors duration-200 ${
       active ? "bg-bg-muted" : "hover:bg-bg-subtle"
+    }`;
+  const chip = (on: boolean) =>
+    `h-9 px-3 rounded-full border text-[13px] transition-colors duration-200 ${
+      on ? "border-fg bg-fg text-bg" : "border-border text-fg-body hover:border-border-strong"
     }`;
 
   return (
@@ -371,6 +415,48 @@ export function ItemList({
         <p className={`${labelClass} hidden lg:block mb-2`}>
           Your {noun}s{count}
         </p>
+
+        {items && items.length > 6 && (
+          <div className="space-y-2 mb-3">
+            <label className="sr-only" htmlFor={`${listId}-q`}>Search your {noun}s</label>
+            <input
+              id={`${listId}-q`}
+              type="search"
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }}
+              placeholder={`Search ${items.length} ${noun}s by title or words`}
+              className={inputClass}
+            />
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Status">
+              {([["all", "All"], ["draft", "Drafts"], ["live", "Published"]] as const).map(([v, l]) => (
+                <button key={v} type="button" aria-pressed={status === v} onClick={() => { setStatus(v); setShown(PAGE); }} className={chip(status === v)}>{l}</button>
+              ))}
+            </div>
+            {tracks && (
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Shelf">
+                {[{ value: "all", label: "Every shelf" }, ...tracks].map((t) => (
+                  <button key={t.value} type="button" aria-pressed={track === t.value} onClick={() => { setTrack(t.value); setShown(PAGE); }} className={chip(track === t.value)}>{t.label}</button>
+                ))}
+              </div>
+            )}
+            <label className="flex items-center gap-2 text-[13px] text-fg-body">
+              <span className="shrink-0">Sort</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}
+                className="h-9 bg-bg text-[16px] sm:text-[13px] text-fg border border-border rounded-md px-2">
+                <option value="edited">Last edited</option>
+                <option value="date">Date on the study</option>
+                <option value="title">Title A to Z</option>
+              </select>
+            </label>
+            {filtering && found && (
+              <p className={hintClass} role="status">
+                {found.length} of {items.length} shown.{" "}
+                <button type="button" className="underline" onClick={() => { setQuery(""); setStatus("all"); setTrack("all"); }}>Clear</button>
+              </p>
+            )}
+          </div>
+        )}
+
         <ul className="-mx-3 space-y-0.5">
           {openId === undefined && (
             <li>
@@ -386,14 +472,14 @@ export function ItemList({
           )}
           {error ? (
             <li className="px-3 py-2 text-[13px] leading-[1.7] text-fg-body">{error}</li>
-          ) : items === null ? (
+          ) : found === null ? (
             <li className="px-3 py-2 text-[13px] text-fg-muted">Loading…</li>
-          ) : items.length === 0 && (
+          ) : found.length === 0 && (
             <li className="px-3 py-2 text-[13px] leading-[1.7] text-fg-muted">
-              Nothing saved yet. Each {noun} you save is listed here.
+              {items && items.length ? `No ${noun} matches that.` : `Nothing saved yet. Each ${noun} you save is listed here.`}
             </li>
           )}
-          {!error && items?.map((item) => (
+          {!error && found?.slice(0, shown).map((item) => (
             <li key={item.id}>
               <button
                 type="button"
@@ -409,9 +495,9 @@ export function ItemList({
                 </span>
                 <span className="flex items-center gap-2 mt-1">
                   <Badge live={item.published}>{item.published ? "Published" : "Draft"}</Badge>
-                  {item.date && (
+                  {(item.updated || item.date) && (
                     <span className="text-[11px] leading-[1.6] text-fg-muted tabular-nums">
-                      {when(item.date)}
+                      {sort === "edited" && item.updated ? `edited ${when(item.updated)}` : when(item.date)}
                     </span>
                   )}
                 </span>
@@ -419,6 +505,11 @@ export function ItemList({
             </li>
           ))}
         </ul>
+        {found && found.length > shown && (
+          <Button onClick={() => setShown((n) => n + PAGE)} className="mt-3 w-full">
+            Show {Math.min(PAGE, found.length - shown)} more
+          </Button>
+        )}
       </div>
     </div>
   );

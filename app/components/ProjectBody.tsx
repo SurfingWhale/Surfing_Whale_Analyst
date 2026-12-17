@@ -93,7 +93,7 @@ function Table({ text, caption }: { text: string; caption?: string }) {
           </tbody>
         </table>
       </div>
-      {caption && <figcaption className="text-[11px] leading-[1.7] text-fg-muted mt-2">{caption}</figcaption>}
+      {caption && <figcaption className="text-[13px] leading-[1.6] text-fg-muted mt-2">{caption}</figcaption>}
     </figure>
   );
 }
@@ -172,7 +172,7 @@ function Piece({ run, lang, extras }: { run: Run; lang?: Lang; extras?: ReadingE
     case "code":
       return (
         <pre className="my-6 p-4 rounded-lg bg-bg-subtle border border-border overflow-x-auto">
-          <code className="font-mono text-[11px] leading-[1.8] text-fg whitespace-pre">{block.text}</code>
+          <code className="font-mono text-[13px] leading-[1.7] text-fg whitespace-pre">{block.text}</code>
         </pre>
       );
     case "divider":

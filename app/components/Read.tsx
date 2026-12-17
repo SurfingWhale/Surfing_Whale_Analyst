@@ -69,7 +69,7 @@ export function ReadSection({
           <span className="font-mono text-[11px] text-fg-muted">{number}</span>
           <h2 className="read-title">{title}</h2>
         </div>
-        <div className={`read-body space-y-4 ${prose}`}>{children}</div>
+        <div className={`read-body space-y-5 ${prose}`}>{children}</div>
       </div>
     </section>
   );

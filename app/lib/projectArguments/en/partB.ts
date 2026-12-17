@@ -23,7 +23,7 @@ export const EN_PART_B: PreparedTranslation[] = [
     method: "Data · Global Carbon Budget emissions and Maddison GDP, 1990–2025",
     facts: ["Public data study", "Our World in Data CO₂ data", "1990–2025"],
     made: [
-      { label: "Role", value: "Question, analysis, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Our World in Data CO₂ dataset (Global Carbon Budget emissions, Maddison Project GDP), downloaded 12 December 2026" },
       { label: "Tools", value: "Python, pandas, matplotlib" },
       PUBLIC,
@@ -111,7 +111,7 @@ export const EN_PART_B: PreparedTranslation[] = [
     method: "Data · lifeboat and survivor tables from the 1912 British inquiry, with modern per-boat estimates, Python",
     facts: ["Public data study", "1912 inquiry records", "A reading of behaviour"],
     made: [
-      { label: "Role", value: "Question, reading the records, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "British Wreck Commissioner’s Inquiry report (1912): lifeboats, numbers saved, crew and passengers; modern estimates from Wormstedt and Fitch (2011)" },
       { label: "Tools", value: "Python, pandas, matplotlib" },
       PUBLIC,
@@ -224,7 +224,7 @@ export const EN_PART_B: PreparedTranslation[] = [
     method: "Data · WHO healthy life expectancy, BPS wage and youth statistics, Bank Indonesia house prices, scenario sums in Python",
     facts: ["Public data study", "WHO, BPS, Bank Indonesia", "Scenarios, not forecasts"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "WHO Global Health Observatory (Indonesia, 2023); BPS wage and youth statistics; Bank Indonesia residential property price survey; reported price caps for subsidised homes" },
       { label: "Tools", value: "Python, numpy, matplotlib" },
       PUBLIC,

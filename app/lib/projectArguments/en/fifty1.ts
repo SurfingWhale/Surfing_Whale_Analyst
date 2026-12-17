@@ -22,7 +22,7 @@ export const EN_FIFTY_1: PreparedTranslation[] = [
     method: "Data · 50,093 international matches 1872–2026, my own Elo ratings, Databoks squad data, Python",
     facts: ["Public data study", "International football, 2015–2026", "Sports business and behaviour"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "International match results (martj42/international_results); share of naturalised players from Databoks; qualifying route and coaches from Wikipedia" },
       { label: "Tools", value: "Python, pandas, matplotlib" },
       { label: "Source", value: "Public data only. No client or private project data" },
@@ -111,7 +111,7 @@ export const EN_FIFTY_1: PreparedTranslation[] = [
     method: "Data · 734 international penalty shootouts 1967–2026, binomial tests, statistical power analysis, Python",
     facts: ["Public data study", "International penalty shootouts, 1967–2026", "Sport and the psychology of pressure"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "List of shootouts and international match results (martj42/international_results); two 2010 economics studies for comparison" },
       { label: "Tools", value: "Python, pandas, SciPy, matplotlib" },
       { label: "Source", value: "Public data only. No client or private project data" },
@@ -189,7 +189,7 @@ export const EN_FIFTY_1: PreparedTranslation[] = [
     method: "Data · 19,736 top-flight European league matches 2014–2025, comparison of before, during and after empty stadiums, Python",
     facts: ["Public data study", "Europe’s five biggest leagues, 2014–2025", "Sport and crowd behaviour"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Top-flight results from England, Germany, Spain, Italy and France (openfootball, public domain); yellow card figures from two scientific studies" },
       { label: "Tools", value: "Python, pandas, SciPy, matplotlib" },
       { label: "Source", value: "Public data only. No client or private project data" },
@@ -266,7 +266,7 @@ export const EN_FIFTY_1: PreparedTranslation[] = [
     method: "Data · 260 Premier League club seasons 2010–2023, transfer fees and points, linear regression, Python",
     facts: ["Public data study", "Premier League, 2010–2023", "Sports business and fan behaviour"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Transfer fees by club from Transfermarkt (ewenme/transfers compilation); points per season from openfootball" },
       { label: "Tools", value: "Python, pandas, statsmodels, matplotlib" },
       { label: "Source", value: "Public data only. No client or private project data" },
@@ -347,7 +347,7 @@ export const EN_FIFTY_1: PreparedTranslation[] = [
     method: "Data · every world championship Grand Prix 1950–2026, measures of dominance and pole position, official attendance figures, Python",
     facts: ["Public data study", "Formula 1, 1950–2026", "Sports business and crowd behaviour"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Results of every race from f1db (CC BY 4.0); attendance figures from official Formula 1 releases" },
       { label: "Tools", value: "Python, pandas, PyYAML, matplotlib" },
       { label: "Source", value: "Public data only. No client or private project data" },

@@ -19,6 +19,8 @@ import { readingFor } from "@/app/lib/reading/extras";
 import { READING_WORDS, keyPoints, readingMinutes } from "@/app/lib/reading/summary";
 import { ReadBlock, ReadNav, ReadPage } from "@/app/components/Read";
 import { ShareRow } from "@/app/components/ShareRow";
+import { MadeBox } from "@/app/components/reading/MadeBox";
+import { madeNote } from "@/app/lib/authoring";
 import { AccessProvider } from "@/app/components/AccessGate";
 import { ReadMoreGate } from "@/app/components/ReadMoreGate";
 import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
@@ -97,7 +99,7 @@ export default async function ProjectPage({ params }: Params) {
   const shelf = await listProjects();
   const at = shelf.findIndex((p) => p.slug === slug);
   const next = shelf.length > 1 && at >= 0 ? shelf[(at + 1) % shelf.length] : null;
-  const nextId = next ? (await readTranslations(next.slug)).id ?? preparedTranslationFor(next, "id") : undefined;
+  const nextId = next ? (await readTranslations(next.slug)).translations.id ?? preparedTranslationFor(next, "id") : undefined;
   // A next study written in Indonesian has its English title in the repo.
   const nextEn = next && guessWrittenLang([next.title, next.claim]) === "id" ? preparedTranslationFor(next, "en") : undefined;
 
@@ -113,7 +115,7 @@ export default async function ProjectPage({ params }: Params) {
     Promise.all(related.map(async (p: ProjectMeta) => {
       const written = guessWrittenLang([p.title, p.claim]);
       const t = written === lang ? undefined
-        : lang === "id" ? (await readTranslations(p.slug)).id ?? preparedTranslationFor(p, "id")
+        : lang === "id" ? (await readTranslations(p.slug)).translations.id ?? preparedTranslationFor(p, "id")
         : preparedTranslationFor(p, "en");
       const claim = t?.claim || (written === lang ? p.claim : "");
       return {
@@ -190,6 +192,11 @@ export default async function ProjectPage({ params }: Params) {
             // "How sure I am" sums up the findings, so it waits for the full study.
             extras={extras ? { ...extras, lang: v.lang, ...(withheld ? { sure: undefined } : {}) } : undefined}
           />
+        )}
+
+        {!withheld && shown.length > 0 && (
+          // Counted from the study's own blocks, whichever language this is.
+          <MadeBox note={madeNote(project.blocks, project.authoring, v.lang)} />
         )}
 
         {withheld && (

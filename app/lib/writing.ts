@@ -38,6 +38,14 @@ export interface Block {
   /** image, embed: the line under it on the published page. Projects only —
    *  a post's image has alt text and nothing beneath it. */
   caption?: string;
+  /** Projects only (PRD 17 Dec 2026, A1): who wrote this block. "me" was
+   *  typed in the studio, "claude" came in as Claude's draft, "edited" is a
+   *  Claude draft that has since been changed by hand. Missing on blocks
+   *  saved before this was recorded. Shown in the studio, never on the page;
+   *  the page only shows the totals, in "How this article was made". */
+  by?: "me" | "claude" | "edited";
+  /** A Claude draft the author marked "I have read and checked this". */
+  checked?: boolean;
 }
 
 export interface PostMeta {

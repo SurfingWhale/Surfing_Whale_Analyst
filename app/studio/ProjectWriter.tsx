@@ -32,6 +32,8 @@ import {
   type Message,
 } from "@/app/studio/ui";
 import { DraftImport } from "./DraftImport";
+import { BeforeLive, ClaudeMaterial, TensionFrame } from "./AuthoringPanel";
+import { emptyAuthoring, gateMessage, gateOpen, needsCheck, publishGate, type Authoring } from "@/app/lib/authoring";
 import { rewriteFor } from "@/app/lib/projectRewrites";
 import { TranslationEditor, blankIdHead, idWritten, type IdHead } from "./TranslationEditor";
 import { preparedTranslationFor } from "@/app/lib/projectTranslations";
@@ -71,8 +73,8 @@ const blankHead = (): Head => ({
   link: "", date: today(),
 });
 
-const snap = (h: Head, blocks: Block[], idh: IdHead = blankIdHead(), idb: Block[] = emptyBody()) =>
-  JSON.stringify([h, blocks, idh, idb]);
+const snap = (h: Head, blocks: Block[], idh: IdHead = blankIdHead(), idb: Block[] = emptyBody(), a: Authoring = emptyAuthoring()) =>
+  JSON.stringify([h, blocks, idh, idb, a]);
 const factsOf = (s: string) => s.split("\n").map((f) => f.trim()).filter(Boolean);
 
 export function ProjectWriter() {
@@ -83,6 +85,7 @@ export function ProjectWriter() {
   const [head, setHead] = useState<Head>(blankHead);
   const [published, setPublished] = useState(false);
   const [blocks, setBlocks] = useState<Block[]>(emptyBody);
+  const [authoring, setAuthoring] = useState<Authoring>(emptyAuthoring);
   const [savedAs, setSavedAs] = useState(() => snap(blankHead(), emptyBody()));
   const [savedHere, setSavedHere] = useState(false);
   const [busy, setBusy] = useState<Busy>(null);
@@ -98,8 +101,9 @@ export function ProjectWriter() {
   const editor = useRef<BlockEditorHandle>(null);
   const titleInput = useRef<HTMLInputElement>(null);
 
-  const dirty = snap(head, blocks, idHead, idBlocks) !== savedAs;
+  const dirty = snap(head, blocks, idHead, idBlocks, authoring) !== savedAs;
   const set = <K extends keyof Head>(k: K, v: Head[K]) => setHead((h) => ({ ...h, [k]: v }));
+  const setNote = (k: keyof Authoring, v: string) => setAuthoring((a) => ({ ...a, [k]: v }));
 
   const refresh = useCallback(() => {
     fetch("/api/studio/project")
@@ -129,6 +133,7 @@ export function ProjectWriter() {
     meta: { id?: string; slug?: string; published: boolean },
     idh: IdHead = blankIdHead(),
     idb: Block[] = emptyBody(),
+    a: Authoring = emptyAuthoring(),
   ) => {
     setId(meta.id);
     setSlug(meta.slug ?? "");
@@ -137,8 +142,9 @@ export function ProjectWriter() {
     setBlocks(b);
     setIdHead(idh);
     setIdBlocks(idb);
+    setAuthoring(a);
     setEditLang("en");
-    setSavedAs(snap(h, b, idh, idb));
+    setSavedAs(snap(h, b, idh, idb, a));
     setSavedHere(false);
     setMessage(null);
     setEditorKey((k) => k + 1);
@@ -174,6 +180,7 @@ export function ProjectWriter() {
         ? { title: t.title, kicker: t.kicker, claim: t.claim, method: t.method, facts: (t.facts ?? []).join("\n"), made: t.made ?? [] }
         : blankIdHead(),
       t?.blocks?.length ? t.blocks : emptyBody(),
+      { ...emptyAuthoring(), ...(p.authoring ?? {}) },
     );
   };
 
@@ -196,6 +203,18 @@ export function ProjectWriter() {
       editor.current?.focus();
       return;
     }
+    // PRD A2, W2: the first publish waits on the tension questions and on a
+    // read of every block from Claude's draft. The route refuses it too.
+    if (publish && !published) {
+      const gate = publishGate(blocks, authoring);
+      if (!gateOpen(gate)) {
+        setEditLang("en");
+        setMessage({ tone: "error", text: gateMessage(gate) });
+        if (gate.frame.length) document.getElementById("tension-frame")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        else editor.current?.focusBlock(gate.unchecked[0]);
+        return;
+      }
+    }
     if (busyImage) {
       setMessage({ tone: "error", text: "Wait for the photo to finish uploading." });
       return;
@@ -213,12 +232,12 @@ export function ProjectWriter() {
       setBusy(null);
       return;
     }
-    const sending = snap(head, blocks, idHead, idBlocks);
+    const sending = snap(head, blocks, idHead, idBlocks, authoring);
     const res = await fetch("/api/studio/project", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        id, ...head, facts: factsOf(head.facts), published: publish, blocks,
+        id, ...head, facts: factsOf(head.facts), published: publish, blocks, authoring,
         translations: idOn
           ? { id: { ...idHead, facts: factsOf(idHead.facts), made: idHead.made.filter((m) => m.label.trim() && m.value.trim()), blocks: idBlocks } }
           : {},
@@ -240,42 +259,21 @@ export function ProjectWriter() {
       refresh();
     } else {
       setMessage({ tone: "error", text: data?.error ?? "Unable to save. Check the connection and try again." });
+      if (typeof data?.block === "number") editor.current?.focusBlock(data.block);
     }
     setBusy(null);
   };
 
-  // A prepared second version of this study, if there is one. Loading it only
-  // fills the editor; nothing reaches the site until Save or Update.
+  // A prepared second version of this study, if there is one. Since the PRD
+  // (W4) it is offered a paragraph at a time, never as one swap of the whole
+  // study: what goes in is marked as Claude's draft and must be read.
   const rewrite = id ? rewriteFor(head.short) : undefined;
-  const loadRewrite = () => {
-    if (!rewrite) return;
-    if (!window.confirm(
-      "Replace what is in the editor with the prepared rewrite? " +
-      (rewrite.lang === "id" ? "It is written in Indonesian and replaces the Indonesian tab too; the site translates it to English. " : "") +
-      "Nothing is saved until you press " +
-      (published ? "Update" : "Save") + ". To go back, leave without saving."
-    )) return;
-    setHead((h) => ({
-      ...h,
-      title: rewrite.title, kicker: rewrite.kicker, claim: rewrite.claim, method: rewrite.method,
-      facts: rewrite.facts.join("\n"), made: rewrite.made, sheets: rewrite.sheets,
-      mark: h.mark || rewrite.mark || "",
-    }));
-    setBlocks(rewrite.blocks);
-    // An Indonesian-first rewrite is its own Indonesian version; an older
-    // translation of the English text would only sit beside it, out of date.
-    if (rewrite.lang === "id") {
-      setIdHead(blankIdHead());
-      setIdBlocks(emptyBody());
-    }
-    setEditorKey((k) => k + 1);
-    setMessage({
-      tone: "done",
-      text: published
-        ? "Rewrite loaded into the editor. The site still shows the old version until you press Update."
-        : "Rewrite loaded into the editor. Nothing is saved yet.",
-    });
+  const insertClaude = (list: Block[]) => {
+    setEditLang("en");
+    const at = editor.current?.insert(list) ?? -1;
+    if (at >= 0) setTimeout(() => editor.current?.focusBlock(at), 50);
   };
+  const checkAll = () => setBlocks((b) => b.map((x) => (needsCheck(x) ? { ...x, checked: true } : x)));
 
   // A prepared Indonesian version of this study (projectTranslations.ts),
   // matched by its English title, address or short name. Loading it only
@@ -318,7 +316,8 @@ export function ProjectWriter() {
         list={
           <ItemList
             noun="project"
-            items={projects}
+            items={projects?.map((p) => ({ ...p, find: `${p.short} ${p.kicker} ${p.claim} ${p.method}` })) ?? null}
+            tracks={TRACK_OPTIONS.map((o) => ({ value: o.value, label: o.label.split(" — ")[0] }))}
             error={listError}
             openId={id}
             draftTitle={head.title}
@@ -354,14 +353,13 @@ export function ProjectWriter() {
 
         {editLang === "en" && (
         <div className="space-y-4">
+          <TensionFrame authoring={authoring} set={setNote} required={!published} />
           {rewrite && (
-            <div className="rounded-lg border border-border bg-bg-subtle p-4 flex flex-wrap items-center gap-3 justify-between">
-              <p className="text-[13px] text-fg-secondary max-w-prose">
-                A prepared rewrite of this study is ready: a warmer voice, screenshots and diagrams.
-                Loading it fills the editor only.
-              </p>
-              <Button onClick={loadRewrite}>Load the rewrite</Button>
-            </div>
+            <ClaudeMaterial
+              rewrite={rewrite}
+              onInsert={insertClaude}
+              onUseHead={(k, v) => set(k, v)}
+            />
           )}
           <Field label="Kicker" hint="The small line above the title — “Spatial analysis · Bintaro”">
             <input value={head.kicker} onChange={(e) => set("kicker", e.target.value)} className={inputClass} />
@@ -477,11 +475,20 @@ export function ProjectWriter() {
             placeholder="Start with the question. Type ## for a numbered section."
             onSave={() => save(published)}
             onBusyImage={setBusyImage}
+            origins
           />
           <p className={`${hintClass} mt-3`}>
             Every heading starts a numbered section. Keys, passwords and private repo links are refused on
             publish — keep them out of the study.
           </p>
+          <BeforeLive
+            blocks={blocks}
+            authoring={authoring}
+            set={setNote}
+            live={published}
+            onGo={(i) => editor.current?.focusBlock(i)}
+            onCheckAll={checkAll}
+          />
         </div>
         )}
 

@@ -77,7 +77,7 @@ export function ProjectHero({
         </h1>
       </div>
       {claim && (
-        <p className="mt-6 max-w-[60ch] text-[15px] sm:text-[17px] leading-[1.6] text-fg">{claim}</p>
+        <p className="mt-6 max-w-[60ch] text-[17px] sm:text-[19px] leading-[1.55] text-fg">{claim}</p>
       )}
 
       {(facts.length > 0 || made.length > 0) && (
@@ -93,7 +93,7 @@ export function ProjectHero({
               {made.map((row) => shownRow(row, lang)).map((m) => (
                 <div key={m.label}>
                   <dt className="font-mono text-[11px] text-fg-muted">{m.label}</dt>
-                  <dd className="mt-1.5 text-[13px] sm:text-[15px] leading-[1.55] text-fg">{m.value}</dd>
+                  <dd className="mt-1.5 text-[15px] leading-[1.55] text-fg">{m.value}</dd>
                 </div>
               ))}
             </dl>

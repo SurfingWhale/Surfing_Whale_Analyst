@@ -14,7 +14,7 @@ export const PART_B: ArgumentRewrite[] = [
     method: "Data · emisi Global Carbon Budget dan PDB Maddison, 1990–2025",
     facts: ["Studi data publik", "Data CO₂ Our World in Data", "1990–2025"],
     made: [
-      { label: "Peran", value: "Pertanyaan, analisis, grafik dan tulisan" },
+      { label: "Peran", value: "Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude" },
       { label: "Data", value: "Dataset CO₂ Our World in Data (emisi Global Carbon Budget, PDB Maddison Project), diunduh 12 Desember 2026" },
       { label: "Alat", value: "Python, pandas, matplotlib" },
       { label: "Sumber", value: "Hanya data publik. Tidak ada data klien atau proyek pribadi" },
@@ -97,7 +97,7 @@ export const PART_B: ArgumentRewrite[] = [
     method: "Data · tabel sekoci dan penyintas dari penyelidikan Inggris 1912, dengan perkiraan modern per sekoci, Python",
     facts: ["Studi data publik", "Catatan penyelidikan 1912", "Tafsiran perilaku"],
     made: [
-      { label: "Peran", value: "Pertanyaan, membaca catatan, grafik dan tulisan" },
+      { label: "Peran", value: "Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude" },
       { label: "Data", value: "Laporan British Wreck Commissioner’s Inquiry (1912): sekoci, jumlah yang selamat, awak dan penumpang; perkiraan modern dari Wormstedt dan Fitch (2011)" },
       { label: "Alat", value: "Python, pandas, matplotlib" },
       { label: "Sumber", value: "Hanya data publik. Tidak ada data klien atau proyek pribadi" },
@@ -205,7 +205,7 @@ export const PART_B: ArgumentRewrite[] = [
     method: "Data · angka harapan hidup sehat WHO, statistik upah dan pemuda BPS, harga rumah Bank Indonesia, hitungan skenario dengan Python",
     facts: ["Studi data publik", "WHO, BPS, Bank Indonesia", "Skenario, bukan ramalan"],
     made: [
-      { label: "Peran", value: "Pertanyaan, perhitungan, grafik dan tulisan" },
+      { label: "Peran", value: "Saya memilih, memeriksa dan menerbitkan; hitungan, grafik dan draf pertama dikerjakan bersama Claude" },
       { label: "Data", value: "WHO Global Health Observatory (Indonesia, 2023); statistik upah dan pemuda BPS; survei harga properti residensial Bank Indonesia; batas harga rumah subsidi yang diberitakan" },
       { label: "Alat", value: "Python, numpy, matplotlib" },
       { label: "Sumber", value: "Hanya data publik. Tidak ada data klien atau proyek pribadi" },

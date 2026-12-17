@@ -23,7 +23,7 @@ export const EN_PART_C: PreparedTranslation[] = [
     method: "Data · Penn World Table, Global Entrepreneurship Monitor, World Happiness Report, IHME, 120 years of Olympic results, Python",
     facts: ["Public data study", "Five public datasets", "A hypothesis tested, not proven"],
     made: [
-      { label: "Role", value: "Question, framing, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Penn World Table 10.0 (hours worked and output per hour); Global Entrepreneurship Monitor (plans to start a business); World Happiness Report 2022; IHME Global Burden of Disease (mental disorders); 120 years of Olympic history, 1896–2016" },
       { label: "Tools", value: "Python, pandas, numpy, matplotlib" },
       PUBLIC,
@@ -151,7 +151,7 @@ export const EN_PART_C: PreparedTranslation[] = [
     method: "Data · 462,463 marathon finishes (2010), New York results 1976–2013, London ballot figures, Python",
     facts: ["Public data study", "Marathon results, 1976–2013", "Sports business and behaviour"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Marathon results collected by Allen, Dechow, Pope and Wu (Management Science, 2017), shared as the data4marathons package; London Marathon ballot figures as published by the organisers and reported by AFP" },
       { label: "Tools", value: "Python, pandas, matplotlib" },
       PUBLIC,
@@ -255,7 +255,7 @@ export const EN_PART_C: PreparedTranslation[] = [
     method: "Data · store counts from Indomaret, Alfamart, the Japan Franchise Association, Korea and Taiwan, World Bank population, a shopper survey, Python",
     facts: ["Public data study", "Indonesia, Japan, Korea, Taiwan, Thailand", "Retail and daily habits"],
     made: [
-      { label: "Role", value: "Question, calculations, charts and writing" },
+      { label: "Role", value: "Chosen, checked and published by me; calculations, charts and first draft made with Claude" },
       { label: "Data", value: "Store counts reported by Bisnis.com and Databoks/Katadata; monthly statistics from the Japan Franchise Association; Korean ministry figures as reported by Asia Economy; Taiwan’s economy ministry via Focus Taiwan; CP ALL via Kaohoon; World Bank population; Snapcart shopper survey via Databoks" },
       { label: "Tools", value: "Python, matplotlib" },
       PUBLIC,
