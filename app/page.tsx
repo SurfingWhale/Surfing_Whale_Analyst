@@ -21,6 +21,7 @@ import { UnlockedBanner } from "./components/UnlockedBanner";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { AdminEntry, AdminLink } from "./components/AdminEntry";
 import { VisitorCard } from "./components/VisitorCard";
+import { HelloSticker } from "./components/HelloSticker";
 import { Reveal } from "./components/Reveal";
 import { listPosts } from "./lib/writing";
 import { listEssays } from "./lib/darkroom";
@@ -135,6 +136,7 @@ export default async function Home() {
 
       <Reveal />
       <VisitorCard />
+      <HelloSticker />
       </div>
 
       <SiteFooter hasWriting={posts.length > 0} hasDarkroom={essays.length > 0} />

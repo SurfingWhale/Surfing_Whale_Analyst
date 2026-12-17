@@ -13,6 +13,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChromeWord } from "./ChromeWord";
+import { VISITOR_CARD_EVENT } from "./HelloSticker";
 
 const KEY = "sw-visitor-card";
 const QUIET_DAYS = 30;
@@ -93,6 +94,13 @@ export function VisitorCard() {
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
+
+  // The hello sticker shares this corner; tell it when the card is up so it
+  // steps aside rather than sitting under the card.
+  const up = shown && !supplanted && !leaving;
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(VISITOR_CARD_EVENT, { detail: { up } }));
+  }, [up]);
 
   const close = () => {
     remember();

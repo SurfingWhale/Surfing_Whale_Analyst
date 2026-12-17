@@ -14,6 +14,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SectionLabel } from "@/app/components/SectionLabel";
 import { ChromeWord } from "@/app/components/ChromeWord";
 import { NotesFan } from "@/app/components/NotesFan";
+import { OPEN_GUEST_BOOK } from "@/app/components/HelloSticker";
 
 interface GuestNote {
   id: string;
@@ -70,6 +71,20 @@ export function GuestNotesSection({ note = "Anyone can write in here — a hello
       .then((data) => setNotes(data.notes ?? []))
       .catch(() => setNotes([]))
       .finally(() => setLoading(false));
+  }, []);
+
+  // The hello sticker in the corner opens this same card once it has brought
+  // the reader here. Focus returns to the card on the page when it closes.
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const onOpen = () => {
+      opener.current = trigger.current;
+      setStatus((s) => (s === "sending" ? s : "idle"));
+      setError(null);
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_GUEST_BOOK, onOpen);
+    return () => window.removeEventListener(OPEN_GUEST_BOOK, onOpen);
   }, []);
 
   const close = useCallback(() => {
@@ -146,6 +161,7 @@ export function GuestNotesSection({ note = "Anyone can write in here — a hello
             the card it opens, so pressing it reads as the card growing rather
             than as one object being swapped for another. */}
         <button
+          ref={trigger}
           type="button"
           onClick={(e) => {
             opener.current = e.currentTarget;
