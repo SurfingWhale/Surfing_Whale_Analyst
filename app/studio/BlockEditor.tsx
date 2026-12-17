@@ -178,6 +178,10 @@ export const BlockEditor = forwardRef<
   const wanted = useRef<{ index: number; caret: number } | null>(null);
   const rows = useRef<(HTMLDivElement | null)[]>([]);
   const lastFocus = useRef(-1);
+  // The block being written in. Its origin line shows; the others show only a
+  // thin bar at the left when they wait on a read (17 Dec 2026: a line and a
+  // button over every block buried the text on a phone).
+  const [active, setActive] = useState(-1);
   const fileInput = useRef<HTMLInputElement>(null);
   const bodyLabel = useId();
 
@@ -201,6 +205,7 @@ export const BlockEditor = forwardRef<
         el.setSelectionRange(0, 0);
       }
       lastFocus.current = index;
+      setActive(index);
     },
     insert: (list: Block[]) => {
       const after = lastFocus.current >= 0 && lastFocus.current < blocks.length ? lastFocus.current : blocks.length - 1;
@@ -458,12 +463,12 @@ export const BlockEditor = forwardRef<
           <div
             key={i}
             ref={(el) => { rows.current[i] = el; }}
-            onFocusCapture={() => { lastFocus.current = i; }}
-            className={`group grid sm:grid-cols-[minmax(0,1fr)_auto] gap-x-3 items-start ${
+            onFocusCapture={() => { lastFocus.current = i; setActive(i); }}
+            className={`group grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_auto] gap-x-3 items-start ${
               origins && needsCheck(block) ? "border-l-2 border-fg-muted pl-2" : ""
             }`}
           >
-            {origins && block.by !== "me" && holds(block) && (
+            {origins && i === active && block.by !== "me" && holds(block) && (
               <Origin
                 block={block}
                 onCheck={(checked) => patch(i, { checked: checked || undefined })}
@@ -571,7 +576,7 @@ export const BlockEditor = forwardRef<
             {/* Beside the block on a wide screen, shown on hover or focus.
                 On a phone there is no hover and no room beside it, so the
                 controls open under whichever block has the caret. */}
-            <div className="hidden group-focus-within:flex sm:flex sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 items-center gap-2 pt-1 pb-2 sm:pb-0 sm:pt-0.5 transition-opacity duration-200">
+            <div className="hidden group-focus-within:flex flex-wrap min-w-0 sm:flex sm:flex-nowrap sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 items-center gap-2 pt-1 pb-2 sm:pb-0 sm:pt-0.5 transition-opacity duration-200">
               <label className="sr-only" htmlFor={`kind-${bodyLabel}-${i}`}>Block type</label>
               <select
                 id={`kind-${bodyLabel}-${i}`}
@@ -637,29 +642,30 @@ export const BlockEditor = forwardRef<
   );
 });
 
-/** The line above a block that is not the author's own (PRD A1, A2). Shown
- *  in the studio only; the page never marks single paragraphs. */
+/** The line above a block that is not the author's own (PRD A1, A2), shown
+ *  for the block being written in. Shown in the studio only; the page never
+ *  marks single paragraphs. */
 function Origin({ block, onCheck }: { block: Block; onCheck: (checked: boolean) => void }) {
   const who =
     block.by === "claude" ? "Claude's draft"
     : block.by === "edited" ? "Claude's draft, edited by you"
-    : "Written before origins were recorded";
+    : "Saved before the site recorded who wrote it";
   const open = needsCheck(block);
   return (
-    <div className="sm:col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-[12px] sm:text-[11px] leading-[1.5]">
-      <span className={open ? "text-fg font-medium" : "text-fg-muted"}>
+    <div className="sm:col-span-2 flex items-center justify-between gap-3 pt-1 text-[12px] sm:text-[11px] leading-[1.5]">
+      <span className={`min-w-0 ${open ? "text-fg" : "text-fg-muted"}`}>
         {who}
-        {block.by !== "edited" && (open ? " · not read yet" : " · read and checked")}
+        {block.by !== "edited" && (open ? " · not read yet" : " · read")}
       </span>
       {block.by !== "edited" && (
         <button
           type="button"
           onClick={() => onCheck(open)}
-          className={`rounded-md border px-3 h-10 sm:h-6 sm:px-2 text-[12px] sm:text-[11px] transition-colors duration-200 ${
+          className={`shrink-0 rounded-full border px-3 h-8 sm:h-6 sm:px-2 text-[12px] sm:text-[11px] transition-colors duration-200 ${
             open ? "border-fg text-fg hover:bg-bg-muted" : "border-border text-fg-muted hover:text-fg"
           }`}
         >
-          {open ? "I've read and checked this" : "Undo"}
+          {open ? "Mark as read" : "Undo"}
         </button>
       )}
     </div>

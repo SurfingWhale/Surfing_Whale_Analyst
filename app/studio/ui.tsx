@@ -221,6 +221,7 @@ export function ActionBar({
   onDraft,
   onPublish,
   onUnpublish,
+  onPreview,
 }: {
   published: boolean;
   dirty: boolean;
@@ -233,6 +234,9 @@ export function ActionBar({
   onDraft: () => void;
   onPublish: () => void;
   onUnpublish: () => void;
+  /** Open the piece as a reader sees it, unsaved edits included, over the
+   *  editor; closing it leaves you where you were (17 Dec 2026). */
+  onPreview?: () => void;
 }) {
   const note = busy ? undefined : dirty ? "unsaved changes" : saved ? "saved" : undefined;
   // A success line goes stale the moment the piece changes again; an error
@@ -255,6 +259,15 @@ export function ActionBar({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <div className="flex items-center gap-x-4 gap-y-1 flex-wrap min-w-0">
           <StatusChip published={published} note={note} />
+          {onPreview && (
+            <button
+              type="button"
+              onClick={onPreview}
+              className="min-h-10 text-[13px] leading-[1.7] font-medium text-fg underline decoration-border-strong underline-offset-[3px] hover:decoration-[var(--accent-soft)] transition-colors duration-200"
+            >
+              Preview
+            </button>
+          )}
           {published && live && (
             <a
               href={live}
@@ -363,6 +376,7 @@ export function ItemList({
   const [track, setTrack] = useState("all");
   const [sort, setSort] = useState<Sort>("edited");
   const [shown, setShown] = useState(PAGE);
+  const [filters, setFilters] = useState(false);
 
   const found = useMemo(() => {
     if (!items) return null;
@@ -383,6 +397,8 @@ export function ItemList({
 
   const count = items && !error ? ` · ${items.length}` : "";
   const filtering = query.trim() !== "" || status !== "all" || track !== "all";
+  /** Filters set behind the Filter button, shown as a count on it. */
+  const picked = (status !== "all" ? 1 : 0) + (track !== "all" ? 1 : 0) + (sort !== "edited" ? 1 : 0);
 
   const row = (active: boolean) =>
     `block w-full text-left rounded-lg px-3 py-3 transition-colors duration-200 ${
@@ -421,36 +437,59 @@ export function ItemList({
 
         {items && items.length > 6 && (
           <div className="space-y-2 mb-3">
-            <label className="sr-only" htmlFor={`${listId}-q`}>Search your {noun}s</label>
-            <input
-              id={`${listId}-q`}
-              type="search"
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }}
-              placeholder={`Search ${items.length} ${noun}s by title or words`}
-              className={inputClass}
-            />
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Status">
-              {([["all", "All"], ["draft", "Drafts"], ["live", "Published"]] as const).map(([v, l]) => (
-                <button key={v} type="button" aria-pressed={status === v} onClick={() => { setStatus(v); setShown(PAGE); }} className={chip(status === v)}>{l}</button>
-              ))}
+            {/* 17 Dec 2026: the chips and the sort took half a phone screen
+                before the first result. One line now: the search box and a
+                Filter button; the chips and the sort open behind it. */}
+            <div className="flex gap-2">
+              <label className="sr-only" htmlFor={`${listId}-q`}>Search your {noun}s</label>
+              <input
+                id={`${listId}-q`}
+                type="search"
+                value={query}
+                onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }}
+                placeholder={`Search ${items.length} ${noun}s`}
+                className={`${inputClass} flex-1 min-w-0`}
+              />
+              <button
+                type="button"
+                aria-expanded={filters}
+                aria-controls={`${listId}-f`}
+                onClick={() => setFilters((f) => !f)}
+                className={`shrink-0 h-11 px-3 rounded-lg border text-[13px] flex items-center gap-1.5 transition-colors duration-200 ${
+                  filters || picked ? "border-fg text-fg" : "border-border text-fg-body hover:border-border-strong"
+                }`}
+              >
+                Filter
+                {picked > 0 && (
+                  <span className="grid place-items-center min-w-5 h-5 px-1 rounded-full bg-fg text-bg text-[11px] tabular-nums">{picked}</span>
+                )}
+              </button>
             </div>
-            {tracks && (
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Shelf">
-                {[{ value: "all", label: "Every shelf" }, ...tracks].map((t) => (
-                  <button key={t.value} type="button" aria-pressed={track === t.value} onClick={() => { setTrack(t.value); setShown(PAGE); }} className={chip(track === t.value)}>{t.label}</button>
-                ))}
+            {filters && (
+              <div id={`${listId}-f`} className="space-y-2 rounded-lg border border-border p-3">
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Status">
+                  {([["all", "All"], ["draft", "Drafts"], ["live", "Published"]] as const).map(([v, l]) => (
+                    <button key={v} type="button" aria-pressed={status === v} onClick={() => { setStatus(v); setShown(PAGE); }} className={chip(status === v)}>{l}</button>
+                  ))}
+                </div>
+                {tracks && (
+                  <div className="flex flex-wrap gap-1.5" role="group" aria-label="Shelf">
+                    {[{ value: "all", label: "Every shelf" }, ...tracks].map((t) => (
+                      <button key={t.value} type="button" aria-pressed={track === t.value} onClick={() => { setTrack(t.value); setShown(PAGE); }} className={chip(track === t.value)}>{t.label}</button>
+                    ))}
+                  </div>
+                )}
+                <label className="flex items-center gap-2 text-[13px] text-fg-body">
+                  <span className="shrink-0">Sort</span>
+                  <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}
+                    className="h-9 bg-bg text-[16px] sm:text-[13px] text-fg border border-border rounded-md px-2">
+                    <option value="edited">Last edited</option>
+                    <option value="date">Date on the study</option>
+                    <option value="title">Title A to Z</option>
+                  </select>
+                </label>
               </div>
             )}
-            <label className="flex items-center gap-2 text-[13px] text-fg-body">
-              <span className="shrink-0">Sort</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}
-                className="h-9 bg-bg text-[16px] sm:text-[13px] text-fg border border-border rounded-md px-2">
-                <option value="edited">Last edited</option>
-                <option value="date">Date on the study</option>
-                <option value="title">Title A to Z</option>
-              </select>
-            </label>
             {filtering && found && (
               <p className={hintClass} role="status">
                 {found.length} of {items.length} shown.{" "}

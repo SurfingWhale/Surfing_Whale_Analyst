@@ -132,15 +132,34 @@ const more: ProjectMeta[] = [
   meta({ slug: "korea-missing-babies", short: "Korea’s missing babies", title: "South Korea's birth rate fell below one", kicker: "Data · Dec 2026", track: "data", published: true, date: "2026-12-12", words: 1800 }),
   meta({ slug: "the-commute", short: "The commute", title: "Where Jabodetabek's commute time goes", kicker: "Data · Dec 2026", track: "data", published: false, date: "2026-12-11", words: 950 }),
   meta({ slug: "the-motorbike", short: "The motorbike", title: "Why Indonesia rides motorbikes", kicker: "Data · Dec 2026", track: "data", published: true, date: "2026-12-09", words: 2100 }),
-  meta({ slug: "corner-shop", short: "The corner shop", title: "The warung still beats the minimarket on one thing", kicker: "Data · Nov 2026", track: "data", published: true, date: "2026-11-28", words: 1600 }),
   meta({ slug: "craftleadtree", short: "CraftLeadTree", title: "A small studio's whole week, on one screen", kicker: "Product · Nov–Dec 2026", track: "apps", published: true, date: "2026-12-01", words: 1200 }),
   meta({ slug: "excelsio", short: "Excelsio", title: "Free Excel lessons in Bahasa Indonesia", kicker: "Product · Jun–Aug 2026", track: "apps", published: true, date: "2026-08-20", words: 900 }),
   meta({ slug: "first-dashboard", short: "First dashboard", title: "My first Power BI dashboard", kicker: "Early work · 2024", track: "early", published: true, date: "2024-05-02", words: 400 }),
 ];
 
+// A live study saved before origins were recorded, with Claude's version
+// waiting behind the guess: the case he met on Korea and Titanic (17 Dec 2026).
+const cornerShop: SampleProject = {
+  ...meta({
+    slug: "corner-shop", short: "The corner shop", title: "The warung still beats the minimarket on one thing",
+    kicker: "Data · Nov 2026", track: "data", published: true, date: "2026-11-28", words: 160,
+    claim: "Minimarkets won on price and range, but the warung still wins on distance.",
+  }),
+  blocks: [
+    { kind: "heading", text: "The number that surprised me" },
+    { kind: "paragraph", text: "Indonesia has more than 40,000 minimarkets, most of them opened in the last fifteen years. You would expect the small family shop on the corner to be gone by now." },
+    { kind: "paragraph", text: "It is not. In the households I looked at, the warung is still the shop people walk to most often, even when a minimarket is closer to the main road." },
+    { kind: "heading", text: "Distance beats price" },
+    { kind: "paragraph", text: "The minimarket is cheaper for a full basket. The warung is cheaper for one egg, one sachet of coffee and a bit of credit until payday." },
+  ],
+  translations: {},
+  authoring: { ...none },
+};
+
 export const PROJECTS: SampleProject[] = [
   marathon,
   titanic,
+  cornerShop,
   ...more.map((m) => ({ ...m, blocks: [{ kind: "paragraph", by: "me", text: m.title } as Block], translations: {}, authoring: { ...none } })),
 ];
 

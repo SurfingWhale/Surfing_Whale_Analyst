@@ -32,8 +32,9 @@ import {
   type Message,
 } from "@/app/studio/ui";
 import { DraftImport } from "./DraftImport";
-import { BeforeLive, ClaudeMaterial, ClaudeMaterialLocked, GuessFirst, Roles, TensionFrame } from "./AuthoringPanel";
-import { HONEST_ROLE, emptyAuthoring, gateMessage, gateOpen, guessLocked, needsCheck, oldRole, publishGate, roleLang, type Authoring } from "@/app/lib/authoring";
+import { BeforeLive, Roles } from "./AuthoringPanel";
+import { StudySteps, firstStep, stepsFor, type StepKey } from "./StudySteps";
+import { HONEST_ROLE, emptyAuthoring, gateMessage, gateOpen, needsCheck, oldRole, publishGate, roleLang, type Authoring } from "@/app/lib/authoring";
 import { rewriteFor } from "@/app/lib/projectRewrites";
 import { TranslationEditor, blankIdHead, idWritten, type IdHead } from "./TranslationEditor";
 import { preparedTranslationFor } from "@/app/lib/projectTranslations";
@@ -107,6 +108,8 @@ export function ProjectWriter() {
   const [history, setHistory] = useState<Version[]>([]);
   // "See as reader" (PRD E3): a phone or a computer, or closed.
   const [preview, setPreview] = useState<"phone" | "wide" | null>(null);
+  // Which step card shows at the top (17 Dec 2026). Set when a study opens.
+  const [step, setStep] = useState<StepKey>("tension");
 
   const editor = useRef<BlockEditorHandle>(null);
   const titleInput = useRef<HTMLInputElement>(null);
@@ -160,6 +163,7 @@ export function ProjectWriter() {
     setIdBlocks(idb);
     setAuthoring(a);
     setEditLang("en");
+    setStep(firstStep(stepsFor({ blocks: b, authoring: a, published: meta.published, hasDraft: Boolean(meta.id && rewriteFor(h.short)), dirty: false })));
     setSavedAs(snap(h, b, idh, idb, a));
     setSavedHere(false);
     setMessage(null);
@@ -234,6 +238,17 @@ export function ProjectWriter() {
     setMessage({ tone: "done", text: "That version is in the editor. Save or Update to keep it; the version it replaces is kept too." });
   };
 
+  /** Open one step card and bring it into view. */
+  const showStep = (k: StepKey) => {
+    setEditLang("en");
+    setStep(k);
+    requestAnimationFrame(() => document.getElementById("study-steps")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+  const toBox = () => {
+    setEditLang("en");
+    requestAnimationFrame(() => document.getElementById("what-data-showed")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  };
+
   const words = countWords(blocks);
   const hasContent = words > 0 || blocks.some((b) => b.kind === "image" || b.kind === "embed" || b.kind === "table");
 
@@ -260,8 +275,9 @@ export function ProjectWriter() {
       if (!gateOpen(gate)) {
         setEditLang("en");
         setMessage({ tone: "error", text: gateMessage(gate) });
-        if (gate.frame.length) document.getElementById("tension-frame")?.scrollIntoView({ behavior: "smooth", block: "center" });
-        else if (gate.own.length) document.getElementById(gate.own[0].startsWith("Your guess") ? "guess-first" : "what-data-showed")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (gate.frame.length) showStep("tension");
+        else if (gate.own.length && gate.own[0].startsWith("Your guess")) showStep("guess");
+        else if (gate.own.length) toBox();
         else editor.current?.focusBlock(gate.unchecked[0]);
         return;
       }
@@ -457,18 +473,26 @@ export function ProjectWriter() {
 
         {editLang === "en" && (
         <div className="space-y-4">
-          <Roles live={published} />
-          <TensionFrame authoring={authoring} set={setNote} required={!published} />
-          <GuessFirst authoring={authoring} setAuthoring={setAuthoring} blocks={blocks} hasDraft={Boolean(rewrite)} />
-          {rewrite && !guessLocked(authoring) && <ClaudeMaterialLocked />}
-          {rewrite && guessLocked(authoring) && (
-            <ClaudeMaterial
-              rewrite={rewrite}
-              onInsert={insertClaude}
-              onUseHead={(k, v) => set(k, v)}
-              onUseAll={useAll}
-            />
-          )}
+          <StudySteps
+            step={step}
+            setStep={setStep}
+            steps={stepsFor({ blocks, authoring, published, hasDraft: Boolean(rewrite), dirty })}
+            blocks={blocks}
+            authoring={authoring}
+            setAuthoring={setAuthoring}
+            setNote={setNote}
+            published={published}
+            dirty={dirty}
+            rewrite={rewrite}
+            onInsert={insertClaude}
+            onUseHead={(k, v) => set(k, v)}
+            onUseAll={useAll}
+            onGo={(i) => editor.current?.focusBlock(i)}
+            onCheckAll={checkAll}
+            onBox={toBox}
+            onPreview={() => openPreview("phone")}
+          />
+          <Roles />
           <details open={headOpen} onToggle={(e) => setHeadOpen(e.currentTarget.open)}
             className="group rounded-lg border border-border open:pb-4">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden">
@@ -631,6 +655,7 @@ export function ProjectWriter() {
             live={published}
             onGo={(i) => editor.current?.focusBlock(i)}
             onCheckAll={checkAll}
+            onStep={showStep}
           />
         </div>
         )}
@@ -665,6 +690,7 @@ export function ProjectWriter() {
           onDraft={() => save(false)}
           onPublish={() => save(true)}
           onUnpublish={() => save(false)}
+          onPreview={() => openPreview("phone")}
         />
       </TwoPane>
     </>

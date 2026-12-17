@@ -40,10 +40,11 @@ const preview = (b: Block) =>
   : b.kind === "divider" ? "Divider"
   : b.text;
 
-/** Who does which part of a study. Open on a draft, a line on a live one. */
-export function Roles({ live }: { live: boolean }) {
+/** Who does which part of a study. Folded: one line under the steps, opened
+ *  only to read it (17 Dec 2026, it stood open above everything on a phone). */
+export function Roles() {
   return (
-    <details open={!live} className={`${panel} [&_summary]:cursor-pointer`}>
+    <details className={`${panel} [&_summary]:cursor-pointer [&:not([open])]:py-0 [&_summary]:min-h-11 [&_summary]:flex [&_summary]:items-center`}>
       <summary className={`${labelClass} select-none`}>Who does what in a study</summary>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -268,6 +269,7 @@ export function BeforeLive({
   live,
   onGo,
   onCheckAll,
+  onStep,
 }: {
   blocks: Block[];
   authoring: Authoring;
@@ -275,6 +277,8 @@ export function BeforeLive({
   live: boolean;
   onGo: (block: number) => void;
   onCheckAll: () => void;
+  /** Open a step card at the top of the study. */
+  onStep: (step: "tension" | "guess") => void;
 }) {
   const s = shares(blocks);
   const p = percents(s);
@@ -334,16 +338,17 @@ export function BeforeLive({
         )}
         {gate.frame.length > 0 && (
           <p className="text-[13px] leading-[1.6] text-fg">
-            {live ? "The tension questions are not answered yet: " : "Answer the tension questions at the top first: "}
-            <a href="#tension-frame" className="underline underline-offset-2">{gate.frame.join(", ")}</a>.
+            {live ? "The tension questions are not answered yet: " : "Answer the tension questions in the steps at the top first: "}
+            <button type="button" onClick={() => onStep("tension")} className="underline underline-offset-2 text-left">{gate.frame.join(", ")}</button>.
           </p>
         )}
         {gate.own.length > 0 && (
           <p className="text-[13px] leading-[1.6] text-fg">
             {live ? "Not written yet: " : "Before it goes live, fill in: "}
-            <a href={gate.own[0].startsWith("Your guess") ? "#guess-first" : "#what-data-showed"} className="underline underline-offset-2">
+            <button type="button" className="underline underline-offset-2 text-left"
+              onClick={() => gate.own[0].startsWith("Your guess") ? onStep("guess") : document.getElementById("what-data-showed")?.scrollIntoView({ behavior: "smooth", block: "center" })}>
               {gate.own.join(" and ")}
-            </a>.
+            </button>.
           </p>
         )}
         {!live && gateOpen(gate) && <p className="text-[13px] leading-[1.6] text-fg-body">Ready to publish.</p>}
@@ -389,7 +394,7 @@ export function BeforeLive({
             </div>
           ) : (
             <p className={hintClass}>
-              <a href="#guess-first" className="underline underline-offset-2">Write your guess</a> first; it shows here for comparison.
+              <button type="button" onClick={() => onStep("guess")} className="underline underline-offset-2">Write your guess</button> first; it shows here for comparison.
             </p>
           )}
           <Field label="What the data showed" hint="Next to your guess: what turned out true, what didn't, and where you were off">
