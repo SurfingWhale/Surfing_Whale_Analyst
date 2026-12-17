@@ -244,6 +244,14 @@ export function lint(blocks: Block[]): Finding[] {
   const out: Finding[] = [];
   const defined = new Set<string>();
   blocks.forEach((b, i) => {
+    // PRD V5: a chart's alt text carries its numbers, for a reader who
+    // cannot see the picture (guides/aturan-menulis-studi.md).
+    if (b.kind === "image" && b.url) {
+      const alt = b.text.trim();
+      if (!alt) out.push({ block: i, rule: "Picture without alt text", note: "Say what the picture shows, with its main numbers, for readers who cannot see it.", excerpt: b.caption ? cut(b.caption) : cut(b.url) });
+      else if (/\.png(\?|$)/i.test(b.url) && !/\d/.test(alt)) out.push({ block: i, rule: "Chart alt text without numbers", note: "Put the chart's main figures in its alt text, not only what it is about.", excerpt: cut(alt) });
+      return;
+    }
     if (!PROSE.has(b.kind) || !b.text.trim()) return;
     for (const s of sentences(b.text)) {
       const words = s.split(/\s+/).filter(Boolean).length;

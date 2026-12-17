@@ -227,6 +227,8 @@ const pool = (l: L): Scene => ({
     "Langkah pertama: 40 medali Olimpiade Indonesia, 22 bulu tangkis, 16 angkat besi, 2 lainnya. Langkah kedua: medali yang dibagikan di Paris 2024, satu gambar untuk 5 medali: bulu tangkis 3 gambar (sekitar 15), angkat besi 6 (sekitar 30), empat cabang bela diri 43 (sekitar 216).",
     "Step one: Indonesia's 40 Olympic medals, 22 badminton, 16 weightlifting, 2 other. Step two: medals handed out in Paris 2024, one picture per 5: badminton 3 (about 15), weightlifting 6 (about 30), four combat sports 43 (about 216)."),
   source: t(l, "Sumber: data medali Olimpiade dan jadwal nomor Paris 2024, seperti di studi ini.", "Source: Olympic medal data and the Paris 2024 event list, as in this study."),
+  // Each step says its own unit; this is the first one, for the type.
+  unit: t(l, "Satu medali = satu medali Indonesia", "One medal = one of Indonesia's medals"),
   steps: [
     { text: t(l, "Semua 40 medali Olimpiade Indonesia. 38 datang dari bulu tangkis dan angkat besi.", "All 40 of Indonesia's Olympic medals. 38 came from badminton and weightlifting."),
       unit: t(l, "Satu medali = satu medali Indonesia", "One medal = one of Indonesia's medals"),

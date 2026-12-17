@@ -19,6 +19,7 @@ export const revalidate = 3600;
 
 const STATIC: { path: string; priority: number }[] = [
   { path: "/", priority: 1 },
+  { path: "/work", priority: 0.9 },
   { path: "/photo", priority: 0.8 },
   { path: "/writing", priority: 0.8 },
   { path: "/testament", priority: 0.7 },

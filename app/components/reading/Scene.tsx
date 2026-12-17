@@ -154,10 +154,10 @@ function Icons({ spec, lang }: { spec: IconsScene; lang: Lang }) {
             </li>
           ))}
         </ul>
-        {spec.unit && (
+        {(step.unit ?? spec.unit) && (
           <p className="mt-1.5 text-[12px] text-fg-muted">
             {total > 0 && <span className="sr-only">{total} </span>}
-            {spec.unit}
+            {step.unit ?? spec.unit}
           </p>
         )}
       </div>

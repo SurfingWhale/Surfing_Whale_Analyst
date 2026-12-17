@@ -891,6 +891,23 @@ body:has(.photo-row) {
   .case-table tbody td:first-child { color: var(--fg); }
   .case-table th:last-child, .case-table td:last-child { padding-right: 0; }
 
+  /* PRD L3: a table wider than the phone scrolls sideways inside its box,
+     and its first column stays put so every row keeps its name. A cell
+     wraps at about 24 characters rather than squeezing the others. */
+  .case-table { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .case-table table { min-width: max-content; }
+  .case-table th, .case-table td { max-width: 24ch; white-space: normal; }
+  .case-table thead th:first-child,
+  .case-table tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--bg);
+    box-shadow: 1px 0 0 var(--border);
+    padding-left: 0;
+  }
+  .case-table thead th:first-child { padding-right: 0.9em; }
+
   /* Figures inside a document run full measure and keep a hairline, so a
      white-background chart does not bleed into white paper. */
   .doc figure { margin: 1.5em 0; }
@@ -1200,14 +1217,18 @@ html.intro-out .sw-intro-wave {
 }
 
 .read-section {
-  padding-block: 3rem;
+  /* PRD L4: more room between sections on a phone (it was 3rem). */
+  padding-block: 4rem;
   border-top: 1px solid var(--border);
 }
 
+/* PRD L4: on a phone the section number sits on its own short line above
+   the title, so it never takes width from the title or the text. */
 .read-rail {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
   margin-bottom: var(--space-3);
 }
 

@@ -30,6 +30,7 @@ import { JsonLd, homeGraph } from "./lib/schema";
 const NAV_LINKS: NavLink[] = [
   { label: "Home", href: "#" },
   { label: "Projects", href: "#project" },
+  { label: "All work", href: "/work" },
   { label: "Writing", href: "/writing" },
   { label: "Darkroom", href: "/photo" },
   { label: "Activity", href: "#activity" },

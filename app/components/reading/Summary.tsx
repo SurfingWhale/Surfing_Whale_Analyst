@@ -20,9 +20,12 @@ export function Summary({
   claim,
   points,
   sections,
+  dataset,
 }: {
   lang: Lang;
   minutes: number;
+  /** PRD L5: which data the study stands on, from its Data row. */
+  dataset?: string;
   claim?: string;
   points: string[];
   sections: SectionLink[];
@@ -42,6 +45,12 @@ export function Summary({
         {claim && (
           <p className="mt-3 text-[18px] sm:text-[21px] leading-[1.35] font-medium tracking-[-0.02em] text-fg text-balance">
             {claim}
+          </p>
+        )}
+        {dataset && (
+          <p className="mt-3 text-[13px] leading-[1.55] text-fg-secondary">
+            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-fg-muted mr-2">{w.data}</span>
+            {dataset}
           </p>
         )}
         {points.length >= 2 && (

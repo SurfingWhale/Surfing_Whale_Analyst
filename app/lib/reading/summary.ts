@@ -36,6 +36,7 @@ export const READING_WORDS: Record<Lang, {
   summary: string; minutes: (n: number) => string; jump: string; sections: string;
   related: string; progress: string; close: string; section: string;
   sure: string; solid: string; careful: string; hunch: string; test: string;
+  data: string;
 }> = {
   id: {
     summary: "Ringkasnya",
@@ -51,6 +52,7 @@ export const READING_WORDS: Record<Lang, {
     careful: "Baca dengan hati-hati",
     hunch: "Masih dugaan",
     test: "Cara membuktikan saya salah",
+    data: "Data",
   },
   en: {
     summary: "In short",
@@ -66,5 +68,19 @@ export const READING_WORDS: Record<Lang, {
     careful: "Read with care",
     hunch: "Still a hunch",
     test: "How to prove me wrong",
+    data: "Data",
   },
 };
+
+/** The claim's first sentence, for the summary box when no claim was
+ *  written for it (PRD L5: one sentence, the data, the reading time). */
+export function firstSentence(t: string): string {
+  const s = t.trim().split(/(?<=[.!?])\s+/)[0] ?? "";
+  return s.length > 240 ? `${s.slice(0, 239).trimEnd()}…` : s;
+}
+
+/** The "Data" (or "Sumber"/"Source") row of a study's made list. */
+export function datasetOf(made: { label: string; value: string }[]): string {
+  const row = made.find((m) => /^(data|dataset|sumber data|source|sources|sumber)$/i.test(m.label.trim()));
+  return row?.value.trim() ?? "";
+}

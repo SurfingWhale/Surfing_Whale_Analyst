@@ -16,7 +16,7 @@ import { Summary } from "@/app/components/reading/Summary";
 import { ReadingProgress } from "@/app/components/reading/ReadingProgress";
 import { RelatedStudies, type RelatedCard } from "@/app/components/reading/RelatedStudies";
 import { readingFor } from "@/app/lib/reading/extras";
-import { READING_WORDS, keyPoints, readingMinutes } from "@/app/lib/reading/summary";
+import { READING_WORDS, datasetOf, firstSentence, keyPoints, readingMinutes } from "@/app/lib/reading/summary";
 import { ReadBlock, ReadNav, ReadPage } from "@/app/components/Read";
 import { ShareRow } from "@/app/components/ShareRow";
 import { MadeBox } from "@/app/components/reading/MadeBox";
@@ -175,7 +175,8 @@ export default async function ProjectPage({ params }: Params) {
         <Summary
           lang={v.lang}
           minutes={readingMinutes(publicBlocks(v.blocks))}
-          claim={extras?.summary?.claim}
+          claim={extras?.summary?.claim || firstSentence(v.claim) || undefined}
+          dataset={datasetOf(v.made) || undefined}
           points={extras?.summary?.points ?? keyPoints(allTitles)}
           sections={links}
         />

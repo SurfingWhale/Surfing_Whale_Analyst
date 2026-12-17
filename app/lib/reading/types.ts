@@ -349,8 +349,9 @@ export interface IconsScene {
   icon: SceneIcon;
   /** Pictures per row (default 10). */
   cols?: number;
-  /** What one picture stands for, shown under the grid. */
-  unit?: string;
+  /** What one picture stands for, shown under the grid. Required (PRD V4):
+   *  a reused icon is only a counting unit, and the unit is written. */
+  unit: string;
   /** When set, the pictures stand as little figures in this living
    *  isometric place instead of a flat grid. */
   world?: IsoWorld;
