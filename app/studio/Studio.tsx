@@ -94,11 +94,11 @@ export function Studio({ start = "write" }: { start?: Room }) {
             {process.env.STUDIO_TEST && test && (
               <span className="px-2 py-0.5 rounded-md bg-bg-muted text-[11px] font-medium text-fg-body whitespace-nowrap"
                 title="Sample content in this tab only. Nothing is saved to the site.">
-                Test mode · nothing saved
+                Test mode<span className="hidden sm:inline"> · nothing saved</span>
               </span>
             )}
           </h1>
-          <div className="flex items-center -mr-3">
+          <div className="flex items-center -mr-3 shrink-0 whitespace-nowrap">
             <Link
               href="/"
               target="_blank"
