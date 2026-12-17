@@ -22,6 +22,18 @@ Each study page on the site ends with "Method, sources and limits", which names 
 
 From 17 December 2026, each new study gets its own folder, `studies/<slug>/`, named after the study's address on the site (`/work/p/<slug>`). The article's "How this article was made" box links straight to that folder; the studio's "Chart code on GitHub" field sets it. The batch folders above stay as they are.
 
+## Chart rules
+
+From 17 December 2026, new charts follow five rules. `studies/_shared/chart_rules.py` has helpers for the first three.
+
+1. **Title:** one sentence that names the finding, with a verb ("Indonesia pulled away after the 2016 rule", not "Share by year"). `check_title()` warns.
+2. **Names at the line ends:** no legend; `label_line_ends()` writes each name at its last point.
+3. **One strong colour:** the line the paragraph is about; the rest grey. `focus_colors()` picks them.
+4. **Motion only for the same things:** animate between steps only when each mark stands for the same thing in every step; when the unit changes, draw separate still charts.
+5. **Guess first:** on the one chart the article turns on, the reader draws their guess before the line shows (Studio, under the image: "Add draw the line first").
+
+Charts made before this date keep their legends until their data is downloaded again and the script is rerun.
+
 ## How to run one
 
 ```bash
