@@ -257,7 +257,7 @@ const SIGNALS_ID: typeof SIGNALS = [
 
 // ── Sections 09–11: what happened after 9 October ─────────────────────────
 // Sections 01–08 describe the app as it stood on 9 October 2026. The
-// repository kept going to 1 December. Every number below is from its git
+// repository kept going to 17 December. Every number below is from its git
 // history and its own documents: PRD-022 "Satu hari kerja", the 31 October
 // audit (docs/qa-reviews/2026-10-31-audit-satu-hari-kerja.md), the decision
 // log (docs/interaction/decisions.md) and docs/prd/ROADMAP.md.
@@ -287,7 +287,7 @@ const GUESS_ID: SliderGuess = {
 
 const SURE_EN: Sure = {
   solid: [
-    "145 commits to main between 28 April and 1 December 2026, and 26 PRDs, each dated by the commit that first added it.",
+    "146 commits to main between 28 April and 17 December 2026, and 26 PRDs, each dated by the commit that first added it.",
     "PRD-022, the first to write down a whole working day, is the 22nd of the 26, added on 31 October.",
     "Saving 20 businesses from Maps went from 15 taps to 6, counted by the same automated flow before and after.",
   ],
@@ -296,7 +296,7 @@ const SURE_EN: Sure = {
     "The intro row is an estimate: 16 taps for 5 leads, written as about 36 for 12. The 27 after it is the limit the test fails above, not a count.",
   ],
   hunch: [
-    "That a shorter day turns into more deals. Nothing in the repository measures replies, quotes or payments yet.",
+    "That a shorter day turns into more deals. Nothing in the repository measures replies, quotes or payments, and by the owner’s account nothing has been sold through the app yet.",
   ],
   test:
     "Count the first 100 intros confirmed as sent, then how many got a reply, a quote and a payment. PRD-022 asks for exactly this, 100 to 200 sends, before any forecast.",
@@ -304,7 +304,7 @@ const SURE_EN: Sure = {
 
 const SURE_ID: Sure = {
   solid: [
-    "145 commit ke main antara 28 April dan 1 Desember 2026, dan 26 PRD, masing-masing bertanggal commit yang pertama menambahkannya.",
+    "146 commit ke main antara 28 April dan 17 Desember 2026, dan 26 PRD, masing-masing bertanggal commit yang pertama menambahkannya.",
     "PRD-022, yang pertama menulis satu hari kerja utuh, adalah PRD ke-22 dari 26, ditambahkan 31 Oktober.",
     "Menyimpan 20 bisnis dari Maps turun dari 15 tap jadi 6, dihitung alur otomatis yang sama sebelum dan sesudah.",
   ],
@@ -313,34 +313,28 @@ const SURE_ID: Sure = {
     "Baris intro adalah perkiraan: 16 tap untuk 5 lead, ditulis sekitar 36 untuk 12. Angka 27 sesudahnya adalah batas yang membuat tes gagal, bukan hitungan.",
   ],
   hunch: [
-    "Bahwa hari yang lebih pendek menghasilkan lebih banyak deal. Belum ada yang di repositori mengukur balasan, penawaran, atau pembayaran.",
+    "Bahwa hari yang lebih pendek menghasilkan lebih banyak deal. Belum ada yang di repositori mengukur balasan, penawaran, atau pembayaran, dan menurut pemiliknya belum ada penjualan lewat aplikasi ini.",
   ],
   test:
     "Hitung 100 intro pertama yang dikonfirmasi terkirim, lalu berapa yang dibalas, dikirimi penawaran, dan membayar. PRD-022 meminta persis ini, 100 sampai 200 kiriman, sebelum ada ramalan.",
 };
 
-// FROM_FAUZY: the parts only the owner can write. Each field stays null until
-// he gives his own words; nothing here is to be filled in on his behalf.
-//   why        why SalesPal was built, and for whom
-//   firstSends the first real sends: how many, how many replies, any deal
-//   pause      why the commits nearly stop after 11 November
-const FROM_FAUZY: Record<"en" | "id", { why: string | null; firstSends: string | null; pause: string | null }> = {
-  en: { why: null, firstSends: null, pause: null },
-  id: { why: null, firstSends: null, pause: null },
+// FROM_FAUZY: the owner's own words, given in this thread on 19 December 2026
+// and only tidied into full sentences. Nothing here is written on his behalf.
+const FROM_FAUZY: Record<"en" | "id", string[]> = {
+  en: [
+    "I first built SalesPal for BeUntamed, to sell photography. But I couldn’t actually sell through it: invoicing, setting up packages and running other businesses in it weren’t comfortable yet.",
+    "What I still don’t know is how to give each user a way to choose how their own business is handled. Before this I had built an MCP for food photography services and the like.",
+  ],
+  id: [
+    "Saya bikin SalesPal awalnya untuk BeUntamed, buat jualan jasa foto. Tapi memang belum bisa dipakai jualan, karena invoice, cara menaruh paket, dan bisnis lainnya belum enak.",
+    "Yang belum saya tahu: bagaimana caranya supaya setiap pengguna punya pilihan untuk memperlakukan bisnisnya sendiri. Sebelumnya saya juga pernah bikin MCP untuk jasa foto makanan dan sejenisnya.",
+  ],
 };
 
 function FauzySays({ lang }: { lang: "en" | "id" }) {
-  const said = FROM_FAUZY[lang];
-  const parts = [said.why, said.firstSends, said.pause].filter((s): s is string => !!s);
-  if (parts.length === 0) {
-    return (
-      <p className="text-[12px] leading-[1.7] text-fg-muted border-l-2 border-border pl-3">
-        {lang === "id"
-          ? "Angka kiriman pertama akan ditambahkan di sini kalau sudah ada."
-          : "The first real sends will be added here once there are numbers to add."}
-      </p>
-    );
-  }
+  const parts = FROM_FAUZY[lang];
+  if (parts.length === 0) return null;
   return (
     <div className="my-6 border-l-2 border-border-strong pl-4">
       <p className="font-mono text-[11px] uppercase tracking-wide text-fg-muted mb-2">
@@ -375,7 +369,7 @@ export default function SalesPalPage() {
               { label: "Specified", value: "A 14-artboard design canvas: five screens, a screen-and-flow map, a screen-against-collection data matrix, six per-button sheets totalling 96 rows, and the 78-row deploy check" },
               { label: "Stack", value: "Next.js 14 App Router and TypeScript; Firebase Auth and Firestore with per-role rules; Vercel for deploys and cron; Web Push over VAPID; a service worker for the Android share target" },
               { label: "Tested, by 9 October", value: "12 Playwright flows against the Firebase emulator at 390px and 1280px, every screen re-checked at 320px; 123 Firestore rules tests" },
-              { label: "Span", value: "28 April to 1 December 2026, 145 commits to main. Sections 01–08 cover the build up to 9 October (41 pull requests); 09–11 cover what came after" },
+              { label: "Span", value: "28 April to 17 December 2026, 146 commits to main. Sections 01–08 cover the build up to 9 October (41 pull requests); 09–11 cover what came after" },
             ]}
           />
         </ReadBlock>
@@ -819,7 +813,7 @@ export default function SalesPalPage() {
         <ReadSection number="09" title="Every button was written down. A working day wasn’t.">
           <p>
             Sections 01 to 08 describe SalesPal as it stood on 9 October 2026.
-            The repository kept going. By 1 December it had 145 commits to
+            The repository kept going. By 17 December it had 146 commits to
             main, pull requests numbered up to #117, and 26 PRDs instead of
             eight. Most of that came in October, and one document in the
             middle of it changes how the rest reads.
@@ -939,7 +933,7 @@ export default function SalesPalPage() {
             before quotes are used seriously.
           </p>
           <p>
-            Sales aren&rsquo;t measured at all. PRD-022 does its own sums and
+            Sales aren&rsquo;t measured. PRD-022 does its own sums and
             labels them as guesses: at 12 chats a working day, about 260 contacts
             a month, a Rp 450,000 package, and 1 in 3 interested people becoming
             a deal:
@@ -955,11 +949,30 @@ export default function SalesPalPage() {
           <p>
             Its own note under the table: no local benchmark was found, so the
             first 100 to 200 sends are a measurement, not a forecast. That
-            measurement isn&rsquo;t in the repository. After 11 November, when
-            the decision log went in as pull request #117, there is one more
-            commit, on 1 December.
+            measurement isn&rsquo;t in the repository, and the owner&rsquo;s
+            own answer is that there was nothing to measure yet:
           </p>
           <FauzySays lang="en" />
+          <p>
+            The repository shows the same question from the inside. On 22
+            October, PRD-011 set the rule that BeUntamed should be one business
+            that uses SalesPal, not the model built into the app, and listed the
+            places where the code still assumed the owner&rsquo;s business: the
+            three brand logos offered to every user, a food photographer&rsquo;s
+            pitch as the starting template, &ldquo;Visufavor&rdquo; as the example
+            business name. All three are still in the code on 17 December, and
+            brands are still mostly a label. The gap list written
+            on 11 November notes that a script for UNTMD Sports can go out with
+            the name Visufavor, because a message fills in one business name per
+            workspace.
+          </p>
+          <p>
+            After 11 November, when that list went in as pull request #117, there
+            are two more commits. The second, on 17 December, works on the
+            invoice: the letterhead and the bank account can now be changed per
+            invoice, and new invoices start from a business profile that holds
+            several accounts.
+          </p>
           <HowSure sure={SURE_EN} lang="en" />
         </ReadSection>
 
@@ -1026,7 +1039,7 @@ export default function SalesPalPage() {
               { label: "Spesifikasi", value: "Kanvas desain 14 artboard: lima layar, peta layar dan alur, matriks layar terhadap koleksi data, enam lembar spesifikasi per tombol dengan total 96 baris, dan daftar cek deploy 78 baris" },
               { label: "Teknologi", value: "Next.js 14 App Router dan TypeScript; Firebase Auth dan Firestore dengan aturan per peran; Vercel untuk deploy dan cron; Web Push lewat VAPID; service worker untuk share target Android" },
               { label: "Pengujian, per 9 Oktober", value: "12 alur Playwright terhadap emulator Firebase di 390px dan 1280px, setiap layar dicek ulang di 320px; 123 tes aturan Firestore" },
-              { label: "Periode", value: "28 April sampai 1 Desember 2026, 145 commit ke main. Bagian 01–08 membahas pembangunan sampai 9 Oktober (41 pull request); 09–11 membahas sesudahnya" },
+              { label: "Periode", value: "28 April sampai 17 Desember 2026, 146 commit ke main. Bagian 01–08 membahas pembangunan sampai 9 Oktober (41 pull request); 09–11 membahas sesudahnya" },
             ]}
           />
         </ReadBlock>
@@ -1480,7 +1493,7 @@ export default function SalesPalPage() {
         <ReadSection number="09" title="Setiap tombol ditulis. Satu hari kerja tidak.">
           <p>
             Bagian 01 sampai 08 menggambarkan SalesPal per 9 Oktober 2026.
-            Repositorinya jalan terus. Sampai 1 Desember ada 145 commit ke main,
+            Repositorinya jalan terus. Sampai 17 Desember ada 146 commit ke main,
             pull request bernomor sampai #117, dan 26 PRD, bukan delapan.
             Kebanyakan datang di bulan Oktober, dan satu dokumen di tengahnya
             mengubah cara membaca sisanya.
@@ -1600,7 +1613,7 @@ export default function SalesPalPage() {
             dipakai serius.
           </p>
           <p>
-            Penjualan belum diukur sama sekali. PRD-022 membuat hitungannya
+            Penjualan belum diukur. PRD-022 membuat hitungannya
             sendiri dan menyebutnya asumsi: 12 chat per hari kerja, sekitar 260
             kontak sebulan, paket Rp 450.000, dan 1 dari 3 orang yang tertarik
             jadi deal:
@@ -1616,11 +1629,29 @@ export default function SalesPalPage() {
           <p>
             Catatannya sendiri di bawah tabel itu: tolok ukur lokal tidak
             ditemukan, jadi 100 sampai 200 kiriman pertama adalah pengukuran,
-            bukan ramalan. Pengukuran itu belum ada di repositori. Setelah 11
-            November, saat log keputusan masuk sebagai pull request #117, hanya
-            ada satu commit lagi, pada 1 Desember.
+            bukan ramalan. Pengukuran itu belum ada di repositori, dan jawaban
+            pemiliknya sendiri: memang belum ada yang bisa diukur.
           </p>
           <FauzySays lang="id" />
+          <p>
+            Repositorinya menunjukkan pertanyaan yang sama dari dalam. Pada 22
+            Oktober, PRD-011 menetapkan aturan bahwa BeUntamed harus jadi satu
+            bisnis yang memakai SalesPal, bukan model bawaan aplikasi, lalu
+            mendaftar tempat-tempat di kode yang masih mengandaikan bisnis
+            pemiliknya: tiga logo brand yang muncul untuk semua pengguna, template
+            awal untuk fotografer makanan, dan &ldquo;Visufavor&rdquo; sebagai
+            contoh nama bisnis. Ketiganya masih ada di kode per 17 Desember, dan
+            brand masih sebatas label. Daftar celah yang
+            ditulis 11 November mencatat bahwa script UNTMD Sports bisa terkirim
+            dengan nama Visufavor, karena pesan hanya mengisi satu nama bisnis per
+            ruang kerja.
+          </p>
+          <p>
+            Setelah 11 November, saat daftar itu masuk sebagai pull request #117,
+            ada dua commit lagi. Yang kedua, pada 17 Desember, menggarap invoice:
+            kop dan rekening sekarang bisa diubah per invoice, dan invoice baru
+            dimulai dari profil bisnis yang menyimpan beberapa rekening.
+          </p>
           <HowSure sure={SURE_ID} lang="id" />
         </ReadSection>
 

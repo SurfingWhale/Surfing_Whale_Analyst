@@ -4,7 +4,7 @@
 // the SalesPal repository (SurfingWhale/sales_pal) on 17 December 2026:
 //
 //   WEEKS  `git log --format=%ad --date=short` on main, counted per Monday
-//          week. 145 commits from 28 April to 1 December 2026. Most pull
+//          week. 146 commits from 28 April to 17 December 2026. Most pull
 //          requests were squash-merged, so a commit is close to a merged
 //          change, but a few early ones are plain commits and merge commits.
 //   PRDS   the first commit that added each file in docs/prd/ (--diff-filter=A).
@@ -24,6 +24,7 @@ export const WEEKS: [string, number][] = [
   ["2026-09-14", 4], ["2026-09-21", 14], ["2026-09-28", 1], ["2026-10-05", 22],
   ["2026-10-12", 14], ["2026-10-19", 21], ["2026-10-26", 19], ["2026-11-02", 10],
   ["2026-11-09", 1], ["2026-11-16", 0], ["2026-11-23", 0], ["2026-11-30", 1],
+  ["2026-12-07", 0], ["2026-12-14", 1],
 ];
 
 /** Each PRD by the day it first entered the repository. */

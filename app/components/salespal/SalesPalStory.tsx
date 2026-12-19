@@ -38,9 +38,9 @@ const T = {
     cut: "9 Okt: bagian 01–08 berhenti di sini",
     day: "PRD-022, 31 Okt",
     caption:
-      "Batang abu-abu: commit ke main per minggu, 145 commit dari 28 April sampai 1 Desember 2026. Titik: satu PRD, di minggu file itu pertama masuk repositori. Sumber: riwayat git SurfingWhale/sales_pal, dihitung 17 Desember 2026.",
+      "Batang abu-abu: commit ke main per minggu, 146 commit dari 28 April sampai 17 Desember 2026. Titik: satu PRD, di minggu file itu pertama masuk repositori. Sumber: riwayat git SurfingWhale/sales_pal, dihitung 19 Desember 2026.",
     aria: (n: number) =>
-      `Grafik garis waktu. Commit per minggu dari 28 April sampai 1 Desember 2026, dengan puncak 22 commit di minggu 5 Oktober. Di atasnya ${n} titik PRD, kebanyakan ditulis antara 8 dan 31 Oktober. PRD-022, satu hari kerja, ditulis 31 Oktober.`,
+      `Grafik garis waktu. Commit per minggu dari 28 April sampai 17 Desember 2026, dengan puncak 22 commit di minggu 5 Oktober. Di atasnya ${n} titik PRD, kebanyakan ditulis antara 8 dan 31 Oktober. PRD-022, satu hari kerja, ditulis 31 Oktober.`,
   },
   en: {
     title: "The code came in waves. The PRD that wrote down a whole working day came 22nd.",
@@ -50,9 +50,9 @@ const T = {
     cut: "9 Oct: sections 01–08 stop here",
     day: "PRD-022, 31 Oct",
     caption:
-      "Grey bars: commits to main per week, 145 commits from 28 April to 1 December 2026. Dots: one PRD each, in the week the file first entered the repository. Source: the git history of SurfingWhale/sales_pal, counted on 17 December 2026.",
+      "Grey bars: commits to main per week, 146 commits from 28 April to 17 December 2026. Dots: one PRD each, in the week the file first entered the repository. Source: the git history of SurfingWhale/sales_pal, counted on 19 December 2026.",
     aria: (n: number) =>
-      `Timeline. Commits per week from 28 April to 1 December 2026, peaking at 22 in the week of 5 October. Above it, ${n} PRD dots, most written between 8 and 31 October. PRD-022, one working day, was written on 31 October.`,
+      `Timeline. Commits per week from 28 April to 17 December 2026, peaking at 22 in the week of 5 October. Above it, ${n} PRD dots, most written between 8 and 31 October. PRD-022, one working day, was written on 31 October.`,
   },
 };
 
