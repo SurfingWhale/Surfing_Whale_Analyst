@@ -1,5 +1,7 @@
 // app/api/access/route.ts
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { randomUUID } from "node:crypto";
+import { clientIpOf, sendLead } from "@/app/lib/agenticwhale";
 import {
   recordAccess,
   isValidEmail,
@@ -68,6 +70,17 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   try {
     const token = await recordAccess(email, reason, { name, message });
+
+    // Someone asking to read the work is a lead: a copy goes to SalesPal
+    // through AgenticWhale (app/lib/agenticwhale.ts), after the answer is
+    // sent, so the visitor never waits on it and a failure changes nothing here.
+    after(() => sendLead("portfolio", randomUUID().replace(/-/g, ""), {
+      v: 1,
+      site: "portfolio",
+      siteUrl: "https://surfing-whale.vercel.app/",
+      contact: { name: name || email.split("@")[0].slice(0, 120), email },
+      answers: { need: reason === "Project" ? "Project" : "CV", ...(message ? { message: message.slice(0, 600) } : {}) },
+    }, clientIpOf(req)));
 
     if (!pending) {
       // Gate off: unchanged behaviour, in straight away.
