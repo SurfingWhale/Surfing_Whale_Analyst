@@ -68,19 +68,21 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   const pending = gateEnabled();
 
+  // Someone asking to read the work is a lead: a copy goes to SalesPal
+  // through AgenticWhale (app/lib/agenticwhale.ts), after the answer is
+  // sent, so the visitor never waits on it. Scheduled before the Notion
+  // write, so a lead still reaches SalesPal when Notion is down.
+  after(() => sendLead("portfolio", randomUUID().replace(/-/g, ""), {
+    v: 1,
+    site: "portfolio",
+    siteUrl: "https://surfing-whale.vercel.app/",
+    contact: { name: name || email.split("@")[0].slice(0, 120), email },
+    answers: { need: reason === "Project" ? "Project" : "CV", ...(message ? { message: message.slice(0, 600) } : {}) },
+  }, clientIpOf(req)));
+
   try {
     const token = await recordAccess(email, reason, { name, message });
 
-    // Someone asking to read the work is a lead: a copy goes to SalesPal
-    // through AgenticWhale (app/lib/agenticwhale.ts), after the answer is
-    // sent, so the visitor never waits on it and a failure changes nothing here.
-    after(() => sendLead("portfolio", randomUUID().replace(/-/g, ""), {
-      v: 1,
-      site: "portfolio",
-      siteUrl: "https://surfing-whale.vercel.app/",
-      contact: { name: name || email.split("@")[0].slice(0, 120), email },
-      answers: { need: reason === "Project" ? "Project" : "CV", ...(message ? { message: message.slice(0, 600) } : {}) },
-    }, clientIpOf(req)));
 
     if (!pending) {
       // Gate off: unchanged behaviour, in straight away.
