@@ -73,9 +73,9 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
   // agree; the effect below turns it on only where there is no pointer.
   const [touch, setTouch] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
-  // On a phone the list is a pane half a screen tall that scrolls inside
-  // itself, so the page does not grow with every study added and the next
-  // section shows straight away. On a wider screen this div is just a div.
+  // The list is a pane that scrolls inside itself, half a screen tall on a
+  // phone and a full one on a wide screen, so the page does not grow with
+  // every study added and the next section stays within reach.
   const paneRef = useRef<HTMLDivElement>(null);
   const inPane = () => {
     const el = paneRef.current;
@@ -85,8 +85,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
 
   // SEARCH. With fifty-odd studies, five at a time and a rail still leave a
   // reader hunting for the one they remember. The box sits above the list
-  // (always in view: on a phone only the list scrolls, on a wide screen it is
-  // sticky), filters as you type across every track, and matches the full
+  // (always in view: only the list scrolls), filters as you type across every track, and matches the full
   // title, the short name, the method line and the topic names in both
   // languages, every word required. The topic chips stand in for the track
   // tabs while it is open, so it costs the half-screen block no height.
@@ -304,8 +303,9 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
     // reference gives its index the whole viewport, and so does this.
     <div
       data-stage-live={touch ? "" : undefined}
-      className="relative overflow-hidden supports-[overflow:clip]:overflow-clip bg-[#101418] min-[66rem]:min-h-[calc(100svh-3.5rem)] min-[66rem]:flex min-[66rem]:flex-col
-                 max-sm:h-[50svh] max-sm:min-h-[22rem] max-sm:max-h-[32rem] max-sm:flex max-sm:flex-col"
+      className="relative overflow-hidden supports-[overflow:clip]:overflow-clip bg-[#101418] flex flex-col
+                 max-sm:h-[50svh] max-sm:min-h-[22rem] max-sm:max-h-[32rem]
+                 sm:h-[70svh] sm:min-h-[30rem] min-[66rem]:h-[calc(100svh-3.5rem)]"
     >
       {/* overflow: clip, not hidden. Hidden makes this box a scroll container,
           and a sticky child (the phone rail) then sticks to a box that never
@@ -399,8 +399,8 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
         })}
       </div>
 
-      <div className="relative px-6 py-8 sm:py-12 max-sm:py-4 max-sm:flex-1 max-sm:min-h-0 max-sm:flex max-sm:flex-col min-[66rem]:flex-1 min-[66rem]:flex min-[66rem]:flex-col min-[66rem]:py-8">
-        <div className="flex items-baseline justify-between gap-6 mb-7 max-sm:hidden">
+      <div className="relative px-6 py-8 sm:py-12 max-sm:py-4 flex-1 min-h-0 flex flex-col min-[66rem]:py-8">
+        <div className="shrink-0 flex items-baseline justify-between gap-6 mb-7 max-sm:hidden">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/70">
             {label} <span className="text-white/40">›</span>{" "}
             <span className="text-white">{here?.name}</span>
@@ -531,7 +531,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
           </div>
         )}
 
-        <div className="flex gap-2.5 sm:block max-sm:flex-1 max-sm:min-h-0">
+        <div className="flex gap-2.5 flex-1 min-h-0">
         {/* The rail, phone only: a stop per five rows. Sticky, so it stays
             beside whichever part of the list is on screen. */}
         {stops > 1 && !searching && (
@@ -596,8 +596,9 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
           ref={paneRef}
           data-stage-pane
           className="relative z-[2] min-w-0 flex-1
-                     max-sm:h-full max-sm:overflow-y-auto max-sm:overscroll-y-auto
-                     max-sm:[mask-image:linear-gradient(to_bottom,transparent_0,#000_14px,#000_calc(100%-36px),transparent_100%)]
+                     h-full overflow-y-auto overflow-x-hidden overscroll-y-auto
+                     sm:[scrollbar-width:thin] sm:[scrollbar-color:rgba(255,255,255,.3)_transparent]
+                     [mask-image:linear-gradient(to_bottom,transparent_0,#000_14px,#000_calc(100%-36px),transparent_100%)]
                      max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden"
         >
         <ul ref={listRef} className="min-[66rem]:max-w-[56rem]">
@@ -738,7 +739,7 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
 
         <p
           data-stage-method
-          className="mt-7 max-sm:hidden min-[66rem]:mt-auto min-[66rem]:pt-7 text-[11px] leading-[1.7] text-white/60 max-w-[46ch]"
+          className="shrink-0 pt-5 max-sm:hidden text-[11px] leading-[1.7] text-white/60 max-w-[46ch]"
         >
           {shown?.method}
         </p>
