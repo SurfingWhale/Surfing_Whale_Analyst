@@ -36,6 +36,7 @@ import { DraftImport } from "./DraftImport";
 import { BeforeLive, Roles } from "./AuthoringPanel";
 import { StudySteps, firstStep, stepsFor, type StepKey } from "./StudySteps";
 import { HONEST_ROLE, emptyAuthoring, gateMessage, gateOpen, needsCheck, oldRole, publishGate, roleLang, type Authoring } from "@/app/lib/authoring";
+import { RewriteRoom, rewritable } from "./RewriteRoom";
 import { rewriteFor } from "@/app/lib/projectRewrites";
 import { TranslationEditor, blankIdHead, idWritten, type IdHead } from "./TranslationEditor";
 import { preparedTranslationFor } from "@/app/lib/projectTranslations";
@@ -110,6 +111,8 @@ export function ProjectWriter() {
   // sheets; on a wide screen the checks sit beside the text instead.
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [checksOpen, setChecksOpen] = useState(false);
+  // The writing darkroom: the whole screen, one paragraph at a time.
+  const [darkroom, setDarkroom] = useState(false);
   const wide = useWide();
   // Earlier versions of the open study (PRD M3).
   const [history, setHistory] = useState<Version[]>([]);
@@ -533,6 +536,19 @@ export function ProjectWriter() {
             </span>
           )}
         </div>
+
+        {(editLang === "en" ? blocks : idBlocks).some(rewritable) && (
+          <div className="mb-5">
+            <Button onClick={() => setDarkroom(true)}>Rewrite in the darkroom</Button>
+          </div>
+        )}
+        {darkroom && (
+          <RewriteRoom
+            blocks={editLang === "en" ? blocks : idBlocks}
+            setBlocks={editLang === "en" ? setBlocks : setIdBlocks}
+            onClose={() => setDarkroom(false)}
+          />
+        )}
 
         {editLang === "id" && (
           <TranslationEditor
