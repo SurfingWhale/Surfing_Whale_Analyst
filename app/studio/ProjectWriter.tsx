@@ -97,6 +97,8 @@ export function ProjectWriter() {
   const [busy, setBusy] = useState<Busy>(null);
   const [message, setMessage] = useState<Message | null>(null);
   const [busyImage, setBusyImage] = useState(false);
+  // The project being fetched, so its row can say so while the server answers.
+  const [openingId, setOpeningId] = useState<string | undefined>();
   const [editorKey, setEditorKey] = useState(0);
   // The Indonesian version, and which side of the study the form shows.
   const [idHead, setIdHead] = useState<IdHead>(blankIdHead);
@@ -186,10 +188,14 @@ export function ProjectWriter() {
   };
 
   const open = async (item: Item) => {
-    if (item.id === id || !leave()) return;
-    const res = await fetch(`/api/studio/project?slug=${encodeURIComponent(item.slug)}`).catch(() => null);
-    if (!res?.ok) return setMessage({ tone: "error", text: "Unable to open that one. Try again in a moment." });
-    const { project: p, history: kept } = await res.json();
+    if (openingId || item.id === id || !leave()) return;
+    setOpeningId(item.id);
+    const data = await fetch(`/api/studio/project?slug=${encodeURIComponent(item.slug)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    setOpeningId(undefined);
+    if (!data?.project) return setMessage({ tone: "error", text: "Unable to open that one. Try again in a moment." });
+    const { project: p, history: kept } = data;
     const t = p.translations?.id;
     load(
       {
@@ -491,6 +497,7 @@ export function ProjectWriter() {
             tracks={TRACK_OPTIONS.map((o) => ({ value: o.value, label: o.label.split(" — ")[0] }))}
             error={listError}
             openId={id}
+            openingId={openingId}
             draftTitle={head.title}
             onOpen={open}
             onNew={blank}

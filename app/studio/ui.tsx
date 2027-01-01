@@ -425,6 +425,7 @@ export function ItemList({
   items,
   error,
   openId,
+  openingId,
   draftTitle,
   onOpen,
   onNew,
@@ -434,6 +435,8 @@ export function ItemList({
   items: Item[] | null;
   error: string | null;
   openId?: string;
+  /** The item being fetched: its row says "Opening…" until it is in the editor. */
+  openingId?: string;
   /** The title of a piece that has not been saved yet, shown as its row. */
   draftTitle: string;
   onOpen: (item: Item) => void;
@@ -495,7 +498,7 @@ export function ItemList({
           className="lg:hidden flex-1 min-w-0 h-11 px-3 rounded-lg border border-border bg-bg hover:border-border-strong flex items-center justify-between gap-2 text-[13px] font-medium text-fg transition-colors duration-200"
         >
           <span className="truncate">
-            Your {noun}s{count}
+            {openingId ? "Opening…" : <>Your {noun}s{count}</>}
           </span>
           <Chevron open={open} />
         </button>
@@ -601,6 +604,7 @@ export function ItemList({
               <button
                 type="button"
                 aria-current={item.id === openId ? "true" : undefined}
+                aria-busy={item.id === openingId || undefined}
                 onClick={() => {
                   setOpen(false);
                   onOpen(item);
@@ -612,7 +616,9 @@ export function ItemList({
                 </span>
                 <span className="flex items-center gap-2 mt-1">
                   <Badge live={item.published}>{item.published ? "Published" : "Draft"}</Badge>
-                  {(item.updated || item.date) && (
+                  {item.id === openingId ? (
+                    <span role="status" className="text-[11px] leading-[1.6] text-fg-muted">Opening…</span>
+                  ) : (item.updated || item.date) && (
                     <span className="text-[11px] leading-[1.6] text-fg-muted tabular-nums">
                       {sort === "edited" && item.updated ? `edited ${when(item.updated)}` : when(item.date)}
                     </span>
