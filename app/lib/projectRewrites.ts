@@ -44,6 +44,7 @@ const img = (url: string, alt: string, width: number, height: number, caption = 
 const tbl = (rows: string[]): Block => ({ kind: "table", text: rows.join("\n") });
 const S = "/work/studies";
 const E = "/work/excelsio";
+const emb = (url: string, text: string, caption: string): Block => ({ kind: "embed", url, text, caption });
 const sheets = (dir: string, alt: string, n = 3): Sheet[] =>
   Array.from({ length: n }, (_, i) => ({ src: `${S}/${dir}/sheet-${i + 1}.jpg`, alt }));
 
@@ -240,12 +241,27 @@ export const PROJECT_REWRITES: ProjectRewrite[] = [
       p("Most good Excel tutorials are in English, and what exists in Indonesian is scattered across videos and blogs. Excelsio puts it in one order, from never having opened Excel to building a dashboard. In August it was six courses and eighteen lessons, mostly a structure waiting for its content. On 1 January 2027 it has thirteen courses and seventy-two published lessons."),
       img(`${E}/home.webp`, "The Excelsio home page showing 13 courses, 72 lessons and a reading cost of Rp 0", 1920, 1200, "The live site, 1 January 2027."),
       h("A lesson you do, not one you watch"),
-      p("Reading about SUMIF doesn't teach you SUMIF. So each lesson has an exercise in a small spreadsheet inside the browser, where you type a real formula and the server checks the result. Many lessons also open with a sheet that types its own formula, and there are 26 Excel files to download and practise on."),
+      p("Reading about SUMIF doesn't teach you SUMIF. So each lesson has an exercise in a small spreadsheet inside the browser, where you type a real formula and the server checks the result. Many lessons also open with a sheet that types its own formula."),
       img(`${E}/lesson.webp`, "The SUMIF and COUNTIF lesson, with a demo sheet typing a formula", 1920, 1200, "The SUMIF and COUNTIF lesson: 20 practice steps, a four-question quiz and two files."),
+      p("When a lesson mentions a part of Excel's screen, that part is drawn next to the text, so you know what to look for before you open the program."),
+      img(`${E}/format-cells.webp`, "The Format Cells dialog redrawn inside a lesson", 1360, 1104, "Format Cells, redrawn for the lesson about dates, rupiah and percentages."),
+      p("The same goes for the pivot table panel, where most people get lost."),
+      img(`${E}/pivot-fields.webp`, "The PivotTable Fields panel redrawn inside a lesson", 1360, 1050, "The PivotTable Fields panel, in the first pivot table lesson."),
+      p("There are also 26 Excel files to download and practise on."),
+      img(`${E}/practice-files.webp`, "The page of downloadable Excel practice files", 1920, 1200, "The practice files page."),
+      p("All of it works on a phone, because that's where the Instagram visitors arrive."),
+      img(`${E}/on-a-phone.webp`, "Three phone screens: the home page, a lesson's demo sheet and the course list", 1800, 1245, "Home, a demo sheet and the course list on a phone."),
       p("Reading is open to everyone. Practising needs a Google sign-in, because that's how your progress is kept."),
       h("The Instagram account is part of the product"),
       p("Nobody scrolls Instagram hoping to meet a formula. So the posts on @excelsio.learncamp start with a person in trouble: your boss asks for Bandung's February target, VLOOKUP answers 300, and there's no error, but it's January's number. The formula only arrives once you feel the problem."),
       img(`${E}/instagram-january.webp`, "Covers of the twenty carousels and Reels posted in January 2027", 1572, 1660, "The first twenty posts. The names and figures in them are made up."),
+      p("These are three of the Reels. Press one to play it."),
+      emb(`${E}/reels.html`, "Three Excelsio Reels", "Two story Reels and one shortcut, with their own music. In Indonesian."),
+      p("A carousel does the same job more slowly. This one starts with a list of people to call and ends with the formula that finds who was missed."),
+      img(`${E}/carousel-1.webp`, "First slide: who hasn't been contacted? Don't scroll one by one", 1080, 1350, "The problem"),
+      img(`${E}/carousel-2.webp`, "Second slide of the same carousel", 1080, 1350, "Slide two"),
+      img(`${E}/carousel-3.webp`, "Third slide of the same carousel", 1080, 1350, "Slide three"),
+      img(`${E}/carousel-4.webp`, "Last slide of the same carousel", 1080, 1350, "Slide four"),
       p("The pictures and animations are drawn with code, and so are the music and sound effects. The site then publishes on a schedule. The first post it sent by itself went out on 1 January 2027, and sixty more are prepared for February and March. If I want to move one, I ask for it in a chat."),
       h("What the AI did, and what stayed with me"),
       tbl([

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Excelsio Reels</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  html, body { height: 100%; background: #0d3b20 }
+  main { height: 100%; display: flex; gap: clamp(8px, 2.4vw, 28px); padding: clamp(10px, 3vw, 32px); overflow-x: auto }
+  video { height: 100%; aspect-ratio: 9 / 16; flex: none; border-radius: 10px; background: #09291a; object-fit: cover }
+  video:first-child { margin-left: auto } video:last-child { margin-right: auto }
+</style>
+<!-- Three Reels from @excelsio.learncamp, played from Excelsio's own site.
+     Nothing is downloaded until one is pressed. -->
+<main>
+  <video controls playsinline preload="none" poster="reel-omzet.webp" aria-label="Reel: omzet naik belum tentu jualannya ikut naik" src="https://excelsio-learning-camp.vercel.app/ig/2027-01-3d/r1-omzet-v2.mp4"></video>
+  <video controls playsinline preload="none" poster="reel-siluman.webp" aria-label="Reel: yang keliatan sama belum tentu sama" src="https://excelsio-learning-camp.vercel.app/ig/2027-01-3d/r2-siluman-v2.mp4"></video>
+  <video controls playsinline preload="none" poster="reel-ctrl-e.webp" aria-label="Reel: misahin nama pakai Ctrl + E" src="https://excelsio-learning-camp.vercel.app/ig/2027-01-3d/h1-ctrl-e-v2.mp4"></video>
+</main>
+<script>
+  const all = [...document.querySelectorAll("video")];
+  all.forEach((v) => v.addEventListener("play", () => all.forEach((o) => o !== v && o.pause())));
+</script>
+</html>
