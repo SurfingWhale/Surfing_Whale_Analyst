@@ -41,7 +41,9 @@ const code = (text: string): Block => ({ kind: "code", text });
 const img = (url: string, alt: string, width: number, height: number, caption = ""): Block => ({
   kind: "image", text: alt, url, width, height, ...(caption ? { caption } : {}),
 });
+const tbl = (rows: string[]): Block => ({ kind: "table", text: rows.join("\n") });
 const S = "/work/studies";
+const E = "/work/excelsio";
 const sheets = (dir: string, alt: string, n = 3): Sheet[] =>
   Array.from({ length: n }, (_, i) => ({ src: `${S}/${dir}/sheet-${i + 1}.jpg`, alt }));
 
@@ -211,39 +213,53 @@ export const PROJECT_REWRITES: ProjectRewrite[] = [
   },
 
   // ── Excelsio Learning Camp ────────────────────────────────────────────
+  // The site and its Instagram account as one case. Pictures live in
+  // public/work/excelsio/, apart from studies/excelsio/, which the version
+  // published before this one still shows.
   {
     short: "Excelsio",
     title: "Free Excel lessons in Bahasa Indonesia",
-    kicker: "Product · Jun–Aug 2026",
+    kicker: "Product + AI · Jun 2026 – Jan 2027",
     claim:
-      "Excelsio Learning Camp is a free place to learn Excel in Bahasa Indonesia: six courses, eighteen lessons, and your progress saved without an account. The structure is built; the videos aren't recorded yet, and I'd rather say that up front.",
-    method: "Product · a learning site with file-based content and no accounts",
-    facts: ["Product + build", "Web · Bahasa Indonesia", "2026"],
+      "Excelsio is a free Excel course in Bahasa Indonesia, with an Instagram account that brings its lessons to people who would never go looking for a course. I built both with AI. This is what the AI did, what stayed with me, and what broke.",
+    method: "Product + AI · a learning site and the Instagram account it posts to by itself",
+    facts: ["Product + content", "Built with Claude Code", "Site + Instagram"],
     made: [
-      { label: "Role", value: "Product, design and content structure; built with Claude Code as a pair" },
-      { label: "Stack", value: "Next.js and TypeScript; course content in one typed data file; progress in the browser's local storage" },
-      { label: "Span", value: "23 June to 3 August 2026, 18 commits" },
-      { label: "Source", value: "Repository SurfingWhale/excelsiolearningcamp at commit 77037ba" },
+      { label: "Role", value: "Product, editorial direction and final say; code, lesson drafts and post production made with Claude Code" },
+      { label: "Stack", value: "Next.js and TypeScript on Vercel, Redis, an MCP server for editing content from an AI chat, the Instagram API for posting" },
+      { label: "Span", value: "23 June 2026 to 1 January 2027, 60 commits" },
+      { label: "Instagram", value: "@excelsio.learncamp" },
+      { label: "Source", value: "Repository SurfingWhale/ExcelsioLearningCamp at commit dee2df0, and the account's production notes" },
     ],
-    sheets: sheets("excelsio", "Excelsio Learning Camp"),
+    sheets: [
+      { src: `${E}/sheet-1.jpg`, alt: "The Excelsio home page" },
+      { src: `${E}/sheet-2.jpg`, alt: "An Excelsio lesson with its animated spreadsheet" },
+      { src: `${E}/sheet-3.jpg`, alt: "Covers of Excelsio's January Instagram posts" },
+    ],
     blocks: [
-      p("Most good Excel tutorials are in English. What exists in Indonesian is scattered across random videos and blogs, and paid course platforms put a sign-up and a payment between you and the first lesson. Excelsio is a free, structured path in Bahasa Indonesia, from never having opened Excel to building a monthly cash-flow template."),
-      img(`${S}/excelsio/home.webp`, "The Excelsio Learning Camp home page with its live counts: 6 courses, 18 lessons", 1280, 800, "The live site, December 2026."),
-      p("The rule for the whole experience is three steps: open, watch, continue. That's why there are no accounts."),
-      h("The curriculum"),
-      p("Six courses, eighteen lessons, about five hours and forty minutes planned. The fundamentals carry the most weight on purpose, because that's where most people give up."),
-      img(`${S}/excelsio/courses.webp`, "Minutes and lessons per course, coloured by level", 2400, 1280, "From the course data file in the repository."),
-      h("What's built"),
-      b("Every course and lesson lives in one typed content file, so adding a lesson is an edit, not a database migration."),
-      b("Progress is saved in your browser. No account, no sign-up, nothing between you and lesson one."),
-      b("A category filter, plus a command-palette search that shipped on 3 August 2026."),
-      b("A risograph look, two-colour print with paper grain, so the site is easy to remember."),
-      img(`${S}/excelsio/banner.webp`, "The Excelsio Learning Camp banner and logo", 1200, 630),
-      h("What comes next, in order"),
-      p("The plan for interactive features was approved on 1 August 2026 with a fixed order: search first, then a four-question quiz at the end of each lesson, then a certificate for scoring 70 percent or more. Search is done. The quiz and the certificate aren't built yet."),
-      img(`${S}/excelsio/roadmap.webp`, "Search shipped; quiz and certificate not built yet", 2400, 740),
-      h("The honest part"),
-      p("Every lesson has a slot for its video, and none of the eighteen is recorded yet. Right now Excelsio is a finished structure waiting for its content. I'd rather tell you that here than let a tidy course list suggest otherwise."),
+      p("Most good Excel tutorials are in English, and what exists in Indonesian is scattered across videos and blogs. Excelsio puts it in one order, from never having opened Excel to building a dashboard. In August it was six courses and eighteen lessons, mostly a structure waiting for its content. On 1 January 2027 it has thirteen courses and seventy-two published lessons."),
+      img(`${E}/home.webp`, "The Excelsio home page showing 13 courses, 72 lessons and a reading cost of Rp 0", 1920, 1200, "The live site, 1 January 2027."),
+      h("A lesson you do, not one you watch"),
+      p("Reading about SUMIF doesn't teach you SUMIF. So each lesson has an exercise in a small spreadsheet inside the browser, where you type a real formula and the server checks the result. Many lessons also open with a sheet that types its own formula, and there are 26 Excel files to download and practise on."),
+      img(`${E}/lesson.webp`, "The SUMIF and COUNTIF lesson, with a demo sheet typing a formula", 1920, 1200, "The SUMIF and COUNTIF lesson: 20 practice steps, a four-question quiz and two files."),
+      p("Reading is open to everyone. Practising needs a Google sign-in, because that's how your progress is kept."),
+      h("The Instagram account is part of the product"),
+      p("Nobody scrolls Instagram hoping to meet a formula. So the posts on @excelsio.learncamp start with a person in trouble: your boss asks for Bandung's February target, VLOOKUP answers 300, and there's no error, but it's January's number. The formula only arrives once you feel the problem."),
+      img(`${E}/instagram-january.webp`, "Covers of the twenty carousels and Reels posted in January 2027", 1572, 1660, "The first twenty posts. The names and figures in them are made up."),
+      p("The pictures and animations are drawn with code, and so are the music and sound effects. The site then publishes on a schedule. The first post it sent by itself went out on 1 January 2027, and sixty more are prepared for February and March. If I want to move one, I ask for it in a chat."),
+      h("What the AI did, and what stayed with me"),
+      tbl([
+        "Part | The AI | Me",
+        "Site | Wrote the code and its tests | Chose what to build and in what order",
+        "Lessons | Drafted text, exercises and quizzes | Set the curriculum and the tone",
+        "Instagram | Wrote scripts, drew, animated and scheduled | Chose the stories and sent back what felt wrong",
+      ]),
+      p("The sending back mattered most. Early captions were correct and sounded like a machine. Early Reels moved too fast to think along with. One opened with “one word in the condition can change the result”, which is true and means nothing to somebody who doesn't know whose condition it is. Each correction became a written rule that the next session reads before it starts."),
+      h("What broke"),
+      b("Content was first stored in a service whose free plan counted every read. The allowance ran out on 28 December and the store locked for thirty days, so everything moved to Redis three days later."),
+      b("An automatic poster can post the same thing twice. Before sending, this one compares the caption with the latest fifteen posts, and only one run may work at a time."),
+      h("What I can't claim yet"),
+      p("The Instagram account is new, so there are no results to show, and I won't dress up the number of posts as one. None of the lessons has a recorded video yet either. What this case does show is how far one person can take a product with AI when the decisions, and the checking, stay with that person."),
     ],
   },
 

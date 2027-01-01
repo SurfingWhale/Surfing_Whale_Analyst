@@ -235,6 +235,55 @@ const REWORK_TRANSLATIONS: PreparedTranslation[] = [
     ],
   },
 
+  // ── Excelsio Learning Camp, site and Instagram (January 2027) ─────────
+  // First, so the studio offers this one. The older version below still fits
+  // the page as published until the new English is loaded and saved.
+  {
+    match: {
+      titles: ['Free Excel lessons in Bahasa Indonesia'],
+      slugs: ['excelsio'],
+      shorts: ['Excelsio'],
+    },
+    title: 'Belajar Excel gratis dalam bahasa Indonesia',
+    kicker: 'Produk + AI · Jun 2026 – Jan 2027',
+    claim:
+      'Excelsio adalah kursus Excel gratis dalam bahasa Indonesia, dengan akun Instagram yang membawa pelajarannya ke orang yang tidak pernah berniat mencari kursus. Keduanya saya bangun memakai AI. Ini cerita tentang apa yang dikerjakan AI, apa yang tetap saya pegang, dan apa yang sempat rusak.',
+    method: 'Produk + AI · situs belajar dan akun Instagram yang diisi otomatis dari situsnya',
+    facts: ['Produk + konten', 'Dibangun dengan Claude Code', 'Situs + Instagram'],
+    made: [
+      { label: 'Peran', value: 'Produk, arahan isi dan keputusan akhir; kode, draf pelajaran dan produksi postingan dikerjakan dengan Claude Code' },
+      { label: 'Teknologi', value: 'Next.js dan TypeScript di Vercel, Redis, server MCP untuk mengubah konten lewat chat AI, API Instagram untuk posting' },
+      { label: 'Periode', value: '23 Juni 2026 sampai 1 Januari 2027, 60 commit' },
+      { label: 'Instagram', value: '@excelsio.learncamp' },
+      { label: 'Sumber', value: 'Repositori SurfingWhale/ExcelsioLearningCamp di commit dee2df0, dan catatan produksi akunnya' },
+    ],
+    blocks: [
+      p('Kebanyakan tutorial Excel yang bagus berbahasa Inggris, sedangkan yang berbahasa Indonesia tersebar di video dan blog. Excelsio menyusunnya jadi satu urutan, dari belum pernah membuka Excel sampai bisa membuat dashboard. Bulan Agustus isinya baru enam kursus dan delapan belas pelajaran, lebih mirip kerangka yang menunggu isi. Per 1 Januari 2027 sudah ada tiga belas kursus dan tujuh puluh dua pelajaran yang tayang.'),
+      pic('/work/excelsio/home.webp', 'Beranda Excelsio yang menampilkan 13 kursus, 72 pelajaran dan biaya baca Rp 0', 1920, 1200, 'Situs live, 1 Januari 2027.'),
+      h('Pelajaran yang dikerjakan, bukan cuma ditonton'),
+      p('Membaca soal SUMIF tidak membuat orang bisa SUMIF. Karena itu tiap pelajaran punya latihan di spreadsheet kecil di dalam browser: kamu mengetik rumus sungguhan, lalu server memeriksa hasilnya. Banyak pelajaran juga dibuka dengan lembar yang mengetik rumusnya sendiri, dan ada 26 file Excel yang bisa diunduh untuk latihan.'),
+      pic('/work/excelsio/lesson.webp', 'Pelajaran SUMIF dan COUNTIF dengan lembar demo yang sedang mengetik rumus', 1920, 1200, 'Pelajaran SUMIF dan COUNTIF: 20 langkah praktik, kuis empat soal dan dua file.'),
+      p('Materinya terbuka untuk siapa saja. Latihannya perlu masuk dengan Google, karena dari situ progresmu disimpan.'),
+      h('Akun Instagram-nya bagian dari produk'),
+      p('Tidak ada yang membuka Instagram karena ingin ketemu rumus. Jadi postingan di @excelsio.learncamp dimulai dari orang yang sedang kena masalah: bos menanyakan target Bandung bulan Februari, VLOOKUP menjawab 300, tidak ada error, padahal itu angka Januari. Rumusnya baru muncul setelah masalahnya terasa.'),
+      pic('/work/excelsio/instagram-january.webp', 'Sampul dua puluh carousel dan Reel yang tayang Januari 2027', 1572, 1660, 'Dua puluh postingan pertama. Nama dan angka di dalamnya karangan.'),
+      p('Gambar dan animasinya dibuat dengan kode, begitu juga musik dan efek suaranya. Setelah itu situsnya yang menayangkan sesuai jadwal. Postingan pertama yang terkirim sendiri tayang 1 Januari 2027, dan enam puluh lagi sudah siap untuk Februari dan Maret. Kalau ada yang mau digeser, saya tinggal memintanya lewat chat.'),
+      h('Apa yang dikerjakan AI, dan apa yang tetap saya pegang'),
+      tbl([
+        'Bagian | AI | Saya',
+        'Situs | Menulis kode dan tesnya | Memilih apa yang dibangun dan urutannya',
+        'Pelajaran | Menyusun draf materi, latihan dan kuis | Menentukan kurikulum dan gaya bahasanya',
+        'Instagram | Menulis naskah, menggambar, menganimasikan dan menjadwalkan | Memilih ceritanya dan mengembalikan yang terasa salah',
+      ]),
+      p('Bagian mengembalikan itu yang paling penting. Caption awalnya benar, tapi terdengar seperti mesin. Reel awalnya terlalu cepat untuk diikuti sambil berpikir. Ada yang dibuka dengan “satu kata di syarat bisa ngubah hasilnya”, kalimat yang benar tapi tidak berarti apa-apa buat orang yang belum tahu itu syarat siapa. Tiap koreksi jadi aturan tertulis yang dibaca sesi berikutnya sebelum mulai bekerja.'),
+      h('Yang sempat rusak'),
+      b('Konten awalnya disimpan di layanan yang paket gratisnya menghitung setiap pembacaan. Jatahnya habis 28 Desember dan penyimpanannya terkunci tiga puluh hari, jadi semuanya dipindah ke Redis tiga hari kemudian.'),
+      b('Posting otomatis bisa mengirim hal yang sama dua kali. Karena itu sebelum mengirim, captionnya dibandingkan dengan lima belas postingan terakhir, dan hanya satu proses yang boleh berjalan di satu waktu.'),
+      h('Yang belum bisa saya klaim'),
+      p('Akun Instagram-nya masih baru, jadi belum ada hasil yang bisa ditunjukkan, dan saya tidak mau menyamarkan jumlah postingan sebagai hasil. Pelajarannya juga belum ada yang punya video rekaman. Yang bisa ditunjukkan dari sini adalah sejauh apa satu orang bisa membawa sebuah produk dengan AI, selama keputusan dan pemeriksaannya tetap dipegang orang itu.'),
+    ],
+  },
+
   // ── Excelsio Learning Camp ────────────────────────────────────────────
   {
     match: {
