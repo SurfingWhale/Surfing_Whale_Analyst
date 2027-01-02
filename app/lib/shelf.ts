@@ -31,10 +31,10 @@ export interface ShelfCard {
    *  first: the sheets, then the other charts kept in the same folder under
    *  public/work/, then the backdrop. Up to five. Filled by withGallery. */
   gallery?: Sheet[];
-  /** The drawing on the front of the folder (scripts/build-covers.mjs). */
+  /** The drawn card that comes up in front (scripts/build-covers.mjs). */
   cover?: string;
-  /** The three pictures that come up when the folder opens, in paint order:
-   *  the last one sits in front. `whole` shows a wide picture uncropped. */
+  /** Up to three of its own pictures for the cards behind that one, in paint
+   *  order: the main picture last. `whole` shows a wide picture uncropped. */
   inside?: FolderPicture[];
 }
 
@@ -99,7 +99,7 @@ const slugOf = (c: ShelfCard) => c.href.split("/").pop() ?? "";
 /** Made for a folder: cropped to its shape already. */
 const isSheet = (src: string) => /\/sheets?[-/]/.test(src);
 
-/** What the folder shows: a cover on the front, three pictures inside. The
+/** What comes up out of the folder: the drawn card and the study's pictures. The
  *  studio's own pictures come first; where there are fewer than three, the
  *  study's other charts make up the number. */
 export function withFolder(c: ShelfCard): ShelfCard {

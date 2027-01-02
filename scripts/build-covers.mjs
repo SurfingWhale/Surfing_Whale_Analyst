@@ -1,13 +1,13 @@
 // scripts/build-covers.mjs
 //
-// Draws the cover on the front of each project's folder: one flat picture of
-// the study's own subject, in two inks on a paper colour. Writes
+// Draws the cover card that comes up out of each project's folder: one flat
+// picture of the study's own subject, in two inks on a paper colour. Writes
 // public/work/covers/<slug>.svg and app/lib/covers.json (the list of slugs).
 // Run by hand after adding or changing a drawing: node scripts/build-covers.mjs
 //
 // The pictures are illustrations, not charts: no number can be read off them.
 // A project with no drawing here gets its shelf's own cover (_data, _apps,
-// _early), so a study added in the studio is never blank.
+// _early), so a study added in the studio still has one.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -21,10 +21,9 @@ const PALETTES = {
 };
 
 // I ink, A accent, W white, K the paper itself. Subjects are drawn on a
-// 320 x 130 canvas; the picture is 47 wider on each side, because a folder with
-// a two-line title shows a flatter strip than one with a short title, and only
-// those empty sides may be cropped. Anything that runs edge to edge (ground,
-// water, a pattern) goes from x -60 to 380.
+// 320 x 130 canvas, set near the top of a 4:5 card: the folder's flap hides the
+// card's lower part even when it is open. Anything that runs edge to edge
+// (ground, water, a pattern) goes from x -60 to 380.
 const C = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
 const E = (x, y, rx, ry, f, rot = 0) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ""}/>`;
 const R = (x, y, w, h, f, rx = 0, rot = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"${rot ? ` transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"` : ""}/>`;
@@ -130,8 +129,8 @@ mkdirSync(dir, { recursive: true });
 for (const [slug, [palette, body]] of Object.entries(COVERS)) {
   const [paper, ink, accent] = PALETTES[palette];
   const paint = { I: ink, A: accent, W: "#ffffff", K: paper };
-  const inked = (`<rect x="-47" width="414" height="130" fill="K"/>` + body).replace(/(fill|stroke)="([IAWK])"/g, (_, a, k) => `${a}="${paint[k]}"`);
-  writeFileSync(join(dir, `${slug}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-47 0 414 130">${inked}</svg>\n`);
+  const inked = (`<rect x="14" y="-36" width="292" height="365" fill="K"/>` + body).replace(/(fill|stroke)="([IAWK])"/g, (_, a, k) => `${a}="${paint[k]}"`);
+  writeFileSync(join(dir, `${slug}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 -36 292 365">${inked}</svg>\n`);
 }
 const slugs = Object.keys(COVERS).filter((k) => k[0] !== "_").sort();
 writeFileSync(join(process.cwd(), "app", "lib", "covers.json"), JSON.stringify(slugs, null, 1) + "\n");

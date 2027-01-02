@@ -9,7 +9,7 @@
 // The Three.js particle backdrop was archived alongside Spline — PRD v2 §6.
 
 import { SectionLabel } from "@/app/components/SectionLabel";
-import { CaseFolder } from "@/app/components/CaseFolder";
+import { CaseFolder, type Sheet as CardSheet } from "@/app/components/CaseFolder";
 import { FolderRail } from "@/app/components/FolderRail";
 import { PhoneShelf } from "@/app/components/PhoneShelf";
 import type { FolderPicture, ShelfCard } from "@/app/lib/shelf";
@@ -51,9 +51,19 @@ const FAN = [
     { closed: { x: "0%", r: "0deg" }, open: { x: "0%", r: "0deg" } },
 ];
 
-/** Build a folder's sheets from its pictures, in paint order — last is on top. */
-const sheetsFrom = (pictures: FolderPicture[]) =>
-    pictures.slice(-3).map((p, i, all) => ({ ...p, ...FAN[i + 3 - all.length] }));
+/** The three cards that come up out of a folder, in paint order — last is on
+ *  top: two of the study's own pictures, and its drawn cover in front. */
+const cardsFor = (c: ShelfCard): CardSheet[] => {
+    const drawn = BUILT_IN[c.href];
+    // A stage backdrop is not a picture he chose for the folder.
+    const own = c.sheets.some((x) => !x.src.startsWith("/work/stage/"));
+    const pictures: FolderPicture[] = c.inside ?? c.sheets;
+    const pair: CardSheet[] = drawn && !own ? [drawn[0], drawn[2]] : pictures.slice(-2).map((p) => ({ ...p, ...FAN[0] }));
+    return [...pair, ...(c.cover ? [{ src: c.cover, alt: c.title, ...FAN[2] }] : [])].map((p, i, all) => ({
+        ...p,
+        ...FAN[i + 3 - all.length],
+    }));
+};
 
 // Pictures drawn for two of the studies rather than screenshotted. They stand
 // in only until a picture is set for that card in the studio; his own
@@ -97,13 +107,7 @@ export function ProjectSection({ groups }: Props) {
                     title={c.title}
                     subtitle={c.method}
                     mark={c.mark}
-                    sheets={
-                        // A stage backdrop is not a picture he chose for the folder.
-                        BUILT_IN[c.href] && !c.sheets.some((x) => !x.src.startsWith("/work/stage/"))
-                        ? BUILT_IN[c.href]
-                        : sheetsFrom(c.inside ?? c.sheets)
-                    }
-                    cover={c.cover}
+                    sheets={cardsFor(c)}
                     />
                 ))}
                 </FolderRail>
