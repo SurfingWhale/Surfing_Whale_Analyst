@@ -28,6 +28,7 @@ import { listSubstack } from "./lib/substack";
 import { listEssays } from "./lib/darkroom";
 import { listPublishedPhotos } from "./lib/photos";
 import { getCopy, paragraphs } from "./lib/copy";
+import { SectionRail } from "./components/SectionRail";
 import { JsonLd, homeGraph } from "./lib/schema";
 
 const NAV_LINKS: NavLink[] = [
@@ -142,6 +143,8 @@ export default async function Home() {
       <HelloSticker />
       </div>
 
+      {/* Outside the sheet: it moves, and fixed things inside it would too. */}
+      <SectionRail />
       <SiteFooter hasWriting={hasWriting} hasDarkroom={essays.length > 0} />
     </main>
   );
