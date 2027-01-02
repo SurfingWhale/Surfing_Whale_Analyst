@@ -10,6 +10,7 @@
 
 import { SectionLabel } from "@/app/components/SectionLabel";
 import { CaseFolder, type Sheet as CardSheet } from "@/app/components/CaseFolder";
+import { ShelfBox } from "@/app/components/ShelfBox";
 import { FolderRail } from "@/app/components/FolderRail";
 import { PhoneShelf } from "@/app/components/PhoneShelf";
 import type { FolderPicture, ShelfCard } from "@/app/lib/shelf";
@@ -99,6 +100,7 @@ export function ProjectSection({ groups }: Props) {
                     {g.label}
                 </SectionLabel>
                 </div>
+                <ShelfBox label={g.label} count={g.cards.length}>
                 <FolderRail label={g.label} className="min-w-0">
                 {g.cards.map((c) => (
                     <CaseFolder
@@ -111,6 +113,7 @@ export function ProjectSection({ groups }: Props) {
                     />
                 ))}
                 </FolderRail>
+                </ShelfBox>
             </div>
             ))}
         </div>
