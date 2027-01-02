@@ -24,6 +24,7 @@ import { VisitorCard } from "./components/VisitorCard";
 import { HelloSticker } from "./components/HelloSticker";
 import { Reveal } from "./components/Reveal";
 import { listPosts } from "./lib/writing";
+import { listSubstack } from "./lib/substack";
 import { listEssays } from "./lib/darkroom";
 import { listPublishedPhotos } from "./lib/photos";
 import { getCopy, paragraphs } from "./lib/copy";
@@ -53,15 +54,17 @@ const NAV_LINKS: NavLink[] = [
 // which is the half of discoverability that does not depend on having
 // published yet.
 export default async function Home() {
-  const [posts, essays, photos, words] = await Promise.all([
+  const [posts, substack, essays, photos, words] = await Promise.all([
     listPosts(),
+    listSubstack(),
     listEssays(),
     listPublishedPhotos(),
     // The page's words, as set in /studio → Copy (defaults where unset).
     getCopy(),
   ]);
+  const hasWriting = posts.length > 0 || substack.length > 0;
   const navLinks = NAV_LINKS.filter((l) => {
-    if (l.href === "/writing") return posts.length > 0;
+    if (l.href === "/writing") return hasWriting;
     if (l.href === "/photo") return essays.length > 0;
     return true;
   });
@@ -139,7 +142,7 @@ export default async function Home() {
       <HelloSticker />
       </div>
 
-      <SiteFooter hasWriting={posts.length > 0} hasDarkroom={essays.length > 0} />
+      <SiteFooter hasWriting={hasWriting} hasDarkroom={essays.length > 0} />
     </main>
   );
 }

@@ -2,6 +2,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listPosts, readingMinutes } from "@/app/lib/writing";
+import { listSubstack } from "@/app/lib/substack";
+import { SubstackCards } from "@/app/components/SubstackCards";
+import { Reveal } from "@/app/components/Reveal";
 import { SectionLabel } from "@/app/components/SectionLabel";
 
 export const revalidate = 60;
@@ -18,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export default async function WritingIndex() {
-  const posts = await listPosts();
+  const [posts, substack] = await Promise.all([listPosts(), listSubstack()]);
 
   return (
     <main className="min-h-screen bg-bg text-fg">
@@ -35,10 +38,14 @@ export default async function WritingIndex() {
           Writing
         </SectionLabel>
 
+        {substack.length > 0 && <SubstackCards posts={substack} />}
+
         {posts.length === 0 ? (
+          substack.length === 0 && (
           <p className="text-[13px] leading-[2] text-fg-muted">Nothing published yet.</p>
+          )
         ) : (
-          <ul className="border-t border-border">
+          <ul className={`border-t border-border ${substack.length > 0 ? "mt-12" : ""}`}>
             {posts.map((post) => (
               <li key={post.id} className="border-b border-border">
                 <Link href={`/writing/${post.slug}`} className="group block py-5 no-underline">
@@ -63,6 +70,8 @@ export default async function WritingIndex() {
           </ul>
         )}
       </div>
+      {/* Without it the headline under the label stays hidden. */}
+      <Reveal />
     </main>
   );
 }

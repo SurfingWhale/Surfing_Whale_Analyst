@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
       // Photographs uploaded before the move to Supabase.
       { protocol: "https", hostname: "res.cloudinary.com" },
       { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
+      // Covers on the Substack cards (app/lib/substack.ts).
+      { protocol: "https", hostname: "substackcdn.com", pathname: "/image/fetch/**" },
+      { protocol: "https", hostname: "images.unsplash.com" },
     ],
   },
   // Firebase's sign-in handler, served from this site's own origin. The
