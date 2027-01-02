@@ -35,6 +35,13 @@ const DRAG_PER_CARD = 70;
 // edge. These two numbers are the fan's whole size, and they were measured
 // against a 390px viewport rather than picked.
 const PIVOT_PX = 330;
+// On a laptop the column is twice a phone's width. The phone's fan in the
+// middle of it was a small grey stack with empty space on both sides, so here
+// the cards are bigger, the pivot is further down, and each neighbour clears
+// the one in front by about 70px. Measured against the 674px column at 1280.
+const WIDE = "(min-width: 1024px)";
+const WIDE_STEP = 6;
+const WIDE_PIVOT_PX = 800;
 // Past this the cards are gone, so they are not drawn, not hit-tested and not
 // read out.
 const VISIBLE = 2.6;
@@ -56,7 +63,15 @@ export function NotesFan({ notes }: { notes: FanNote[] }) {
   const live = useRef<HTMLDivElement>(null);
 
   const n = notes.length;
-  const step = Math.min(MAX_STEP, SPREAD_DEG / Math.max(1, n - 1));
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE);
+    const sync = () => setWide(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  const step = wide ? WIDE_STEP : Math.min(MAX_STEP, SPREAD_DEG / Math.max(1, n - 1));
 
   const go = useCallback(
     (to: number) => setActive(Math.max(0, Math.min(n - 1, to))),
@@ -118,7 +133,7 @@ export function NotesFan({ notes }: { notes: FanNote[] }) {
         // dialog that asks for a guest note (z-50) — and the front card lands
         // on top of the open form, over the name field and over the send
         // button. Isolating keeps the fan's bookkeeping the fan's business.
-        className="relative isolate h-[286px] sm:h-[310px] overflow-hidden touch-pan-y select-none
+        className="relative isolate h-[286px] sm:h-[310px] lg:h-[424px] overflow-hidden lg:cursor-grab lg:active:cursor-grabbing touch-pan-y select-none
           rounded-[18px] focus-visible:outline-2 focus-visible:outline-offset-4"
       >
         {notes.map((note, i) => {
@@ -138,8 +153,10 @@ export function NotesFan({ notes }: { notes: FanNote[] }) {
                 ).toFixed(1)}px) scale(${Math.max(0.86, 1 - away * 0.05).toFixed(3)})`,
                 // Below the card, so a rotation sweeps along an arc. This is
                 // the whole illusion.
-                transformOrigin: `50% ${PIVOT_PX}px`,
-                opacity: away > VISIBLE ? 0 : Math.max(0.3, 1 - away * 0.2),
+                transformOrigin: `50% ${wide ? WIDE_PIVOT_PX : PIVOT_PX}px`,
+                // Solid at the larger size: see-through cards let the words of
+                // one show through the next, which is most of what looked weak.
+                opacity: away > VISIBLE ? 0 : wide ? 1 : Math.max(0.3, 1 - away * 0.2),
                 zIndex: 100 - Math.round(away * 10),
                 pointerEvents: away > VISIBLE ? "none" : undefined,
                 transition: start.current === null
@@ -148,6 +165,8 @@ export function NotesFan({ notes }: { notes: FanNote[] }) {
               }}
               className={`absolute left-1/2 top-2 -ml-[116px] w-[232px] h-[204px] px-4 py-4
                 sm:-ml-[132px] sm:w-[264px] sm:h-[216px] sm:px-5 sm:py-4
+                lg:-ml-[170px] lg:w-[340px] lg:h-[290px] lg:px-7 lg:py-6 lg:rounded-[20px]
+                lg:bg-white lg:dark:bg-[#1f1f1f]
                 rounded-[14px] bg-bg border flex flex-col
                 motion-reduce:!transition-none
                 ${front
@@ -190,7 +209,7 @@ export function NotesFan({ notes }: { notes: FanNote[] }) {
               <p
                 className="flex-1 min-h-0 flex items-center
                   font-[family-name:var(--font-serif)] font-normal
-                  text-[16px] sm:text-[17px] leading-[1.34] tracking-[-0.012em]
+                  text-[16px] sm:text-[17px] lg:text-[26px] leading-[1.34] lg:leading-[1.22] tracking-[-0.012em]
                   text-fg"
               >
                 <span className="line-clamp-4 whitespace-pre-line">{note.message}</span>
@@ -210,7 +229,7 @@ export function NotesFan({ notes }: { notes: FanNote[] }) {
         })}
       </div>
 
-      <div className="flex items-center justify-between gap-4 mt-5">
+      <div className="flex items-center justify-between lg:justify-center gap-4 mt-5">
         <p className="text-[11px] text-fg-muted tabular-nums" aria-live="polite">
           {active + 1} / {n}
         </p>
@@ -220,7 +239,7 @@ export function NotesFan({ notes }: { notes: FanNote[] }) {
             onClick={() => go(active - 1)}
             disabled={active === 0}
             aria-label="Previous note"
-            className="w-8 h-8 grid place-items-center rounded-full border border-border
+            className="w-8 h-8 lg:w-11 lg:h-11 grid place-items-center rounded-full border border-border
               text-fg-body hover:text-fg hover:border-border-strong
               disabled:opacity-30 disabled:cursor-not-allowed transition-colors duration-200"
           >
@@ -231,7 +250,7 @@ export function NotesFan({ notes }: { notes: FanNote[] }) {
             onClick={() => go(active + 1)}
             disabled={active === n - 1}
             aria-label="Next note"
-            className="w-8 h-8 grid place-items-center rounded-full border border-border
+            className="w-8 h-8 lg:w-11 lg:h-11 grid place-items-center rounded-full border border-border
               text-fg-body hover:text-fg hover:border-border-strong
               disabled:opacity-30 disabled:cursor-not-allowed transition-colors duration-200"
           >

@@ -170,7 +170,7 @@ export function GuestNotesSection({ note = "Anyone can write in here — a hello
             setOpen(true);
           }}
           aria-haspopup="dialog"
-          className="group block w-full max-w-[440px] text-left rounded-[20px] overflow-hidden
+          className="group block w-full max-w-[440px] lg:max-w-none text-left rounded-[20px] overflow-hidden
             bg-bg border border-border cursor-pointer
             shadow-[0_1px_2px_rgba(24,24,24,.05),0_10px_28px_rgba(24,24,24,.07)]
             hover:shadow-[0_2px_4px_rgba(24,24,24,.07),0_18px_44px_rgba(24,24,24,.12)]
@@ -198,7 +198,7 @@ export function GuestNotesSection({ note = "Anyone can write in here — a hello
           </span>
         </button>
 
-        <div className="mt-16">
+        <div className="mt-16 lg:mt-12">
           {loading ? (
             <p className="text-[13px] text-fg-muted">Loading notes…</p>
           ) : notes.length === 0 ? (
