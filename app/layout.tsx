@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Geist_Mono, Oswald, Instrument_Serif } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 // The one place the host is written; see app/lib/site.ts.
 import { SITE } from "./lib/site";
@@ -8,28 +8,37 @@ import { REVEAL_INIT_SCRIPT } from "./components/Reveal";
 import { Intro, INTRO_INIT_SCRIPT, INTRO_CRITICAL_CSS } from "./components/Intro";
 import { LANG_INIT_SCRIPT } from "./components/Lang";
 
+// The font files live in app/fonts (latin subset, licences beside them). They
+// used to come from Google while building, and a bad answer from there failed
+// the whole deploy.
+
 // Matches the reference site, which loads Plus Jakarta Sans at 400/500/600 —
 // confirmed from its stylesheet link and from the font names embedded in a
 // print of the page.
-const jakarta = Plus_Jakarta_Sans({
+const jakarta = localFont({
   variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  src: [
+    { path: "./fonts/plus-jakarta-sans.woff2", weight: "400" },
+    { path: "./fonts/plus-jakarta-sans.woff2", weight: "500" },
+    { path: "./fonts/plus-jakarta-sans.woff2", weight: "600" },
+  ],
 });
-const geistMono = Geist_Mono({
+const geistMono = localFont({
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  src: "./fonts/geist-mono.woff2",
+  weight: "100 900",
 });
 
 // Display only, for the index stage. Bebas Neue was here first and could not
 // go bolder: it ships one weight and no lowercase at all. Oswald is the same
 // condensed shape with a real 700 behind it, and it has a lowercase — so the
-// names can be set the way they are written instead of shouted. Self-hosted at
-// build time like the other two, so no request leaves for a font CDN.
-const oswald = Oswald({
+// names can be set the way they are written instead of shouted.
+const oswald = localFont({
   variable: "--font-display-face",
-  subsets: ["latin"],
-  weight: ["500", "700"],
+  src: [
+    { path: "./fonts/oswald.woff2", weight: "500" },
+    { path: "./fonts/oswald.woff2", weight: "700" },
+  ],
 });
 
 // For the card headings, and nothing else.
@@ -39,13 +48,13 @@ const oswald = Oswald({
 // grotesque — right for a wordmark the width of the page, wrong at 26px in
 // the middle of a small white card, where it reads as a label.
 //
-// One weight, one subset, self-hosted at build time like the other three, so
-// this costs one small file and no request to a font CDN.
-const serif = Instrument_Serif({
+// One weight, one subset, so this costs one small file.
+const serif = localFont({
   variable: "--font-serif-face",
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
+  src: [
+    { path: "./fonts/instrument-serif.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/instrument-serif-italic.woff2", weight: "400", style: "italic" },
+  ],
 });
 
 // The status bar colour follows the theme, so a dark-mode home screen does
