@@ -7,6 +7,9 @@
 // The card exists for readers who will not scroll that far — floating one
 // identical form over another is asking the same thing twice on one screen.
 //
+// It also waits while a project shelf's button panel is on screen: both live at
+// the right edge, and the card used to cover the panel's buttons.
+//
 // Carries the same liquid glass as the nav, and remembers a dismissal so it
 // does not greet the same person twice.
 "use client";
@@ -95,9 +98,40 @@ export function VisitorCard() {
     };
   }, []);
 
+  // Step aside for a shelf panel, wherever the reader came from. Not while the
+  // card itself has focus: a form must not vanish from under someone typing.
+  const cardRef = useRef<HTMLElement>(null);
+  // Starts held, so the first paint never flashes the card over a panel.
+  const [held, setHeld] = useState(true);
+  useEffect(() => {
+    if (!shown) return;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      if (cardRef.current?.contains(document.activeElement)) return;
+      setHeld(
+        [...document.querySelectorAll("[data-shelf-panel]")].some((panel) => {
+          const r = panel.getBoundingClientRect();
+          return r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+        })
+      );
+    };
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+    };
+  }, [shown]);
+
   // The hello sticker shares this corner; tell it when the card is up so it
   // steps aside rather than sitting under the card.
-  const up = shown && !supplanted && !leaving;
+  const up = shown && !supplanted && !leaving && !held;
   useEffect(() => {
     window.dispatchEvent(new CustomEvent(VISITOR_CARD_EVENT, { detail: { up } }));
   }, [up]);
@@ -150,6 +184,7 @@ export function VisitorCard() {
 
   return (
     <aside
+      ref={cardRef}
       aria-label="Leave a note"
       // Clears the home indicator on a phone rather than sitting under it.
       style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}
@@ -160,7 +195,8 @@ export function VisitorCard() {
         left-4 right-4 sm:left-auto sm:right-6 sm:w-[310px]
         transition-[opacity,transform] duration-[380ms]
         ease-[cubic-bezier(0.34,1.24,0.64,1)] motion-reduce:transition-none
-        ${leaving ? "opacity-0 translate-y-3" : "opacity-100 translate-y-0"}`}
+        ${held ? "invisible" : ""}
+        ${leaving || held ? "opacity-0 translate-y-3" : "opacity-100 translate-y-0"}`}
     >
       <div className="relative z-10">
         <ChromeWord text="SURFING" height={124} tone="hot" className="bg-bg" />

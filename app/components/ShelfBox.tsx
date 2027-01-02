@@ -149,6 +149,7 @@ export function ShelfBox({ label, count, children }: { label: string; count: num
           role="group"
           aria-label={say(`${label}: move through the projects`, `${label}: geser daftar project`)}
           // Beside the column where the page has the room, inside it otherwise.
+          data-shelf-panel=""
           className="relative z-10 flex w-11 flex-none flex-col items-center gap-2 lg:absolute lg:inset-y-0 lg:left-full lg:ml-8"
         >
           {arrow(-1)}

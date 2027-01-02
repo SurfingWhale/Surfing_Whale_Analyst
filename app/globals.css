@@ -1770,7 +1770,7 @@ html.intro-out .sw-intro-wave {
 
 .site-nav,
 .visitor-card {
-  transition: transform 0.35s var(--ease-out), opacity 0.35s var(--ease-out);
+  transition: transform 0.35s var(--ease-out), opacity 0.35s var(--ease-out), visibility 0.35s;
 }
 html[data-foot] .site-nav {
   transform: translateY(-100%);
