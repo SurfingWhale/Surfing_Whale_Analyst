@@ -12,6 +12,6 @@ const WIDTHS = [384, 640, 828, 1080] as const;
 
 export function thumb(src: string | undefined, width: (typeof WIDTHS)[number] = 640): string | undefined {
   if (!src) return src;
-  if (!src.startsWith("/") || src.startsWith("//") || /\.svg(\?|$)/i.test(src) || src.startsWith("/_next/")) return src;
+  if (!src.startsWith("/") || src.startsWith("//") || /\.svg([?#]|$)/i.test(src) || src.startsWith("/_next/")) return src;
   return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`;
 }

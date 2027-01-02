@@ -12,7 +12,7 @@ import { SectionLabel } from "@/app/components/SectionLabel";
 import { CaseFolder } from "@/app/components/CaseFolder";
 import { FolderRail } from "@/app/components/FolderRail";
 import { PhoneShelf } from "@/app/components/PhoneShelf";
-import type { ShelfCard } from "@/app/lib/shelf";
+import type { FolderPicture, ShelfCard } from "@/app/lib/shelf";
 import { MarkSheet } from "@/app/components/FinanceSheets";
 import { MapSheet, IsoSheet } from "@/app/components/PadelSheets";
 
@@ -51,9 +51,9 @@ const FAN = [
     { closed: { x: "0%", r: "0deg" }, open: { x: "0%", r: "0deg" } },
 ];
 
-/** Build a folder's sheets from image paths, in paint order — last is on top. */
-const sheetsFrom = (srcs: string[], alt: string) =>
-    srcs.slice(0, 3).map((src, i) => ({ src, alt, ...FAN[i] }));
+/** Build a folder's sheets from its pictures, in paint order — last is on top. */
+const sheetsFrom = (pictures: FolderPicture[]) =>
+    pictures.slice(-3).map((p, i, all) => ({ ...p, ...FAN[i + 3 - all.length] }));
 
 // Pictures drawn for two of the studies rather than screenshotted. They stand
 // in only until a picture is set for that card in the studio; his own
@@ -98,10 +98,12 @@ export function ProjectSection({ groups }: Props) {
                     subtitle={c.method}
                     mark={c.mark}
                     sheets={
-                        c.sheets.length
-                        ? sheetsFrom(c.sheets.map((x) => x.src), c.sheets[0].alt || c.title)
-                        : BUILT_IN[c.href]
+                        // A stage backdrop is not a picture he chose for the folder.
+                        BUILT_IN[c.href] && !c.sheets.some((x) => !x.src.startsWith("/work/stage/"))
+                        ? BUILT_IN[c.href]
+                        : sheetsFrom(c.inside ?? c.sheets)
                     }
+                    cover={c.cover}
                     />
                 ))}
                 </FolderRail>

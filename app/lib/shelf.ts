@@ -11,6 +11,7 @@
 // the newest projects rather than the whole section.
 import { TRACKS, TRACK_LABEL, byShelf, cardHref, listProjects, type ProjectMeta, type Sheet, type Track } from "./projects";
 import FOLDERS from "./gallery.json";
+import COVERS from "./covers.json";
 
 export interface ShelfCard {
   href: string;
@@ -30,6 +31,15 @@ export interface ShelfCard {
    *  first: the sheets, then the other charts kept in the same folder under
    *  public/work/, then the backdrop. Up to five. Filled by withGallery. */
   gallery?: Sheet[];
+  /** The drawing on the front of the folder (scripts/build-covers.mjs). */
+  cover?: string;
+  /** The three pictures that come up when the folder opens, in paint order:
+   *  the last one sits in front. `whole` shows a wide picture uncropped. */
+  inside?: FolderPicture[];
+}
+
+export interface FolderPicture extends Sheet {
+  whole?: boolean;
 }
 
 const GALLERY_MAX = 5;
@@ -71,6 +81,58 @@ export function withGallery(c: ShelfCard): ShelfCard {
   add(c.backdrop, c.title);
   return { ...c, gallery: out };
 }
+
+/** Folders whose pictures cannot be found from the card itself. */
+const PICTURES: Record<string, string[]> = {
+  "kata-mungkin-tidak-punya-angka-yang-disepakati": ["rentang", "likely-probable", "realistic-possibility"].map(
+    (f) => `/work/kata-peluang/${f}.png`
+  ),
+  "free-excel-lessons-in-bahasa-indonesia": [1, 3, 2].map((n) => `/work/excelsio/sheet-${n}.jpg`),
+  // One long flow chart: its start, its decision and its public page.
+  "tracker-doc": ["0 20 340 425", "330 300 340 425", "0 380 340 425"].map(
+    (box) => `/work/tracker/approval-flow.svg#svgView(viewBox(${box.replace(/ /g, ",")}))`
+  ),
+};
+
+const slugOf = (c: ShelfCard) => c.href.split("/").pop() ?? "";
+
+/** Made for a folder: cropped to its shape already. */
+const isSheet = (src: string) => /\/sheets?[-/]/.test(src);
+
+/** What the folder shows: a cover on the front, three pictures inside. The
+ *  studio's own pictures come first; where there are fewer than three, the
+ *  study's other charts make up the number. */
+export function withFolder(c: ShelfCard): ShelfCard {
+  const slug = slugOf(c);
+  // A stage picture is a blurred backdrop, a smudge at this size.
+  const own = c.sheets.filter((p) => !p.src.startsWith("/work/stage/"));
+  let inside: FolderPicture[] = own.slice(0, 3);
+  if (inside.length < 3) {
+    const more = (PICTURES[slug] ?? [])
+      .map((src) => ({ src, alt: c.title }))
+      .concat(
+        (c.gallery ?? [])
+          .filter((p) => !p.src.startsWith("/work/stage/"))
+          .sort((a, b) => Number(isSheet(b.src)) - Number(isSheet(a.src)))
+      );
+    for (const p of more) {
+      if (inside.length < 3 && !inside.some((q) => q.src === p.src)) inside.push(p);
+    }
+    // The study's main picture goes in front.
+    inside.reverse();
+  }
+  inside = inside.map((p) => ({
+    ...p,
+    whole: !isSheet(p.src) && !p.src.includes("#svgView") && (c.track !== "apps" || own.length < 3),
+  }));
+  return {
+    ...c,
+    inside,
+    cover: `/work/covers/${(COVERS as string[]).includes(slug) ? slug : `_${c.track}`}.svg`,
+  };
+}
+
+const dress = (c: ShelfCard) => withFolder(withGallery(c));
 
 export { TRACKS, TRACK_LABEL };
 
@@ -163,8 +225,8 @@ export const FALLBACK: ShelfCard[] = [
  */
 export async function getShelf(): Promise<ShelfCard[]> {
   const rows = await listProjects();
-  if (rows.length === 0) return FALLBACK.map(withGallery);
-  return [...rows].sort(byShelf).map(fromProject).map(withGallery);
+  if (rows.length === 0) return FALLBACK.map(dress);
+  return [...rows].sort(byShelf).map(fromProject).map(dress);
 }
 
 /** Cards grouped by track, in track order, empty tracks dropped. */

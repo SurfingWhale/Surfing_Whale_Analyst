@@ -8,6 +8,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { thumb } from "@/app/lib/thumb";
 
 export interface Sheet {
   /** Drawn artwork. Preferred over src: at this size a real screenshot is an
@@ -15,6 +16,8 @@ export interface Sheet {
   art?: React.ReactNode;
   src?: string;
   alt?: string;
+  /** Show all of a wide picture (a chart) rather than a 4:5 crop of it. */
+  whole?: boolean;
   /** Resting offset and tilt, then where it travels to when the folder opens. */
   closed: { x: string; r: string };
   open: { x: string; r: string };
@@ -34,6 +37,7 @@ export function CaseFolder({
   sheets = DEFAULT_SHEETS,
   forceOpen,
   mark,
+  cover,
   compact = false,
 }: {
   /** Where the folder leads. Omit when `onActivate` opens something in place. */
@@ -50,6 +54,8 @@ export function CaseFolder({
   forceOpen?: boolean;
   /** The project's own icon, beside its title on the flap. */
   mark?: string;
+  /** The drawing on the front of the flap (public/work/covers). */
+  cover?: string;
   /** Set by a FolderRail on a phone, where folders sit two to a row at about
    *  165px wide: the label tightens so the title still gets two lines. */
   compact?: boolean;
@@ -178,13 +184,13 @@ export function CaseFolder({
                   (sheet.src && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={sheet.src}
+                      src={thumb(sheet.src, 384)}
                       // The folder's own aria-label already names the case
                       // study; these are decoration within that link.
                       alt=""
                       title={sheet.alt}
                       loading="lazy"
-                      className="w-full h-full object-cover object-top"
+                      className={`w-full h-full object-top ${sheet.whole ? "object-contain" : "object-cover"}`}
                     />
                   ))}
               </figure>
@@ -197,15 +203,28 @@ export function CaseFolder({
             behind it into a coloured smudge rather than a frosted surface. */}
         <div
           style={{ transform: open ? "rotateX(-28deg)" : "rotateX(0deg)" }}
-          className="absolute inset-x-0 bottom-0 top-[24%] z-20 rounded-[7.5%/11.6%] origin-bottom
+          className="absolute inset-x-0 bottom-0 top-[24%] z-20 flex flex-col justify-end rounded-[7.5%/11.6%] origin-bottom
             bg-gradient-to-b from-white/88 to-[#faf9f6]/82
             shadow-[inset_0_0_0_1px_rgba(255,255,255,0.72),0_-2px_7px_-2px_rgba(65,59,49,0.12)]
             backdrop-blur-[18px] backdrop-saturate-[115%]
             transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)]
             dark:from-[#2d2d2d]/90 dark:to-[#1d1d1d]/84"
         >
+          {cover && (
+            // Takes whatever the label leaves, so a two-line title never runs
+            // into it. Decorative: the title says what the study is.
+            <div className={`min-h-0 flex-1 ${compact ? "p-1.5 pb-0" : "p-2.5 pb-0"}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={cover}
+                alt=""
+                loading="lazy"
+                className="block h-full w-full rounded-[18px] object-cover dark:brightness-[0.86]"
+              />
+            </div>
+          )}
           <div
-            className={`absolute inset-x-0 bottom-0 flex items-end justify-between ${
+            className={`flex flex-none items-end justify-between ${
               compact ? "gap-2 p-3" : "gap-4 p-4"
             }`}
           >
